@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/gen"
+
+import {
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn reparameterize(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub struct DdpmScheduler {
+  num_steps : Int32
+  alphas_cumprod : Array[Double]
+}
+pub fn DdpmScheduler::add_noise(Self, @spec.Tensor, @spec.Tensor, Int32) -> @spec.Tensor
+pub fn DdpmScheduler::new(num_steps? : Int32, beta_start? : Double, beta_end? : Double) -> Self
+
+pub struct Vae {
+  enc_h : @nn.Linear
+  enc_mu : @nn.Linear
+  enc_logvar : @nn.Linear
+  dec_h : @nn.Linear
+  dec_out : @nn.Linear
+}
+pub fn Vae::decode(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn Vae::encode(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn Vae::new(Int32, hidden_dim? : Int32, latent_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+// Type aliases
+
+// Traits

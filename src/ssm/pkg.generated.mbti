@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/ssm"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct MambaBlock {
+  dim : Int32
+  state_dim : Int32
+  a_log : @spec.Tensor
+  b_proj : @spec.Tensor
+  c_proj : @spec.Tensor
+  d_skip : @spec.Tensor
+}
+pub fn MambaBlock::forward_seq(Self, Array[@spec.Tensor]) -> Array[@spec.Tensor] raise @spec.Refused
+pub fn MambaBlock::new(Int32, state_dim? : Int32) -> Self raise @spec.Refused
+pub impl @module.Module for MambaBlock
+
+// Type aliases
+
+// Traits

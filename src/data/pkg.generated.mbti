@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/data"
+
+import {
+  "moonbitstack/moondata/col",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct DataLoader {
+  dataset : TensorDataset
+  batch_size : Int32
+  shuffle : Bool
+  seed : UInt64
+}
+pub fn DataLoader::batches(Self) -> Array[(@spec.Tensor, Array[Int32])] raise @spec.Refused
+pub fn DataLoader::new(TensorDataset, batch_size? : Int32, shuffle? : Bool, seed? : UInt64) -> Self
+
+pub struct TensorDataset {
+  features : Array[Array[Double]]
+  targets : Array[Double]
+  num_classes : Int32
+}
+pub fn TensorDataset::from_dataframe(@col.DataFrame, Array[String], String, num_classes? : Int32) -> Self raise @spec.Refused
+pub fn TensorDataset::len(Self) -> Int32
+pub fn TensorDataset::new(Array[Array[Double]], Array[Double], num_classes? : Int32) -> Self
+
+// Type aliases
+
+// Traits

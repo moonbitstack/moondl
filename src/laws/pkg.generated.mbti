@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/laws"
+
+// Values
+pub fn clamp_prob_milli(Int32) -> Int32
+
+pub fn conv_out_dim(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn linear_param_count(Int32, Int32, Bool) -> Int32
+
+pub fn num_batches(Int32, Int32) -> Int32
+
+pub fn shard_size(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

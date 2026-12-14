@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/kan"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct KanLinear {
+  in_features : Int32
+  out_features : Int32
+  degree : Int32
+  coeffs : @spec.Tensor
+}
+pub fn KanLinear::new(Int32, Int32, degree? : Int32) -> Self raise @spec.Refused
+pub impl @module.Module for KanLinear
+
+// Type aliases
+
+// Traits

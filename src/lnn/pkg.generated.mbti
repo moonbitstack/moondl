@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/lnn"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct CfcCell {
+  in_features : Int32
+  hidden_dim : Int32
+  w_f : @spec.Tensor
+  w_h : @spec.Tensor
+}
+pub fn CfcCell::new(Int32, Int32) -> Self raise @spec.Refused
+pub fn CfcCell::step(Self, @spec.Tensor, @spec.Tensor, dt? : Double) -> @spec.Tensor raise @spec.Refused
+pub impl @module.Module for CfcCell
+
+// Type aliases
+
+// Traits

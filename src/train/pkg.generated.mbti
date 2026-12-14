@@ -1,0 +1,53 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/train"
+
+import {
+  "moonbitstack/moondl/data",
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/opt",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn accuracy(@spec.Tensor, Array[Int32]) -> Double raise @spec.Refused
+
+pub fn cross_entropy_loss(@spec.Tensor, Array[Int32]) -> @spec.Tensor raise @spec.Refused
+
+pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptState, @spec.Tensor, Array[Int32]) -> (M, Double) raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub struct EarlyStopping {
+  patience : Int32
+  min_delta : Double
+  mut best : Double
+  mut wait : Int32
+}
+pub fn EarlyStopping::new(patience? : Int32, min_delta? : Double) -> Self
+pub impl Callback for EarlyStopping
+
+pub struct JsonlCallback {
+  logs : Array[String]
+}
+pub fn JsonlCallback::new() -> Self
+pub impl Callback for JsonlCallback
+
+pub struct Trainer[M, O] {
+  mut model : M
+  opt : O
+  opt_state : @opt.OptState
+  callbacks : Array[&Callback]
+}
+pub fn[M : @module.Module, O : @opt.GradTransform] Trainer::fit(Self[M, O], @data.DataLoader, epochs? : Int32) -> Array[Double] raise @spec.Refused
+pub fn[M, O] Trainer::new(M, O, callbacks? : Array[&Callback]) -> Self[M, O]
+pub fn[M : @module.Module, O] Trainer::predict(Self[M, O], @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+// Type aliases
+
+// Traits
+pub(open) trait Callback {
+  fn on_epoch_end(Self, Int32, Double) -> Bool
+}

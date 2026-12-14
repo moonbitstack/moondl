@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/dist"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn all_reduce_mean(Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
+
+pub fn pp_1f1b_schedule(Int32, Int32) -> Array[(Int32, Int32, String)]
+
+pub fn zero_shard_params(Array[Double], Int32) -> Array[Array[Double]]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct MeshSpec {
+  dp : Int32
+  tp : Int32
+  pp : Int32
+  ep : Int32
+}
+pub fn MeshSpec::new(dp? : Int32, tp? : Int32, pp? : Int32, ep? : Int32) -> Self
+pub fn MeshSpec::world_size(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ShardAxis {
+  DataParallel
+  ZeroShard
+  TensorParallel
+  SequenceParallel
+  PipelineParallel
+  ExpertParallel
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/opt"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn adamw(lr? : Double, beta1? : Double, beta2? : Double, eps? : Double, weight_decay? : Double) -> AdamW
+
+pub fn apply_updates(@module.StateDict, Map[String, @spec.Tensor]) -> @module.StateDict
+
+pub fn clip_by_global_norm(max_norm? : Double) -> ClipByGlobalNorm
+
+pub fn sgd(lr? : Double, momentum? : Double) -> Sgd
+
+pub fn warmup_cosine_schedule(Int32, Int32, Int32, Double) -> Double
+
+// Errors
+
+// Types and methods
+pub struct AdamW {
+  lr : Double
+  beta1 : Double
+  beta2 : Double
+  eps : Double
+  weight_decay : Double
+}
+pub impl GradTransform for AdamW
+
+pub struct AmpScaler {
+  mut scale : Double
+  growth_factor : Double
+  backoff_factor : Double
+}
+pub fn AmpScaler::new(init_scale? : Double) -> Self
+pub fn AmpScaler::update(Self, Bool) -> Unit
+
+pub struct ClipByGlobalNorm {
+  max_norm : Double
+}
+pub impl GradTransform for ClipByGlobalNorm
+
+pub struct OptState {
+  mut step : Int32
+  m : Map[String, @spec.Tensor]
+  v : Map[String, @spec.Tensor]
+}
+pub fn OptState::new() -> Self
+
+pub struct Sgd {
+  lr : Double
+  momentum : Double
+}
+pub impl GradTransform for Sgd
+
+// Type aliases
+
+// Traits
+pub(open) trait GradTransform {
+  fn update(Self, Map[String, @spec.Tensor], @module.StateDict, OptState) -> Map[String, @spec.Tensor] raise @spec.Refused
+}

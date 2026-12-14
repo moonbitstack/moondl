@@ -1,0 +1,111 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/nn"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn gelu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn kaiming_normal(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
+pub fn log_softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn relu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn silu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn xavier_uniform(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub struct Conv2d {
+  in_ch : Int32
+  out_ch : Int32
+  kh : Int32
+  kw : Int32
+  stride : Int32
+  pad : Int32
+  weight : @spec.Tensor
+}
+pub fn Conv2d::forward_4d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn Conv2d::from_weight(@spec.Tensor, stride? : Int32, pad? : Int32) -> Self
+
+pub struct Dropout {
+  rate : Double
+  training : Bool
+}
+pub fn Dropout::new(rate? : Double, training? : Bool) -> Self
+pub impl @module.Module for Dropout
+
+pub struct Embedding {
+  num_embeddings : Int32
+  dim : Int32
+  weight : @spec.Tensor
+}
+pub fn Embedding::lookup(Self, Array[Int32]) -> @spec.Tensor raise @spec.Refused
+pub fn Embedding::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct LayerNorm {
+  dim : Int32
+  eps : Double
+  gamma : @spec.Tensor
+  beta : @spec.Tensor
+}
+pub fn LayerNorm::new(Int32, eps? : Double) -> Self raise @spec.Refused
+pub impl @module.Module for LayerNorm
+
+pub struct Linear {
+  in_features : Int32
+  out_features : Int32
+  weight : @spec.Tensor
+  bias : @spec.Tensor?
+}
+pub fn Linear::from_weights(@spec.Tensor, bias? : @spec.Tensor) -> Self
+pub fn Linear::new(Int32, Int32, bias? : Bool, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for Linear
+
+pub struct MultiHeadAttn {
+  dim : Int32
+  num_heads : Int32
+  wq : Linear
+  wk : Linear
+  wv : Linear
+  wo : Linear
+}
+pub fn MultiHeadAttn::new(Int32, num_heads? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for MultiHeadAttn
+
+pub struct RmsNorm {
+  dim : Int32
+  eps : Double
+  gamma : @spec.Tensor
+}
+pub fn RmsNorm::new(Int32, eps? : Double) -> Self raise @spec.Refused
+pub impl @module.Module for RmsNorm
+
+pub struct SparseMoE {
+  gate : Linear
+  experts : Array[Linear]
+}
+pub fn SparseMoE::new(Int32, num_experts? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for SparseMoE
+
+pub struct TransformerBlock {
+  ln1 : LayerNorm
+  attn : MultiHeadAttn
+  ln2 : LayerNorm
+  ff1 : Linear
+  ff2 : Linear
+}
+pub fn TransformerBlock::new(Int32, num_heads? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for TransformerBlock
+
+// Type aliases
+
+// Traits

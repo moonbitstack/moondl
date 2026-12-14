@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/sci"
+
+import {
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn neural_ode_rk4((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, dt? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn pinn_residual((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub struct SpectralConv1d {
+  modes : Int32
+  weights : @spec.Tensor
+}
+pub fn SpectralConv1d::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn SpectralConv1d::new(modes? : Int32) -> Self raise @spec.Refused
+
+// Type aliases
+
+// Traits

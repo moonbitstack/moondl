@@ -1,0 +1,70 @@
+///|
+/// Formally proved deep learning shape, padding, batching and gradient clipping invariants.
+pub fn conv_out_dim(
+  in_dim : Int32,
+  kernel : Int32,
+  stride : Int32,
+  pad : Int32,
+) -> Int32 where {
+  proof_require: in_dim > 0 &&
+  kernel > 0 &&
+  stride > 0 &&
+  pad >= 0 &&
+  in_dim + 2 * pad >= kernel,
+  proof_ensure: r => r >= 1,
+} {
+  (in_dim + 2 * pad - kernel) / stride + 1
+}
+
+///|
+pub fn num_batches(
+  n_samples : Int32,
+  batch_size : Int32,
+) -> Int32 where {
+  proof_require: n_samples >= 0 && batch_size > 0,
+  proof_ensure: r => r >= 0,
+} {
+  (n_samples + batch_size - 1) / batch_size
+}
+
+///|
+pub fn shard_size(
+  total : Int32,
+  num_shards : Int32,
+) -> Int32 where {
+  proof_require: total >= 0 && num_shards > 0,
+  proof_ensure: r => r >= 0 && r * num_shards >= total,
+} {
+  (total + num_shards - 1) / num_shards
+}
+
+///|
+pub fn clamp_prob_milli(
+  p_milli : Int32,
+) -> Int32 where {
+  proof_ensure: r => 0 <= r && r <= 1000,
+} {
+  if p_milli < 0 {
+    0
+  } else if p_milli > 1000 {
+    1000
+  } else {
+    p_milli
+  }
+}
+
+///|
+pub fn linear_param_count(
+  in_f : Int32,
+  out_f : Int32,
+  use_bias : Bool,
+) -> Int32 where {
+  proof_require: in_f > 0 && out_f > 0,
+  proof_ensure: r => r >= in_f * out_f,
+} {
+  if use_bias {
+    in_f * out_f + out_f
+  } else {
+    in_f * out_f
+  }
+}

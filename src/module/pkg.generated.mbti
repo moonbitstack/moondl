@@ -1,0 +1,84 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/module"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonast/quote",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn[M : Module] apply_pure(M, StateDict, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn[M : Module] layer(M) -> Layer
+
+// Errors
+
+// Types and methods
+pub struct DlModuleGenerator {
+  _unit : Unit
+}
+pub fn DlModuleGenerator::new() -> Self
+pub impl @gen.Generator for DlModuleGenerator
+
+pub struct Functional {
+  nodes : Array[FunctionalNode]
+  mut built : Bool
+  mut last_shape : Array[Int32]
+}
+pub fn Functional::add_node(Self, String, Layer, inputs? : Array[Int32]) -> Int32
+pub fn Functional::build(Self, Array[Int32]) -> Array[Int32] raise @spec.Refused
+pub fn Functional::new() -> Self
+pub impl Module for Functional
+
+pub struct FunctionalNode {
+  name : String
+  layer : Layer
+  inputs : Array[Int32]
+}
+
+pub struct Layer {
+  // private fields
+}
+pub impl Module for Layer
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Role {
+  Param
+  State
+  Rng
+}
+
+pub struct Sequential {
+  layers : Array[Layer]
+}
+pub fn Sequential::new(Array[Layer]) -> Self
+pub fn Sequential::summary(Self, in_shape? : Array[Int32]) -> String raise @spec.Refused
+pub impl Module for Sequential
+
+pub(all) struct Slot {
+  path : String
+  role : Role
+  value : @spec.Tensor
+}
+pub fn Slot::new(String, Role, @spec.Tensor) -> Self
+
+pub struct StateDict {
+  entries : Map[String, Slot]
+}
+pub fn StateDict::empty() -> Self
+pub fn StateDict::get(Self, String) -> @spec.Tensor?
+pub fn StateDict::insert(Self, String, Role, @spec.Tensor) -> Unit
+pub fn StateDict::param_count(Self) -> Int32
+pub fn StateDict::params(Self) -> Array[(String, @spec.Tensor)]
+
+// Type aliases
+
+// Traits
+pub(open) trait Module {
+  fn forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+  fn split(Self, prefix~ : String) -> StateDict
+  fn merge(Self, StateDict, prefix~ : String) -> Self raise @spec.Refused
+  fn summary_name(Self) -> String
+}

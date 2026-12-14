@@ -1,0 +1,20 @@
+import {
+  "moonbitstack/moondl/data",
+  "moonbitstack/moondl/dist",
+  "moonbitstack/moondl/export" @dl_export,
+  "moonbitstack/moondl/gen",
+  "moonbitstack/moondl/kan",
+  "moonbitstack/moondl/lnn",
+  "moonbitstack/moondl/module" @dl_mod,
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moondl/opt",
+  "moonbitstack/moondl/sci",
+  "moonbitstack/moondl/snn",
+  "moonbitstack/moondl/ssm",
+  "moonbitstack/moondl/train",
+}
+
+import {
+  "moonbitstack/moonjax",
+  "moonbitstack/moonjax/spec" @jax_spec,
+} for "test"

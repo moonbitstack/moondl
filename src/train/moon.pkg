@@ -1,0 +1,8 @@
+import {
+  "moonbitstack/moondl/data",
+  "moonbitstack/moondl/module" @dl_mod,
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moondl/opt",
+  "moonbitstack/moonjax",
+  "moonbitstack/moonjax/spec" @jax_spec,
+}

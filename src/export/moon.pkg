@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moonggml/tensor" @ggml_tensor,
+  "moonbitstack/moongguf",
+  "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moononnx/proto" @onnx_proto,
+}

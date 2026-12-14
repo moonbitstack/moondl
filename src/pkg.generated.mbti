@@ -1,0 +1,163 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl"
+
+import {
+  "moonbitstack/moondl/data",
+  "moonbitstack/moondl/dist",
+  "moonbitstack/moondl/gen",
+  "moonbitstack/moondl/kan",
+  "moonbitstack/moondl/lnn",
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moondl/opt",
+  "moonbitstack/moondl/sci",
+  "moonbitstack/moondl/snn",
+  "moonbitstack/moondl/ssm",
+  "moonbitstack/moondl/train",
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moongguf",
+  "moonbitstack/moonjax/spec",
+  "moonbitstack/moononnx/proto",
+}
+
+// Values
+pub fn accuracy(@spec.Tensor, Array[Int32]) -> Double raise @spec.Refused
+
+pub fn adamw(lr? : Double, beta1? : Double, beta2? : Double, eps? : Double, weight_decay? : Double) -> @opt.AdamW
+
+pub fn all_reduce_mean(Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
+
+pub fn[M : @module.Module] apply_pure(M, @module.StateDict, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn apply_updates(@module.StateDict, Map[String, @spec.Tensor]) -> @module.StateDict
+
+pub fn build_gguf_file() -> @moongguf.File
+
+pub fn clip_by_global_norm(max_norm? : Double) -> @opt.ClipByGlobalNorm
+
+pub fn cross_entropy_loss(@spec.Tensor, Array[Int32]) -> @spec.Tensor raise @spec.Refused
+
+pub fn export_linear_onnx(name? : String, in_dim? : Int64, out_dim? : Int64) -> @proto.ModelProto
+
+pub fn flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn gelu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn kaiming_normal(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
+pub fn[M : @module.Module] layer(M) -> @module.Layer
+
+pub fn log_softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn neural_ode_rk4((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, dt? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn pinn_residual((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn pp_1f1b_schedule(Int32, Int32) -> Array[(Int32, Int32, String)]
+
+pub fn relu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn reparameterize(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn sgd(lr? : Double, momentum? : Double) -> @opt.Sgd
+
+pub fn silu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn stdp_update(Double, Bool, Bool, a_plus? : Double, a_minus? : Double) -> Double
+
+pub fn to_ggml_tensor(@spec.Tensor, name? : String) -> @tensor.Tensor raise @spec.Refused
+
+pub fn[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptState, @spec.Tensor, Array[Int32]) -> (M, Double) raise @spec.Refused
+
+pub fn warmup_cosine_schedule(Int32, Int32, Int32, Double) -> Double
+
+pub fn xavier_uniform(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
+pub fn zero_shard_params(Array[Double], Int32) -> Array[Array[Double]]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @opt {type AdamW}
+
+pub using @opt {type AmpScaler}
+
+pub using @lnn {type CfcCell}
+
+pub using @opt {type ClipByGlobalNorm}
+
+pub using @nn {type Conv2d}
+
+pub using @data {type DataLoader}
+
+pub using @gen {type DdpmScheduler}
+
+pub using @module {type DlModuleGenerator}
+
+pub using @nn {type Dropout}
+
+pub using @train {type EarlyStopping}
+
+pub using @nn {type Embedding}
+
+pub using @module {type Functional}
+
+pub using @train {type JsonlCallback}
+
+pub using @kan {type KanLinear}
+
+pub using @module {type Layer}
+
+pub using @nn {type LayerNorm}
+
+pub using @snn {type LifNeuron}
+
+pub using @nn {type Linear}
+
+pub using @ssm {type MambaBlock}
+
+pub using @dist {type MeshSpec}
+
+pub using @nn {type MultiHeadAttn}
+
+pub using @opt {type OptState}
+
+pub using @nn {type RmsNorm}
+
+pub using @module {type Role}
+
+pub using @module {type Sequential}
+
+pub using @opt {type Sgd}
+
+pub using @dist {type ShardAxis}
+
+pub using @module {type Slot}
+
+pub using @nn {type SparseMoE}
+
+pub using @sci {type SpectralConv1d}
+
+pub using @module {type StateDict}
+
+pub using @data {type TensorDataset}
+
+pub using @train {type Trainer}
+
+pub using @nn {type TransformerBlock}
+
+pub using @gen {type Vae}
+
+pub using @train {trait Callback}
+
+pub using @opt {trait GradTransform}
+
+pub using @module {trait Module}
+
+// Traits

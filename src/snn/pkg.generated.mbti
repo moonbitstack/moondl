@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/snn"
+
+import {
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn stdp_update(Double, Bool, Bool, a_plus? : Double, a_minus? : Double) -> Double
+
+// Errors
+
+// Types and methods
+pub struct LifNeuron {
+  beta : Double
+  threshold : Double
+}
+pub fn LifNeuron::new(beta? : Double, threshold? : Double) -> Self
+pub fn LifNeuron::step(Self, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+
+// Type aliases
+
+// Traits
