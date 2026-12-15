@@ -3,12 +3,17 @@ package "moonbitstack/moondl/sci"
 
 import {
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moonsym/expr",
 }
 
 // Values
+pub fn eval_symbolic_pinn_loss(@expr.SymArena, @expr.ExprId, String, @spec.Tensor) -> Double raise @spec.Refused
+
 pub fn neural_ode_rk4((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, dt? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
 
 pub fn pinn_residual((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn symbolic_pde_residual(@expr.SymArena, @expr.ExprId, Int32, String, @expr.ExprId) -> @expr.ExprId
 
 // Errors
 

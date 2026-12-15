@@ -17,6 +17,8 @@ pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptState, @spec.Tensor, Array[Int32]) -> (M, Double) raise @spec.Refused
 
+pub fn tune_lr_pso((Double) -> Double, lr_min? : Double, lr_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> HpoResult raise @spec.Refused
+
 // Errors
 
 // Types and methods
@@ -28,6 +30,12 @@ pub struct EarlyStopping {
 }
 pub fn EarlyStopping::new(patience? : Int32, min_delta? : Double) -> Self
 pub impl Callback for EarlyStopping
+
+pub(all) struct HpoResult {
+  best_lr : Double
+  best_loss : Double
+  iterations : Int32
+}
 
 pub struct JsonlCallback {
   logs : Array[String]

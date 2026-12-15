@@ -13,6 +13,10 @@ pub fn build_gguf_file() -> @moongguf.File
 
 pub fn export_linear_onnx(name? : String, in_dim? : Int64, out_dim? : Int64) -> @proto.ModelProto
 
+pub fn load_safetensors(BytesView) -> (Map[String, @spec.Tensor], Map[String, String]) raise @spec.Refused
+
+pub fn save_safetensors(Array[(String, @spec.Tensor)], metadata? : Map[String, String]) -> Bytes raise @spec.Refused
+
 pub fn to_ggml_tensor(@spec.Tensor, name? : String) -> @tensor.Tensor raise @spec.Refused
 
 // Errors

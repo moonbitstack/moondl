@@ -2,4 +2,6 @@ import {
   "moonbitlang/core/math",
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonsym/expr" @symexpr,
+  "moonbitstack/moonsym/cas" @symcas,
 }
