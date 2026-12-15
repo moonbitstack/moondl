@@ -82,7 +82,7 @@ pub impl Callback for JsonlCallback with fn on_epoch_end(self, epoch, loss) {
       ("loss", Json::number(loss)),
     ]),
   )
-  self.logs.push(rec.stringify())
+  self.logs.push(@moonjson.dumps(rec))
   true
 }
 

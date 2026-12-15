@@ -1,6 +1,6 @@
 name = "moonbitstack/moondl"
 
-version = "0.0.2"
+version = "0.0.3"
 
 readme = "README.md"
 
@@ -36,6 +36,7 @@ import {
   "moonbitstack/moonsft@0.0.2",
   "moonbitstack/moonopt@0.0.1",
   "moonbitstack/moonsym@0.0.2",
+  "moonbitstack/moonjson@0.5.3",
 }
 
 source = "src"
