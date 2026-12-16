@@ -243,7 +243,7 @@ pub impl @dl_mod.Module for RmsNorm with fn forward(self, x) {
   let sh = x.shape()
   if sh.length() == 2 && sh[0] > 0 {
     let n = sh[0]
-    let ms = (x * x).mean(axis=Some(1)).reshape([n, 1]).broadcast_to(sh)
+    let ms = (x * x).mean(axis=1).reshape([n, 1]).broadcast_to(sh)
     let inv = @jax_spec.Tensor::scalar(1.0) /
       (ms + @jax_spec.Tensor::scalar(self.eps)).sqrt()
     x * inv * self.gamma.broadcast_to(sh)

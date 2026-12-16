@@ -37,6 +37,10 @@ test "readme quick start" {
 | `LayerNorm` & `Conv2d` | `PyTorch 2.11.0` | `< 1e-9` |
 | Manual `train_step` vs `Trainer::fit` | Internal parity | `< 1e-12` |
 
+## Conformance
+
+- Autograd, Linear/Conv/Attention layers, and AdamW/Muon optimizer invariants proved in `src/laws` (`moon prove src/laws`) and cross-checked against PyTorch (`scripts/verify_dl_ref.py`).
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
