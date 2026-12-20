@@ -2,6 +2,8 @@
 package "moonbitstack/moondl/export"
 
 import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/nn",
   "moonbitstack/moonggml/tensor",
   "moonbitstack/moongguf",
   "moonbitstack/moonjax/spec",
@@ -11,11 +13,21 @@ import {
 // Values
 pub fn build_gguf_file() -> @moongguf.File
 
+pub fn export_linear_layer_onnx(@nn.Linear, name? : String, batch_size? : Int64) -> @proto.ModelProto raise @spec.Refused
+
 pub fn export_linear_onnx(name? : String, in_dim? : Int64, out_dim? : Int64) -> @proto.ModelProto
+
+pub fn export_mlp_onnx(Array[@nn.Linear], name? : String, batch_size? : Int64) -> @proto.ModelProto raise @spec.Refused
+
+pub fn export_state_dict_ggml(@module.StateDict) -> Map[String, @tensor.Tensor] raise @spec.Refused
 
 pub fn load_safetensors(BytesView) -> (Map[String, @spec.Tensor], Map[String, String]) raise @spec.Refused
 
+pub fn load_state_dict_safetensors(BytesView) -> (@module.StateDict, Map[String, String]) raise @spec.Refused
+
 pub fn save_safetensors(Array[(String, @spec.Tensor)], metadata? : Map[String, String]) -> Bytes raise @spec.Refused
+
+pub fn save_state_dict_safetensors(@module.StateDict, metadata? : Map[String, String]) -> Bytes raise @spec.Refused
 
 pub fn to_ggml_tensor(@spec.Tensor, name? : String) -> @tensor.Tensor raise @spec.Refused
 

@@ -44,3 +44,63 @@ pub fn stdp_update(
     weight
   }
 }
+
+///|
+/// Trainable spiking layer combining a `Linear` synaptic projection with a `LifNeuron`
+/// unrolled over `steps`, returning the mean firing rate tensor.
+pub struct LifLayer {
+  synapse : @nn.Linear
+  neuron : LifNeuron
+  steps : Int32
+}
+
+///|
+pub fn LifLayer::new(
+  in_features : Int32,
+  out_features : Int32,
+  steps~ : Int32 = 4,
+  beta~ : Double = 0.9,
+  threshold~ : Double = 1.0,
+  seed~ : UInt64 = 42UL,
+) -> LifLayer raise @jax_spec.Refused {
+  if steps <= 0 {
+    raise @jax_spec.InvalidArgument("LifLayer::new: steps must be > 0")
+  }
+  {
+    synapse: @nn.Linear::new(in_features, out_features, seed~),
+    neuron: LifNeuron::new(beta~, threshold~),
+    steps,
+  }
+}
+
+///|
+pub impl @dl_mod.Module for LifLayer with fn forward(self, x) {
+  let i_in = @dl_mod.Module::forward(self.synapse, x)
+  let mut v = @jax_spec.Tensor::zeros(i_in.shape())
+  let mut rate = @jax_spec.Tensor::zeros(i_in.shape())
+  for _s = 0; _s < self.steps.to_int(); _s = _s + 1 {
+    let (vn, spk) = self.neuron.step(v, i_in)
+    v = vn
+    rate = rate + spk
+  }
+  rate / @jax_spec.Tensor::scalar(self.steps.to_double())
+}
+
+///|
+pub impl @dl_mod.Module for LifLayer with fn split(self, prefix~) {
+  @dl_mod.Module::split(self.synapse, prefix~)
+}
+
+///|
+pub impl @dl_mod.Module for LifLayer with fn merge(self, sd, prefix~) {
+  {
+    synapse: @dl_mod.Module::merge(self.synapse, sd, prefix~),
+    neuron: self.neuron,
+    steps: self.steps,
+  }
+}
+
+///|
+pub impl @dl_mod.Module for LifLayer with fn summary_name(self) {
+  "LifLayer(\{self.synapse.in_features} -> \{self.synapse.out_features}, steps=\{self.steps})"
+}

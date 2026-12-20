@@ -68,3 +68,68 @@ pub fn linear_param_count(
     in_f * out_f
   }
 }
+
+///|
+pub fn pp_1f1b_total_events(
+  num_microbatches : Int32,
+) -> Int32 where {
+  proof_require: num_microbatches >= 1 && num_microbatches <= 10000,
+  proof_ensure: r => r == num_microbatches * 2 && r >= 2,
+} {
+  num_microbatches + num_microbatches
+}
+
+///|
+pub fn pp_1f1b_warmup_bounded(
+  stage : Int32,
+  num_stages : Int32,
+) -> Int32 where {
+  proof_require: num_stages >= 1 &&
+  stage >= 0 &&
+  stage < num_stages &&
+  num_stages <= 1024,
+  proof_ensure: r => r >= 0 && r < num_stages,
+} {
+  num_stages - stage - 1
+}
+
+///|
+pub fn train_val_partition_exact(
+  total : Int32,
+  val_count : Int32,
+) -> Int32 where {
+  proof_require: total >= 2 &&
+  val_count >= 1 &&
+  val_count < total &&
+  total <= 1000000,
+  proof_ensure: r => r >= 1 && r + val_count == total,
+} {
+  total - val_count
+}
+
+///|
+pub fn conv1d_out_len(
+  in_len : Int32,
+  kernel : Int32,
+  stride : Int32,
+  pad : Int32,
+) -> Int32 where {
+  proof_require: in_len > 0 &&
+  kernel > 0 &&
+  stride > 0 &&
+  pad >= 0 &&
+  in_len + 2 * pad >= kernel,
+  proof_ensure: r => r >= 1,
+} {
+  (in_len + 2 * pad - kernel) / stride + 1
+}
+
+///|
+pub fn rope_even_dim_pairs(
+  dim : Int32,
+) -> Int32 where {
+  proof_require: dim >= 2 && dim <= 65536 && dim % 2 == 0,
+  proof_ensure: r => r >= 1 && r * 2 == dim,
+} {
+  dim / 2
+}

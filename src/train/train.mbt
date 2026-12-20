@@ -215,3 +215,143 @@ pub fn[M : @dl_mod.Module, O] Trainer::predict(
 ) -> @jax_spec.Tensor raise @jax_spec.Refused {
   @dl_mod.Module::forward(self.model, x)
 }
+
+///|
+/// Huber (smooth L1) loss with threshold `delta`.
+pub fn huber_loss(
+  pred : @jax_spec.Tensor,
+  target : @jax_spec.Tensor,
+  delta~ : Double = 1.0,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  if delta <= 0.0 {
+    raise @jax_spec.InvalidArgument("huber_loss: delta must be > 0")
+  }
+  let diff = (pred - target).abs()
+  let dv = diff.to_doubles()
+  let out : Array[Double] = []
+  for a in dv {
+    if a <= delta {
+      out.push(0.5 * a * a)
+    } else {
+      out.push(delta * (a - 0.5 * delta))
+    }
+  }
+  let n = out.length().to_double()
+  let mut s = 0.0
+  for v in out {
+    s = s + v
+  }
+  @jax_spec.Tensor::scalar(s / n)
+}
+
+///|
+/// Numerically stable binary cross-entropy loss directly from raw logits.
+pub fn bce_with_logits_loss(
+  logits : @jax_spec.Tensor,
+  targets : @jax_spec.Tensor,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  let lv = logits.to_doubles()
+  let tv = targets.to_doubles()
+  if lv.length() != tv.length() || lv.length() == 0 {
+    raise @jax_spec.ShapeMismatch("bce_with_logits_loss: shape mismatch")
+  }
+  let mut s = 0.0
+  for i = 0; i < lv.length(); i = i + 1 {
+    let x = lv[i]
+    let y = tv[i]
+    let m = if x > 0.0 { x } else { 0.0 }
+    let loss_i = m - x * y + @math.ln(1.0 + @math.exp(-x.abs()))
+    s = s + loss_i
+  }
+  @jax_spec.Tensor::scalar(s / lv.length().to_double())
+}
+
+///|
+/// Single manual regression training step minimizing MSE loss.
+pub fn[M : @dl_mod.Module, O : @opt.GradTransform] train_step_regression(
+  model : M,
+  opt : O,
+  opt_state : @opt.OptState,
+  x : @jax_spec.Tensor,
+  targets : @jax_spec.Tensor,
+) -> (M, Double) raise @jax_spec.Refused {
+  let sd = @dl_mod.Module::split(model, prefix="")
+  let param_entries = sd.params()
+  let names : Array[String] = []
+  let p_arr : Array[@jax_spec.Tensor] = []
+  for pe in param_entries {
+    names.push(pe.0)
+    p_arr.push(pe.1)
+  }
+  let eval_loss = (ps : Array[@jax_spec.Tensor]) => {
+    let cur_sd = @dl_mod.StateDict::empty()
+    for i = 0; i < names.length(); i = i + 1 {
+      cur_sd.insert(names[i], @dl_mod.Param, ps[i])
+    }
+    let pred = @dl_mod.apply_pure(model, cur_sd, x)
+    mse_loss(pred, targets)
+  }
+  let loss_val = eval_loss(p_arr).item()
+  let grad_arr = @moonjax.grad_pytree(eval_loss, p_arr)
+  let grads : Map[String, @jax_spec.Tensor] = Map([])
+  for i = 0; i < names.length(); i = i + 1 {
+    grads[names[i]] = grad_arr[i]
+  }
+  let updates = @opt.GradTransform::update(opt, grads, sd, opt_state)
+  let next_sd = @opt.apply_updates(sd, updates)
+  let next_model = @dl_mod.Module::merge(model, next_sd, prefix="")
+  (next_model, loss_val)
+}
+
+///|
+/// Fit regression model on `(x, y)` tensor batches with callbacks.
+pub fn[M : @dl_mod.Module, O : @opt.GradTransform] Trainer::fit_regression(
+  self : Trainer[M, O],
+  x : @jax_spec.Tensor,
+  targets : @jax_spec.Tensor,
+  epochs~ : Int32 = 1,
+) -> Array[Double] raise @jax_spec.Refused {
+  let history : Array[Double] = []
+  for ep = 0; ep < epochs.to_int(); ep = ep + 1 {
+    let (next_m, ls) = train_step_regression(
+      self.model,
+      self.opt,
+      self.opt_state,
+      x,
+      targets,
+    )
+    self.model = next_m
+    history.push(ls)
+    let mut keep_going = true
+    for cb in self.callbacks {
+      if !cb.on_epoch_end(ep, ls) {
+        keep_going = false
+      }
+    }
+    if !keep_going {
+      break
+    }
+  }
+  history
+}
+
+///|
+/// Evaluate classification `(avg_loss, avg_accuracy)` over a `DataLoader`.
+pub fn[M : @dl_mod.Module, O] Trainer::evaluate(
+  self : Trainer[M, O],
+  loader : @data.DataLoader,
+) -> (Double, Double) raise @jax_spec.Refused {
+  let batches = loader.batches()
+  if batches.length() == 0 {
+    return (0.0, 0.0)
+  }
+  let mut tot_loss = 0.0
+  let mut tot_acc = 0.0
+  for b in batches {
+    let logits = @dl_mod.Module::forward(self.model, b.0)
+    tot_loss = tot_loss + cross_entropy_loss(logits, b.1).item()
+    tot_acc = tot_acc + accuracy(logits, b.1)
+  }
+  let n = batches.length().to_double()
+  (tot_loss / n, tot_acc / n)
+}

@@ -84,3 +84,125 @@ pub impl @dl_mod.Module for KanLinear with fn merge(self, sd, prefix~) {
 pub impl @dl_mod.Module for KanLinear with fn summary_name(self) {
   "KanLinear(\{self.in_features} -> \{self.out_features}, deg=\{self.degree})"
 }
+
+///|
+/// Grid-based B-spline KAN layer combining SiLU base residual with hat/cubic B-spline basis functions.
+pub struct BSplineKanLinear {
+  in_features : Int32
+  out_features : Int32
+  grid_size : Int32
+  grid_min : Double
+  grid_max : Double
+  base_weight : @jax_spec.Tensor
+  spline_weight : @jax_spec.Tensor
+}
+
+///|
+pub fn BSplineKanLinear::new(
+  in_features : Int32,
+  out_features : Int32,
+  grid_size~ : Int32 = 5,
+  grid_min~ : Double = -2.0,
+  grid_max~ : Double = 2.0,
+) -> BSplineKanLinear raise @jax_spec.Refused {
+  if in_features <= 0 ||
+    out_features <= 0 ||
+    grid_size <= 0 ||
+    grid_min >= grid_max {
+    raise @jax_spec.InvalidArgument("BSplineKanLinear::new: invalid config")
+  }
+  let n_basis = in_features * grid_size
+  {
+    in_features,
+    out_features,
+    grid_size,
+    grid_min,
+    grid_max,
+    base_weight: @jax_spec.Tensor::from_array(
+      Array::make((in_features * out_features).to_int(), 0.1),
+      shape=[in_features, out_features],
+    ),
+    spline_weight: @jax_spec.Tensor::from_array(
+      Array::make((n_basis * out_features).to_int(), 0.05),
+      shape=[n_basis, out_features],
+    ),
+  }
+}
+
+///|
+fn cubic_bspline_basis(u : Double) -> Double {
+  let a = u.abs()
+  if a < 1.0 {
+    2.0 / 3.0 - a * a + 0.5 * a * a * a
+  } else if a < 2.0 {
+    let t = 2.0 - a
+    t * t * t / 6.0
+  } else {
+    0.0
+  }
+}
+
+///|
+pub impl @dl_mod.Module for BSplineKanLinear with fn forward(self, x) {
+  let sh = x.shape()
+  if sh.length() != 2 || sh[1] != self.in_features {
+    return x
+  }
+  let n = sh[0].to_int()
+  let d = self.in_features.to_int()
+  let out_f = self.out_features.to_int()
+  let gs = self.grid_size.to_int()
+  let step = if gs > 1 {
+    (self.grid_max - self.grid_min) / (gs - 1).to_double()
+  } else {
+    1.0
+  }
+  let base_out = (x * x.sigmoid()).matmul(self.base_weight).to_doubles()
+  let xv = x.to_doubles()
+  let sw = self.spline_weight.to_doubles()
+  let out = Array::make(n * out_f, 0.0)
+  for bi = 0; bi < n; bi = bi + 1 {
+    for of_ = 0; of_ < out_f; of_ = of_ + 1 {
+      let mut acc = base_out[bi * out_f + of_]
+      for j = 0; j < d; j = j + 1 {
+        let v = xv[bi * d + j]
+        for gi = 0; gi < gs; gi = gi + 1 {
+          let center = self.grid_min + gi.to_double() * step
+          let bval = cubic_bspline_basis((v - center) / step)
+          let w_idx = (j * gs + gi) * out_f + of_
+          acc = acc + bval * sw[w_idx]
+        }
+      }
+      out[bi * out_f + of_] = acc
+    }
+  }
+  @jax_spec.Tensor::from_array(out, shape=[n, out_f])
+}
+
+///|
+pub impl @dl_mod.Module for BSplineKanLinear with fn split(self, prefix~) {
+  let sd = @dl_mod.StateDict::empty()
+  let p = if prefix.length() == 0 { "" } else { "\{prefix}." }
+  sd.insert("\{p}base_weight", @dl_mod.Param, self.base_weight)
+  sd.insert("\{p}spline_weight", @dl_mod.Param, self.spline_weight)
+  sd
+}
+
+///|
+pub impl @dl_mod.Module for BSplineKanLinear with fn merge(self, sd, prefix~) {
+  let p = if prefix.length() == 0 { "" } else { "\{prefix}." }
+  {
+    in_features: self.in_features,
+    out_features: self.out_features,
+    grid_size: self.grid_size,
+    grid_min: self.grid_min,
+    grid_max: self.grid_max,
+    base_weight: sd.get("\{p}base_weight").unwrap_or(self.base_weight),
+    spline_weight: sd.get("\{p}spline_weight").unwrap_or(self.spline_weight),
+  }
+}
+
+///|
+pub impl @dl_mod.Module for BSplineKanLinear with fn summary_name(self) {
+  "BSplineKanLinear(\{self.in_features} -> \{self.out_features}, grid=\{self.grid_size})"
+}

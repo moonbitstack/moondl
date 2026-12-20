@@ -29,27 +29,55 @@ pub fn all_reduce_mean(Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
 
 pub fn[M : @module.Module] apply_pure(M, @module.StateDict, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn apply_rope(@spec.Tensor, base? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn apply_updates(@module.StateDict, Map[String, @spec.Tensor]) -> @module.StateDict
 
+pub fn bce_with_logits_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
 pub fn build_gguf_file() -> @moongguf.File
+
+pub fn chain(Array[&@opt.GradTransform]) -> @opt.Chain
 
 pub fn clip_by_global_norm(max_norm? : Double) -> @opt.ClipByGlobalNorm
 
 pub fn cross_entropy_loss(@spec.Tensor, Array[Int32]) -> @spec.Tensor raise @spec.Refused
 
+pub fn dp_average_state_dicts(Array[@module.StateDict]) -> @module.StateDict raise @spec.Refused
+
+pub fn elu(@spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn export_linear_layer_onnx(@nn.Linear, name? : String, batch_size? : Int64) -> @proto.ModelProto raise @spec.Refused
+
 pub fn export_linear_onnx(name? : String, in_dim? : Int64, out_dim? : Int64) -> @proto.ModelProto
+
+pub fn export_mlp_onnx(Array[@nn.Linear], name? : String, batch_size? : Int64) -> @proto.ModelProto raise @spec.Refused
+
+pub fn export_state_dict_ggml(@module.StateDict) -> Map[String, @tensor.Tensor] raise @spec.Refused
 
 pub fn flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn freeze_prefixes(Array[String]) -> @opt.FreezeMask
+
 pub fn gelu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn huber_loss(@spec.Tensor, @spec.Tensor, delta? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn kaiming_normal(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
 pub fn[M : @module.Module] layer(M) -> @module.Layer
 
+pub fn leaky_relu(@spec.Tensor, negative_slope? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn lion(lr? : Double, beta1? : Double, beta2? : Double, weight_decay? : Double) -> @opt.Lion
+
+pub fn load_state_dict_safetensors(BytesView) -> (@module.StateDict, Map[String, String]) raise @spec.Refused
+
 pub fn log_softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn muon(lr? : Double, momentum? : Double, ns_steps? : Int32) -> @opt.Muon
 
 pub fn neural_ode_rk4((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, dt? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
 
@@ -57,9 +85,13 @@ pub fn pinn_residual((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.T
 
 pub fn pp_1f1b_schedule(Int32, Int32) -> Array[(Int32, Int32, String)]
 
+pub fn pp_1f1b_stage_schedule(Int32, Int32, Int32) -> Array[(Int32, String)] raise @spec.Refused
+
 pub fn relu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn reparameterize(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn save_state_dict_safetensors(@module.StateDict, metadata? : Map[String, String]) -> Bytes raise @spec.Refused
 
 pub fn sgd(lr? : Double, momentum? : Double) -> @opt.Sgd
 
@@ -67,17 +99,27 @@ pub fn silu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn softplus(@spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn stdp_update(Double, Bool, Bool, a_plus? : Double, a_minus? : Double) -> Double
 
 pub fn to_ggml_tensor(@spec.Tensor, name? : String) -> @tensor.Tensor raise @spec.Refused
 
+pub fn tp_column_row_forward(@spec.Tensor, Array[@spec.Tensor], Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
+
 pub fn[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptState, @spec.Tensor, Array[Int32]) -> (M, Double) raise @spec.Refused
+
+pub fn[M : @module.Module, O : @opt.GradTransform] train_step_regression(M, O, @opt.OptState, @spec.Tensor, @spec.Tensor) -> (M, Double) raise @spec.Refused
+
+pub fn vae_elbo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn warmup_cosine_schedule(Int32, Int32, Int32, Double) -> Double
 
 pub fn xavier_uniform(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
 pub fn zero_shard_params(Array[Double], Int32) -> Array[Array[Double]]
+
+pub fn zero_unshard_params(Array[Array[Double]]) -> Array[Double]
 
 // Errors
 
@@ -88,15 +130,25 @@ pub using @opt {type AdamW}
 
 pub using @opt {type AmpScaler}
 
+pub using @kan {type BSplineKanLinear}
+
+pub using @nn {type BatchNorm1d}
+
 pub using @lnn {type CfcCell}
 
+pub using @opt {type Chain}
+
 pub using @opt {type ClipByGlobalNorm}
+
+pub using @nn {type Conv1d}
 
 pub using @nn {type Conv2d}
 
 pub using @data {type DataLoader}
 
 pub using @gen {type DdpmScheduler}
+
+pub using @sci {type DeepONet}
 
 pub using @module {type DlModuleGenerator}
 
@@ -106,7 +158,13 @@ pub using @train {type EarlyStopping}
 
 pub using @nn {type Embedding}
 
+pub using @opt {type FreezeMask}
+
 pub using @module {type Functional}
+
+pub using @nn {type GroupNorm}
+
+pub using @nn {type GroupedQueryAttn}
 
 pub using @train {type JsonlCallback}
 
@@ -116,9 +174,15 @@ pub using @module {type Layer}
 
 pub using @nn {type LayerNorm}
 
+pub using @snn {type LifLayer}
+
 pub using @snn {type LifNeuron}
 
 pub using @nn {type Linear}
+
+pub using @opt {type Lion}
+
+pub using @lnn {type LtcCell}
 
 pub using @ssm {type MambaBlock}
 
@@ -126,11 +190,15 @@ pub using @dist {type MeshSpec}
 
 pub using @nn {type MultiHeadAttn}
 
+pub using @opt {type Muon}
+
 pub using @opt {type OptState}
 
 pub using @nn {type RmsNorm}
 
 pub using @module {type Role}
+
+pub using @ssm {type SelectiveSsm}
 
 pub using @module {type Sequential}
 

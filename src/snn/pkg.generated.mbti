@@ -2,6 +2,8 @@
 package "moonbitstack/moondl/snn"
 
 import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/nn",
   "moonbitstack/moonjax/spec",
 }
 
@@ -11,6 +13,14 @@ pub fn stdp_update(Double, Bool, Bool, a_plus? : Double, a_minus? : Double) -> D
 // Errors
 
 // Types and methods
+pub struct LifLayer {
+  synapse : @nn.Linear
+  neuron : LifNeuron
+  steps : Int32
+}
+pub fn LifLayer::new(Int32, Int32, steps? : Int32, beta? : Double, threshold? : Double, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for LifLayer
+
 pub struct LifNeuron {
   beta : Double
   threshold : Double

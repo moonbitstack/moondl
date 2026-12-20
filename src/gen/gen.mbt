@@ -105,3 +105,92 @@ pub fn flow_matching_loss(
   let diff = v_pred - (x1 - x0)
   (diff * diff).mean()
 }
+
+///|
+/// Implement `Module` for `Vae` using deterministic mean latent decoding (`decode(encode(x).0)`).
+pub impl @dl_mod.Module for Vae with fn forward(self, x) {
+  let (mu, _logvar) = self.encode(x)
+  self.decode(mu)
+}
+
+///|
+pub impl @dl_mod.Module for Vae with fn split(self, prefix~) {
+  let sd = @dl_mod.StateDict::empty()
+  let p = if prefix.length() == 0 { "" } else { "\{prefix}." }
+  for k, s in @dl_mod.Module::split(self.enc_h, prefix="\{p}enc_h").entries {
+    sd.entries[k] = s
+  }
+  for k, s in @dl_mod.Module::split(self.enc_mu, prefix="\{p}enc_mu").entries {
+    sd.entries[k] = s
+  }
+  for
+    k, s in @dl_mod.Module::split(self.enc_logvar, prefix="\{p}enc_logvar").entries {
+    sd.entries[k] = s
+  }
+  for k, s in @dl_mod.Module::split(self.dec_h, prefix="\{p}dec_h").entries {
+    sd.entries[k] = s
+  }
+  for k, s in @dl_mod.Module::split(self.dec_out, prefix="\{p}dec_out").entries {
+    sd.entries[k] = s
+  }
+  sd
+}
+
+///|
+pub impl @dl_mod.Module for Vae with fn merge(self, sd, prefix~) {
+  let p = if prefix.length() == 0 { "" } else { "\{prefix}." }
+  {
+    enc_h: @dl_mod.Module::merge(self.enc_h, sd, prefix="\{p}enc_h"),
+    enc_mu: @dl_mod.Module::merge(self.enc_mu, sd, prefix="\{p}enc_mu"),
+    enc_logvar: @dl_mod.Module::merge(
+      self.enc_logvar,
+      sd,
+      prefix="\{p}enc_logvar",
+    ),
+    dec_h: @dl_mod.Module::merge(self.dec_h, sd, prefix="\{p}dec_h"),
+    dec_out: @dl_mod.Module::merge(self.dec_out, sd, prefix="\{p}dec_out"),
+  }
+}
+
+///|
+pub impl @dl_mod.Module for Vae with fn summary_name(_self) {
+  "Vae"
+}
+
+///|
+/// Beta-VAE ELBO loss: MSE reconstruction + `beta` * mean KL divergence to `N(0, I)`.
+pub fn vae_elbo_loss(
+  recon : @jax_spec.Tensor,
+  x : @jax_spec.Tensor,
+  mu : @jax_spec.Tensor,
+  logvar : @jax_spec.Tensor,
+  beta~ : Double = 1.0,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  let diff = recon - x
+  let recon_loss = (diff * diff).mean()
+  let one = @jax_spec.Tensor::scalar(1.0)
+  let half = @jax_spec.Tensor::scalar(-0.5)
+  let kl = (one + logvar - mu * mu - logvar.exp()).mean() * half
+  recon_loss + kl * @jax_spec.Tensor::scalar(beta)
+}
+
+///|
+/// Deterministic/stochastic DDIM reverse step from timestep `t` to `t_prev`.
+pub fn DdpmScheduler::ddim_step(
+  self : DdpmScheduler,
+  x_t : @jax_spec.Tensor,
+  eps_pred : @jax_spec.Tensor,
+  t : Int32,
+  t_prev : Int32,
+) -> @jax_spec.Tensor {
+  let ac_t = self.alphas_cumprod[t.to_int()]
+  let ac_prev = if t_prev < 0 {
+    1.0
+  } else {
+    self.alphas_cumprod[t_prev.to_int()]
+  }
+  let x0_pred = (x_t - eps_pred * @jax_spec.Tensor::scalar((1.0 - ac_t).sqrt())) /
+    @jax_spec.Tensor::scalar(ac_t.sqrt())
+  x0_pred * @jax_spec.Tensor::scalar(ac_prev.sqrt()) +
+  eps_pred * @jax_spec.Tensor::scalar((1.0 - ac_prev).sqrt())
+}

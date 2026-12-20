@@ -1,0 +1,7 @@
+pkgtype(kind: "executable")
+
+import {
+  "moonbitstack/moondl",
+  "moonbitstack/moononnx/proto" @onnx_proto,
+  "moonbitstack/moononnx/verify" @onnx_verify,
+}

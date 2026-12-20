@@ -15,6 +15,9 @@ import {
 }
 
 import {
+  "moonbitlang/core/math",
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moononnx/proto" @onnx_proto,
+  "moonbitstack/moononnx/verify" @onnx_verify,
 } for "test"

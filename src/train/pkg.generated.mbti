@@ -11,11 +11,17 @@ import {
 // Values
 pub fn accuracy(@spec.Tensor, Array[Int32]) -> Double raise @spec.Refused
 
+pub fn bce_with_logits_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
 pub fn cross_entropy_loss(@spec.Tensor, Array[Int32]) -> @spec.Tensor raise @spec.Refused
+
+pub fn huber_loss(@spec.Tensor, @spec.Tensor, delta? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptState, @spec.Tensor, Array[Int32]) -> (M, Double) raise @spec.Refused
+
+pub fn[M : @module.Module, O : @opt.GradTransform] train_step_regression(M, O, @opt.OptState, @spec.Tensor, @spec.Tensor) -> (M, Double) raise @spec.Refused
 
 pub fn tune_lr_pso((Double) -> Double, lr_min? : Double, lr_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> HpoResult raise @spec.Refused
 
@@ -49,7 +55,9 @@ pub struct Trainer[M, O] {
   opt_state : @opt.OptState
   callbacks : Array[&Callback]
 }
+pub fn[M : @module.Module, O] Trainer::evaluate(Self[M, O], @data.DataLoader) -> (Double, Double) raise @spec.Refused
 pub fn[M : @module.Module, O : @opt.GradTransform] Trainer::fit(Self[M, O], @data.DataLoader, epochs? : Int32) -> Array[Double] raise @spec.Refused
+pub fn[M : @module.Module, O : @opt.GradTransform] Trainer::fit_regression(Self[M, O], @spec.Tensor, @spec.Tensor, epochs? : Int32) -> Array[Double] raise @spec.Refused
 pub fn[M, O] Trainer::new(M, O, callbacks? : Array[&Callback]) -> Self[M, O]
 pub fn[M : @module.Module, O] Trainer::predict(Self[M, O], @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 

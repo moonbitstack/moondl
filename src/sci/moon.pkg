@@ -1,5 +1,7 @@
 import {
   "moonbitlang/core/math",
+  "moonbitstack/moondl/module" @dl_mod,
+  "moonbitstack/moondl/nn",
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonsym/expr" @symexpr,

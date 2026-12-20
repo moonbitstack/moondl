@@ -1,4 +1,6 @@
 import {
+  "moonbitstack/moondl/module" @dl_mod,
+  "moonbitstack/moondl/nn",
   "moonbitstack/moonggml/tensor" @ggml_tensor,
   "moonbitstack/moongguf",
   "moonbitstack/moonsft",

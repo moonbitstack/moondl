@@ -11,6 +11,18 @@ import {
 // Errors
 
 // Types and methods
+pub struct BSplineKanLinear {
+  in_features : Int32
+  out_features : Int32
+  grid_size : Int32
+  grid_min : Double
+  grid_max : Double
+  base_weight : @spec.Tensor
+  spline_weight : @spec.Tensor
+}
+pub fn BSplineKanLinear::new(Int32, Int32, grid_size? : Int32, grid_min? : Double, grid_max? : Double) -> Self raise @spec.Refused
+pub impl @module.Module for BSplineKanLinear
+
 pub struct KanLinear {
   in_features : Int32
   out_features : Int32

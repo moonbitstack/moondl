@@ -17,9 +17,21 @@ pub struct CfcCell {
   w_f : @spec.Tensor
   w_h : @spec.Tensor
 }
+pub fn CfcCell::forward_seq(Self, Array[@spec.Tensor], dt? : Double) -> Array[@spec.Tensor] raise @spec.Refused
 pub fn CfcCell::new(Int32, Int32) -> Self raise @spec.Refused
 pub fn CfcCell::step(Self, @spec.Tensor, @spec.Tensor, dt? : Double) -> @spec.Tensor raise @spec.Refused
 pub impl @module.Module for CfcCell
+
+pub struct LtcCell {
+  in_features : Int32
+  hidden_dim : Int32
+  w_in : @spec.Tensor
+  w_rec : @spec.Tensor
+  tau_log : @spec.Tensor
+}
+pub fn LtcCell::new(Int32, Int32) -> Self raise @spec.Refused
+pub fn LtcCell::step(Self, @spec.Tensor, @spec.Tensor, dt? : Double) -> @spec.Tensor raise @spec.Refused
+pub impl @module.Module for LtcCell
 
 // Type aliases
 

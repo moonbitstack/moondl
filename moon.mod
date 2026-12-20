@@ -1,6 +1,6 @@
 name = "moonbitstack/moondl"
 
-version = "0.1.1"
+version = "0.1.2"
 
 readme = "README.md"
 
@@ -25,18 +25,18 @@ description = "Isomorphic deep learning framework in MoonBit built over moonjax 
 import {
   "moonbitstack/moonjax@0.1.1",
   "moonbitstack/moonggml@0.1.2",
-  "moonbitstack/moonvec@0.2.2",
-  "moonbitstack/moondata@0.2.1",
+  "moonbitstack/moonvec@0.2.3",
+  "moonbitstack/moondata@0.2.2",
   "moonbitstack/moondask@0.1.3",
   "moonbitstack/moongguf@0.1.4",
-  "moonbitstack/moononnx@0.1.1",
+  "moonbitstack/moononnx@0.1.2",
   "moonbitstack/moonrand@0.2.3",
   "moonbitstack/moonast@0.3.3",
   "moonbitlang/parser@0.4.9",
-  "moonbitstack/moonsft@0.1.0",
-  "moonbitstack/moonopt@0.1.1",
-  "moonbitstack/moonsym@0.1.1",
-  "moonbitstack/moonjson@0.5.3",
+  "moonbitstack/moonsft@0.1.1",
+  "moonbitstack/moonopt@0.1.2",
+  "moonbitstack/moonsym@0.1.2",
+  "moonbitstack/moonjson@0.5.4",
 }
 
 source = "src"

@@ -11,7 +11,15 @@ pub fn adamw(lr? : Double, beta1? : Double, beta2? : Double, eps? : Double, weig
 
 pub fn apply_updates(@module.StateDict, Map[String, @spec.Tensor]) -> @module.StateDict
 
+pub fn chain(Array[&GradTransform]) -> Chain
+
 pub fn clip_by_global_norm(max_norm? : Double) -> ClipByGlobalNorm
+
+pub fn freeze_prefixes(Array[String]) -> FreezeMask
+
+pub fn lion(lr? : Double, beta1? : Double, beta2? : Double, weight_decay? : Double) -> Lion
+
+pub fn muon(lr? : Double, momentum? : Double, ns_steps? : Int32) -> Muon
 
 pub fn sgd(lr? : Double, momentum? : Double) -> Sgd
 
@@ -37,10 +45,35 @@ pub struct AmpScaler {
 pub fn AmpScaler::new(init_scale? : Double) -> Self
 pub fn AmpScaler::update(Self, Bool) -> Unit
 
+pub struct Chain {
+  steps : Array[&GradTransform]
+}
+pub impl GradTransform for Chain
+
 pub struct ClipByGlobalNorm {
   max_norm : Double
 }
 pub impl GradTransform for ClipByGlobalNorm
+
+pub struct FreezeMask {
+  prefixes : Array[String]
+}
+pub impl GradTransform for FreezeMask
+
+pub struct Lion {
+  lr : Double
+  beta1 : Double
+  beta2 : Double
+  weight_decay : Double
+}
+pub impl GradTransform for Lion
+
+pub struct Muon {
+  lr : Double
+  momentum : Double
+  ns_steps : Int32
+}
+pub impl GradTransform for Muon
 
 pub struct OptState {
   mut step : Int32

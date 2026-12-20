@@ -3,15 +3,24 @@ package "moonbitstack/moondl/dist"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moondl/module",
   "moonbitstack/moonjax/spec",
 }
 
 // Values
 pub fn all_reduce_mean(Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
 
+pub fn dp_average_state_dicts(Array[@module.StateDict]) -> @module.StateDict raise @spec.Refused
+
 pub fn pp_1f1b_schedule(Int32, Int32) -> Array[(Int32, Int32, String)]
 
+pub fn pp_1f1b_stage_schedule(Int32, Int32, Int32) -> Array[(Int32, String)] raise @spec.Refused
+
+pub fn tp_column_row_forward(@spec.Tensor, Array[@spec.Tensor], Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
+
 pub fn zero_shard_params(Array[Double], Int32) -> Array[Array[Double]]
+
+pub fn zero_unshard_params(Array[Array[Double]]) -> Array[Double]
 
 // Errors
 

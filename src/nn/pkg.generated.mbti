@@ -7,9 +7,15 @@ import {
 }
 
 // Values
+pub fn apply_rope(@spec.Tensor, base? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn elu(@spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn gelu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn kaiming_normal(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
+pub fn leaky_relu(@spec.Tensor, negative_slope? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn log_softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
@@ -19,11 +25,39 @@ pub fn silu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn softplus(@spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn xavier_uniform(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
 // Errors
 
 // Types and methods
+pub struct BatchNorm1d {
+  num_features : Int32
+  eps : Double
+  momentum : Double
+  training : Bool
+  gamma : @spec.Tensor
+  beta : @spec.Tensor
+  mut running_mean : @spec.Tensor
+  mut running_var : @spec.Tensor
+}
+pub fn BatchNorm1d::new(Int32, eps? : Double, momentum? : Double, training? : Bool) -> Self raise @spec.Refused
+pub impl @module.Module for BatchNorm1d
+
+pub struct Conv1d {
+  in_ch : Int32
+  out_ch : Int32
+  kernel_size : Int32
+  stride : Int32
+  pad : Int32
+  weight : @spec.Tensor
+  bias : @spec.Tensor?
+}
+pub fn Conv1d::forward_3d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn Conv1d::from_weight(@spec.Tensor, bias? : @spec.Tensor, stride? : Int32, pad? : Int32) -> Self raise @spec.Refused
+pub fn Conv1d::new(Int32, Int32, Int32, stride? : Int32, pad? : Int32, bias? : Bool, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct Conv2d {
   in_ch : Int32
   out_ch : Int32
@@ -35,6 +69,7 @@ pub struct Conv2d {
 }
 pub fn Conv2d::forward_4d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn Conv2d::from_weight(@spec.Tensor, stride? : Int32, pad? : Int32) -> Self
+pub fn Conv2d::new(Int32, Int32, Int32, Int32, stride? : Int32, pad? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct Dropout {
   rate : Double
@@ -50,6 +85,29 @@ pub struct Embedding {
 }
 pub fn Embedding::lookup(Self, Array[Int32]) -> @spec.Tensor raise @spec.Refused
 pub fn Embedding::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct GroupNorm {
+  num_groups : Int32
+  num_channels : Int32
+  eps : Double
+  gamma : @spec.Tensor
+  beta : @spec.Tensor
+}
+pub fn GroupNorm::new(Int32, Int32, eps? : Double) -> Self raise @spec.Refused
+pub impl @module.Module for GroupNorm
+
+pub struct GroupedQueryAttn {
+  dim : Int32
+  num_heads : Int32
+  num_kv_heads : Int32
+  causal : Bool
+  wq : Linear
+  wk : Linear
+  wv : Linear
+  wo : Linear
+}
+pub fn GroupedQueryAttn::new(Int32, num_heads? : Int32, num_kv_heads? : Int32, causal? : Bool, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for GroupedQueryAttn
 
 pub struct LayerNorm {
   dim : Int32

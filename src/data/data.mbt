@@ -47,6 +47,66 @@ pub fn TensorDataset::len(self : TensorDataset) -> Int32 {
 }
 
 ///|
+/// Apply a pure feature transform across every sample row.
+pub fn TensorDataset::map_features(
+  self : TensorDataset,
+  f : (Array[Double]) -> Array[Double],
+) -> TensorDataset {
+  let mapped : Array[Array[Double]] = []
+  for row in self.features {
+    mapped.push(f(row))
+  }
+  {
+    features: mapped,
+    targets: self.targets.copy(),
+    num_classes: self.num_classes,
+  }
+}
+
+///|
+/// Deterministic seeded train/validation split preserving sample/target pairing.
+pub fn TensorDataset::train_val_split(
+  self : TensorDataset,
+  val_ratio~ : Double = 0.2,
+  seed~ : UInt64 = 42UL,
+) -> (TensorDataset, TensorDataset) raise @jax_spec.Refused {
+  let n = self.len()
+  if val_ratio <= 0.0 || val_ratio >= 1.0 || n < 2 {
+    raise @jax_spec.InvalidArgument(
+      "train_val_split: require 0 < val_ratio < 1 and len >= 2",
+    )
+  }
+  let idxs : Array[Int32] = Array::makei(n, i => i)
+  let rng = @moonrand.seeded(Bytes::make(32, seed.to_byte())[:])
+  @moonrand.shuffle(rng, idxs)
+  let mut val_n = (n.to_double() * val_ratio).to_int()
+  if val_n < 1 {
+    val_n = 1
+  }
+  if val_n >= n {
+    val_n = n - 1
+  }
+  let tr_f : Array[Array[Double]] = []
+  let tr_t : Array[Double] = []
+  let va_f : Array[Array[Double]] = []
+  let va_t : Array[Double] = []
+  for i = 0; i < n; i = i + 1 {
+    let idx = idxs[i]
+    if i < val_n {
+      va_f.push(self.features[idx].copy())
+      va_t.push(self.targets[idx])
+    } else {
+      tr_f.push(self.features[idx].copy())
+      tr_t.push(self.targets[idx])
+    }
+  }
+  (
+    { features: tr_f, targets: tr_t, num_classes: self.num_classes, },
+    { features: va_f, targets: va_t, num_classes: self.num_classes, },
+  )
+}
+
+///|
 pub struct DataLoader {
   dataset : TensorDataset
   batch_size : Int32

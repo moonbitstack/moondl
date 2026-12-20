@@ -2,6 +2,7 @@
 package "moonbitstack/moondl/gen"
 
 import {
+  "moonbitstack/moondl/module",
   "moonbitstack/moondl/nn",
   "moonbitstack/moonjax/spec",
 }
@@ -11,6 +12,8 @@ pub fn flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Ten
 
 pub fn reparameterize(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn vae_elbo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
 // Errors
 
 // Types and methods
@@ -19,6 +22,7 @@ pub struct DdpmScheduler {
   alphas_cumprod : Array[Double]
 }
 pub fn DdpmScheduler::add_noise(Self, @spec.Tensor, @spec.Tensor, Int32) -> @spec.Tensor
+pub fn DdpmScheduler::ddim_step(Self, @spec.Tensor, @spec.Tensor, Int32, Int32) -> @spec.Tensor
 pub fn DdpmScheduler::new(num_steps? : Int32, beta_start? : Double, beta_end? : Double) -> Self
 
 pub struct Vae {
@@ -31,6 +35,7 @@ pub struct Vae {
 pub fn Vae::decode(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn Vae::encode(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 pub fn Vae::new(Int32, hidden_dim? : Int32, latent_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for Vae
 
 // Type aliases
 

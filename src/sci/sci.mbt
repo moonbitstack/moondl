@@ -79,3 +79,37 @@ pub fn SpectralConv1d::forward(
   }
   @jax_spec.Tensor::from_array(out, shape=x.shape())
 }
+
+///|
+/// Deep Operator Network (DeepONet) combining a branch network (function samples)
+/// and trunk network (query coordinates) via inner product.
+pub struct DeepONet {
+  branch : @nn.Linear
+  trunk : @nn.Linear
+  bias : @jax_spec.Tensor
+}
+
+///|
+pub fn DeepONet::new(
+  branch_in : Int32,
+  trunk_in : Int32,
+  latent_dim~ : Int32 = 8,
+  seed~ : UInt64 = 42UL,
+) -> DeepONet raise @jax_spec.Refused {
+  {
+    branch: @nn.Linear::new(branch_in, latent_dim, seed~),
+    trunk: @nn.Linear::new(trunk_in, latent_dim, seed=seed + 1UL),
+    bias: @jax_spec.Tensor::zeros([1, 1]),
+  }
+}
+
+///|
+pub fn DeepONet::eval(
+  self : DeepONet,
+  u_sensors : @jax_spec.Tensor,
+  y_coords : @jax_spec.Tensor,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  let b = @dl_mod.Module::forward(self.branch, u_sensors).tanh()
+  let t = @dl_mod.Module::forward(self.trunk, y_coords).tanh()
+  b.matmul(t.transpose()) + self.bias.broadcast_to([b.shape()[0], t.shape()[0]])
+}

@@ -27,7 +27,9 @@ pub struct TensorDataset {
 }
 pub fn TensorDataset::from_dataframe(@col.DataFrame, Array[String], String, num_classes? : Int32) -> Self raise @spec.Refused
 pub fn TensorDataset::len(Self) -> Int32
+pub fn TensorDataset::map_features(Self, (Array[Double]) -> Array[Double]) -> Self
 pub fn TensorDataset::new(Array[Array[Double]], Array[Double], num_classes? : Int32) -> Self
+pub fn TensorDataset::train_val_split(Self, val_ratio? : Double, seed? : UInt64) -> (Self, Self) raise @spec.Refused
 
 // Type aliases
 

@@ -2,6 +2,7 @@
 package "moonbitstack/moondl/sci"
 
 import {
+  "moonbitstack/moondl/nn",
   "moonbitstack/moonjax/spec",
   "moonbitstack/moonsym/expr",
 }
@@ -18,6 +19,14 @@ pub fn symbolic_pde_residual(@expr.SymArena, @expr.ExprId, Int32, String, @expr.
 // Errors
 
 // Types and methods
+pub struct DeepONet {
+  branch : @nn.Linear
+  trunk : @nn.Linear
+  bias : @spec.Tensor
+}
+pub fn DeepONet::eval(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn DeepONet::new(Int32, Int32, latent_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct SpectralConv1d {
   modes : Int32
   weights : @spec.Tensor
