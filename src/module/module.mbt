@@ -4,6 +4,7 @@ pub(all) enum Role {
   Param
   State
   Rng
+  AuxLoss
 }
 
 ///|
@@ -39,6 +40,7 @@ pub fn StateDict::insert(
 }
 
 ///|
+#alias("_[_]")
 pub fn StateDict::get(self : StateDict, path : String) -> @jax_spec.Tensor? {
   match self.entries.get(path) {
     Some(s) => Some(s.value)

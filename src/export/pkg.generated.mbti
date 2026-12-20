@@ -21,6 +21,8 @@ pub fn export_mlp_onnx(Array[@nn.Linear], name? : String, batch_size? : Int64) -
 
 pub fn export_state_dict_ggml(@module.StateDict) -> Map[String, @tensor.Tensor] raise @spec.Refused
 
+pub fn[M : @module.Module] export_to_ggml_tensors(M, prefix? : String) -> Map[String, @tensor.Tensor] raise @spec.Refused
+
 pub fn load_safetensors(BytesView) -> (Map[String, @spec.Tensor], Map[String, String]) raise @spec.Refused
 
 pub fn load_state_dict_safetensors(BytesView) -> (@module.StateDict, Map[String, String]) raise @spec.Refused
@@ -30,6 +32,8 @@ pub fn save_safetensors(Array[(String, @spec.Tensor)], metadata? : Map[String, S
 pub fn save_state_dict_safetensors(@module.StateDict, metadata? : Map[String, String]) -> Bytes raise @spec.Refused
 
 pub fn to_ggml_tensor(@spec.Tensor, name? : String) -> @tensor.Tensor raise @spec.Refused
+
+pub fn[T] with_tracing_ctx((@module.TrainCtx) -> T raise @spec.Refused) -> T raise @spec.Refused
 
 // Errors
 

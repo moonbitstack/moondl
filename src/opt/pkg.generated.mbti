@@ -15,11 +15,21 @@ pub fn chain(Array[&GradTransform]) -> Chain
 
 pub fn clip_by_global_norm(max_norm? : Double) -> ClipByGlobalNorm
 
+pub fn ema_weights(@module.StateDict, @module.StateDict, decay? : Double) -> @module.StateDict
+
 pub fn freeze_prefixes(Array[String]) -> FreezeMask
+
+pub fn galore_project_rank1(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn ia3_scale(@spec.Tensor, @spec.Tensor) -> @spec.Tensor
 
 pub fn lion(lr? : Double, beta1? : Double, beta2? : Double, weight_decay? : Double) -> Lion
 
 pub fn muon(lr? : Double, momentum? : Double, ns_steps? : Int32) -> Muon
+
+pub fn rgd_orthogonal(@spec.Tensor, @spec.Tensor, lr? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn schedule_free_step(@spec.Tensor, @spec.Tensor, @spec.Tensor, lr? : Double, beta? : Double) -> (@spec.Tensor, @spec.Tensor)
 
 pub fn sgd(lr? : Double, momentum? : Double) -> Sgd
 
@@ -55,6 +65,13 @@ pub struct ClipByGlobalNorm {
 }
 pub impl GradTransform for ClipByGlobalNorm
 
+pub struct DoraLinear {
+  lora : LoraLinear
+  magnitude : @spec.Tensor
+}
+pub fn DoraLinear::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn DoraLinear::new(@spec.Tensor, rank? : Int32) -> Self raise @spec.Refused
+
 pub struct FreezeMask {
   prefixes : Array[String]
 }
@@ -67,6 +84,15 @@ pub struct Lion {
   weight_decay : Double
 }
 pub impl GradTransform for Lion
+
+pub struct LoraLinear {
+  base_w : @spec.Tensor
+  a : @spec.Tensor
+  b : @spec.Tensor
+  scale : Double
+}
+pub fn LoraLinear::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn LoraLinear::new(@spec.Tensor, rank? : Int32, alpha? : Double) -> Self raise @spec.Refused
 
 pub struct Muon {
   lr : Double
@@ -81,6 +107,18 @@ pub struct OptState {
   v : Map[String, @spec.Tensor]
 }
 pub fn OptState::new() -> Self
+
+pub struct QloraLinear {
+  nf4_codes : Array[Int32]
+  in_dim : Int32
+  out_dim : Int32
+  absmax : Double
+  a : @spec.Tensor
+  b : @spec.Tensor
+  scale : Double
+}
+pub fn QloraLinear::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn QloraLinear::from_weight(@spec.Tensor, rank? : Int32, alpha? : Double) -> Self raise @spec.Refused
 
 pub struct Sgd {
   lr : Double

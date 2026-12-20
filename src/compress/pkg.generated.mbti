@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/compress"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn awq_quantize_4bit(@spec.Tensor, Array[Double]) -> @spec.Tensor raise @spec.Refused
+
+pub fn compression_param_count(@module.StateDict) -> Int32
+
+pub fn dare_merge(@spec.Tensor, @spec.Tensor, drop_rate? : Double, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
+pub fn distill_kl_loss(@spec.Tensor, @spec.Tensor, temperature? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn linear_merge(@spec.Tensor, @spec.Tensor, t? : Double) -> @spec.Tensor
+
+pub fn lsq_fake_quant(@spec.Tensor, Double, qmin? : Int32, qmax? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn magnitude_prune(@spec.Tensor, threshold~ : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn prune_2_4(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn slerp_merge(@spec.Tensor, @spec.Tensor, t? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn task_arithmetic(@spec.Tensor, Array[@spec.Tensor], scale? : Double) -> @spec.Tensor
+
+pub fn ties_merge(@spec.Tensor, Array[@spec.Tensor], density? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn to_moonbit_source(String, Array[Array[Double]], Array[Double]) -> String
+
+pub fn verify_linear_ibp_robustness(Array[Double], Double, Array[Double], Double, Array[Double], eps~ : Double) -> Bool
+
+pub fn verify_relu_unit_lower_bound(Double, Double, Double, Double) -> Double
+
+pub fn wanda_prune(@spec.Tensor, Array[Double], threshold~ : Double) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

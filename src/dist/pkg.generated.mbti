@@ -12,11 +12,15 @@ pub fn all_reduce_mean(Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
 
 pub fn dp_average_state_dicts(Array[@module.StateDict]) -> @module.StateDict raise @spec.Refused
 
+pub fn ep_dispatch_indices(Array[Int32], num_experts~ : Int32, capacity~ : Int32) -> Array[Array[Int32]]
+
 pub fn pp_1f1b_schedule(Int32, Int32) -> Array[(Int32, Int32, String)]
 
 pub fn pp_1f1b_stage_schedule(Int32, Int32, Int32) -> Array[(Int32, String)] raise @spec.Refused
 
 pub fn tp_column_row_forward(@spec.Tensor, Array[@spec.Tensor], Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
+
+pub fn zero_shard_grads(Array[Double], rank~ : Int32, world_size~ : Int32) -> Array[Double]
 
 pub fn zero_shard_params(Array[Double], Int32) -> Array[Array[Double]]
 

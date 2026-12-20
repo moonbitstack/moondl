@@ -9,9 +9,17 @@ import {
 // Values
 pub fn apply_rope(@spec.Tensor, base? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn avg_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn elu(@spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn fourier_feature_encode(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn fuse_features(@spec.Tensor, @spec.Tensor, kind? : FeatureFusionKind) -> @spec.Tensor raise @spec.Refused
+
 pub fn gelu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn global_avg_pool_1d(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn kaiming_normal(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
@@ -19,9 +27,13 @@ pub fn leaky_relu(@spec.Tensor, negative_slope? : Double) -> @spec.Tensor raise 
 
 pub fn log_softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn max_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn relu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn silu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn sinusoidal_pos_encoding(Int32, Int32) -> @spec.Tensor raise @spec.Refused
 
 pub fn softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
@@ -71,6 +83,15 @@ pub fn Conv2d::forward_4d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refuse
 pub fn Conv2d::from_weight(@spec.Tensor, stride? : Int32, pad? : Int32) -> Self
 pub fn Conv2d::new(Int32, Int32, Int32, Int32, stride? : Int32, pad? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
+pub struct DepthwiseSeparableConv1d {
+  dw_w : @spec.Tensor
+  pw_w : @spec.Tensor
+  stride : Int32
+  padding : Int32
+}
+pub fn DepthwiseSeparableConv1d::forward_3d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn DepthwiseSeparableConv1d::new(Int32, Int32, kernel? : Int32, stride? : Int32, padding? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct Dropout {
   rate : Double
   training : Bool
@@ -85,6 +106,15 @@ pub struct Embedding {
 }
 pub fn Embedding::lookup(Self, Array[Int32]) -> @spec.Tensor raise @spec.Refused
 pub fn Embedding::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub(all) enum FeatureFusionKind {
+  Sum
+  Concat
+  Hadamard
+  Gated
+  CrossGate
+  Custom((@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused)
+}
 
 pub struct GroupNorm {
   num_groups : Int32
@@ -109,6 +139,16 @@ pub struct GroupedQueryAttn {
 pub fn GroupedQueryAttn::new(Int32, num_heads? : Int32, num_kv_heads? : Int32, causal? : Bool, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @module.Module for GroupedQueryAttn
 
+pub struct GruCell {
+  in_dim : Int32
+  hid_dim : Int32
+  w_z : Linear
+  w_r : Linear
+  w_h : Linear
+}
+pub fn GruCell::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.SequenceLayer for GruCell
+
 pub struct LayerNorm {
   dim : Int32
   eps : Double
@@ -128,6 +168,14 @@ pub fn Linear::from_weights(@spec.Tensor, bias? : @spec.Tensor) -> Self
 pub fn Linear::new(Int32, Int32, bias? : Bool, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @module.Module for Linear
 
+pub struct LinearChainCrf {
+  num_tags : Int32
+  transitions : Array[Double]
+}
+pub fn LinearChainCrf::log_partition(Self, Array[Array[Double]]) -> Double
+pub fn LinearChainCrf::new(Int32, Array[Double]) -> Self raise @spec.Refused
+pub fn LinearChainCrf::viterbi_decode(Self, Array[Array[Double]]) -> (Array[Int32], Double)
+
 pub struct MultiHeadAttn {
   dim : Int32
   num_heads : Int32
@@ -139,6 +187,15 @@ pub struct MultiHeadAttn {
 pub fn MultiHeadAttn::new(Int32, num_heads? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @module.Module for MultiHeadAttn
 
+pub struct RepConv {
+  w3 : @spec.Tensor
+  w1 : @spec.Tensor
+  has_id : Bool
+}
+pub fn RepConv::forward_train(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn RepConv::fuse_to_deploy(Self) -> @spec.Tensor raise @spec.Refused
+pub fn RepConv::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct RmsNorm {
   dim : Int32
   eps : Double
@@ -147,12 +204,27 @@ pub struct RmsNorm {
 pub fn RmsNorm::new(Int32, eps? : Double) -> Self raise @spec.Refused
 pub impl @module.Module for RmsNorm
 
+pub struct SeBlock {
+  fc1 : Linear
+  fc2 : Linear
+}
+pub fn SeBlock::new(Int32, reduction? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for SeBlock
+
 pub struct SparseMoE {
   gate : Linear
   experts : Array[Linear]
 }
 pub fn SparseMoE::new(Int32, num_experts? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @module.Module for SparseMoE
+
+pub struct SwiGLU {
+  w_gate : Linear
+  w_val : Linear
+  w_out : Linear
+}
+pub fn SwiGLU::new(Int32, hidden_dim~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for SwiGLU
 
 pub struct TransformerBlock {
   ln1 : LayerNorm

@@ -3,10 +3,16 @@ package "moonbitstack/moondl/data"
 
 import {
   "moonbitstack/moondata/col",
+  "moonbitstack/moondata/dataset",
   "moonbitstack/moonjax/spec",
 }
 
 // Values
+pub fn mixup(@spec.Tensor, @spec.Tensor, lam? : Double) -> @spec.Tensor
+
+pub fn spec_augment(@spec.Tensor, mask_start~ : Int32, mask_len~ : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn trajectory_rewards_tensor(@dataset.TrajectoryDataset) -> Array[Double]
 
 // Errors
 

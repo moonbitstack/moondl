@@ -3,5 +3,8 @@ import {
   "moonbitstack/moonast/attr",
   "moonbitstack/moonast/gen",
   "moonbitstack/moonast/quote",
+  "moonbitstack/moonjax/ir" @jax_ir,
+  "moonbitstack/moonjax/jit" @jax_jit,
   "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonjax/trace" @jax_trace,
 }

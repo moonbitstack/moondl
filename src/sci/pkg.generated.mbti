@@ -8,6 +8,8 @@ import {
 }
 
 // Values
+pub fn diff_opt_eq_qp(Array[Array[Double]], Array[Array[Double]], Array[Double], @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
 pub fn eval_symbolic_pinn_loss(@expr.SymArena, @expr.ExprId, String, @spec.Tensor) -> Double raise @spec.Refused
 
 pub fn neural_ode_rk4((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, dt? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
@@ -26,6 +28,13 @@ pub struct DeepONet {
 }
 pub fn DeepONet::eval(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn DeepONet::new(Int32, Int32, latent_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct Fno1d {
+  modes : Int32
+  scale : Double
+}
+pub fn Fno1d::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn Fno1d::new(modes? : Int32, scale? : Double) -> Self
 
 pub struct SpectralConv1d {
   modes : Int32

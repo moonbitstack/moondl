@@ -15,15 +15,29 @@ pub fn bce_with_logits_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @s
 
 pub fn cross_entropy_loss(@spec.Tensor, Array[Int32]) -> @spec.Tensor raise @spec.Refused
 
+pub fn dpo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn ece_metric(ArrayView[Int32], ArrayView[Double], n_bins? : Int32) -> Double raise @spec.Refused
+
+pub fn f1_metric(ArrayView[Int32], ArrayView[Int32]) -> Double raise @spec.Refused
+
 pub fn huber_loss(@spec.Tensor, @spec.Tensor, delta? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn ipo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn orpo_loss(@spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn roc_auc_metric(ArrayView[Int32], ArrayView[Double]) -> Double raise @spec.Refused
+
+pub fn siglip_loss(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn simpo_loss(@spec.Tensor, @spec.Tensor, beta? : Double, gamma? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptState, @spec.Tensor, Array[Int32]) -> (M, Double) raise @spec.Refused
 
 pub fn[M : @module.Module, O : @opt.GradTransform] train_step_regression(M, O, @opt.OptState, @spec.Tensor, @spec.Tensor) -> (M, Double) raise @spec.Refused
-
-pub fn tune_lr_pso((Double) -> Double, lr_min? : Double, lr_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> HpoResult raise @spec.Refused
 
 // Errors
 
@@ -36,12 +50,6 @@ pub struct EarlyStopping {
 }
 pub fn EarlyStopping::new(patience? : Int32, min_delta? : Double) -> Self
 pub impl Callback for EarlyStopping
-
-pub(all) struct HpoResult {
-  best_lr : Double
-  best_loss : Double
-  iterations : Int32
-}
 
 pub struct JsonlCallback {
   logs : Array[String]

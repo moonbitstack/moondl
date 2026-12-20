@@ -1,0 +1,60 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/moe"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) enum BalanceKind {
+  Switch
+  GShardGate
+  UniformMse
+  RouterZLoss
+  Custom((@spec.Tensor) -> @spec.Tensor raise @spec.Refused)
+}
+
+pub(all) enum CombineMode {
+  Fuse(rule~ : FusionKind)
+  Concat(axis~ : Int32, gate_scale~ : Bool)
+}
+
+pub(all) enum FusionKind {
+  WeightedSum
+  Mean
+  Max
+  GatedResidual
+}
+
+pub(all) enum InputMode {
+  Shared
+  PositionalSplit(Array[Int32])
+  SemiDynamic(static_channels~ : Int32)
+}
+
+pub struct MoeContainer {
+  experts : Array[@module.Layer]
+  gate : @nn.Linear
+  input_mode : InputMode
+  router_spec : RouterSpec
+  combine_mode : CombineMode
+  aux_weight : Double
+}
+pub fn MoeContainer::forward_with_ctx(Self, @spec.Tensor, @module.TrainCtx) -> @spec.Tensor raise @spec.Refused
+pub fn MoeContainer::new(Int32, Array[@module.Layer], input_mode? : InputMode, router_spec? : RouterSpec, combine_mode? : CombineMode, aux_weight? : Double, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for MoeContainer
+
+pub(all) enum RouterSpec {
+  Dense
+  TopK(k~ : Int32, clamp_logit~ : Double, dynamic_threshold~ : Double, dense_training~ : Bool, sparse_inference~ : Bool, balance~ : BalanceKind)
+}
+
+// Type aliases
+
+// Traits

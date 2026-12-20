@@ -1,5 +1,6 @@
 import {
   "moonbitstack/moondata/col",
+  "moonbitstack/moondata/dataset",
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonrand",
 }

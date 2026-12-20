@@ -225,6 +225,7 @@ pub fn save_state_dict_safetensors(
       @dl_mod.Param => "param"
       @dl_mod.State => "state"
       @dl_mod.Rng => "rng"
+      @dl_mod.AuxLoss => "aux_loss"
     }
     meta["__role__." + k] = rtag
   }
@@ -248,6 +249,7 @@ pub fn load_state_dict_safetensors(
     let role : @dl_mod.Role = match raw_meta.get("__role__." + k) {
       Some("state") => @dl_mod.State
       Some("rng") => @dl_mod.Rng
+      Some("aux_loss") => @dl_mod.AuxLoss
       _ => @dl_mod.Param
     }
     sd.insert(k, role, t)

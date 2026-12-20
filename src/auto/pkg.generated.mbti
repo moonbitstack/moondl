@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/auto"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/moe",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn maml_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn proto_logits(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn reptile_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -> @spec.Tensor
+
+pub fn tune_hpo_tpe_asha((Double, Double) -> Double, lr_min? : Double, lr_max? : Double, n_trials? : Int32, seed? : UInt64) -> (Double, Double) raise @spec.Refused
+
+pub fn tune_lr_pso((Double) -> Double, lr_min? : Double, lr_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> HpoResult raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub struct ArchSpace {
+  candidates : Array[String]
+  min_layers : Int32
+  max_layers : Int32
+}
+pub fn ArchSpace::new(Array[String], min_layers? : Int32, max_layers? : Int32) -> Self
+
+pub struct DartsSupernet {
+  container : @moe.MoeContainer
+}
+pub fn DartsSupernet::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn DartsSupernet::new(Int32, Array[@module.Layer], seed? : UInt64) -> Self raise @spec.Refused
+
+pub(all) struct HpoResult {
+  best_lr : Double
+  best_loss : Double
+  iterations : Int32
+}
+
+// Type aliases
+
+// Traits

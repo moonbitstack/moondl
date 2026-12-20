@@ -4,6 +4,7 @@ import {
   "moonbitstack/moondl/nn",
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonopt/diff" @opt_diff,
   "moonbitstack/moonsym/expr" @symexpr,
   "moonbitstack/moonsym/cas" @symcas,
 }

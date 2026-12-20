@@ -5,6 +5,8 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moonast/gen",
   "moonbitstack/moonast/quote",
+  "moonbitstack/moonjax/ir",
+  "moonbitstack/moonjax/jit",
   "moonbitstack/moonjax/spec",
 }
 
@@ -13,9 +15,21 @@ pub fn[M : Module] apply_pure(M, StateDict, @spec.Tensor) -> @spec.Tensor raise 
 
 pub fn[M : Module] layer(M) -> Layer
 
+pub fn[M : Module] to_static(M, Array[Int32], dtype? : @spec.DType) -> StaticModel raise @spec.Refused
+
 // Errors
 
 // Types and methods
+pub struct DeqLayer {
+  dim : Int32
+  alpha : @spec.Tensor
+  beta : @spec.Tensor
+  tol : Double
+  max_iter : Int32
+}
+pub fn DeqLayer::new(Int32, alpha? : Double, tol? : Double, max_iter? : Int32) -> Self raise @spec.Refused
+pub impl Module for DeqLayer
+
 pub struct DlModuleGenerator {
   _unit : Unit
 }
@@ -38,16 +52,52 @@ pub struct FunctionalNode {
   inputs : Array[Int32]
 }
 
+pub struct InferenceCache {
+  kv : Map[String, (@spec.Tensor, @spec.Tensor)]
+  states : Map[String, @spec.Tensor]
+}
+pub fn InferenceCache::append_kv(Self, String, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn InferenceCache::clear(Self) -> Unit
+pub fn InferenceCache::get_kv(Self, String) -> (@spec.Tensor, @spec.Tensor)?
+pub fn InferenceCache::get_state(Self, String) -> @spec.Tensor?
+pub fn InferenceCache::new() -> Self
+pub fn InferenceCache::set_state(Self, String, @spec.Tensor) -> Unit
+
 pub struct Layer {
   // private fields
 }
 pub impl Module for Layer
+
+pub struct ModuleDict {
+  items : Map[String, Layer]
+}
+pub fn ModuleDict::new(Map[String, Layer]) -> Self
+pub impl Module for ModuleDict
+
+pub struct ModuleList {
+  items : Array[Layer]
+}
+pub fn ModuleList::new(Array[Layer]) -> Self
+pub impl Module for ModuleList
+
+pub struct RematLayer {
+  inner : Layer
+}
+pub fn RematLayer::new(Layer) -> Self
+pub impl Module for RematLayer
+
+pub struct Residual {
+  inner : Layer
+}
+pub fn Residual::new(Layer) -> Self
+pub impl Module for Residual
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Role {
   Param
   State
   Rng
+  AuxLoss
 }
 
 pub struct Sequential {
@@ -68,10 +118,31 @@ pub struct StateDict {
   entries : Map[String, Slot]
 }
 pub fn StateDict::empty() -> Self
+#alias("_[_]")
 pub fn StateDict::get(Self, String) -> @spec.Tensor?
 pub fn StateDict::insert(Self, String, Role, @spec.Tensor) -> Unit
 pub fn StateDict::param_count(Self) -> Int32
 pub fn StateDict::params(Self) -> Array[(String, @spec.Tensor)]
+
+pub struct StaticModel {
+  jaxpr : @ir.Jaxpr
+  param_keys : Array[String]
+  param_vals : Array[@spec.Tensor]
+  compiled : @jit.CompiledFn
+}
+pub fn StaticModel::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub struct TrainCtx {
+  mut training : Bool
+  mut tracing : Bool
+  aux_losses : Array[(String, @spec.Tensor)]
+}
+pub fn TrainCtx::add_aux_loss(Self, String, @spec.Tensor) -> Unit
+pub fn TrainCtx::clear_aux_losses(Self) -> Unit
+pub fn TrainCtx::new(training? : Bool, tracing? : Bool) -> Self
+pub fn TrainCtx::set_tracing(Self, Bool) -> Unit
+pub fn TrainCtx::set_training(Self, Bool) -> Unit
+pub fn TrainCtx::total_aux_loss(Self) -> @spec.Tensor
 
 // Type aliases
 
@@ -81,4 +152,10 @@ pub(open) trait Module {
   fn split(Self, prefix~ : String) -> StateDict
   fn merge(Self, StateDict, prefix~ : String) -> Self raise @spec.Refused
   fn summary_name(Self) -> String
+}
+
+pub(open) trait SequenceLayer {
+  fn init_state(Self, Int32) -> @spec.Tensor raise @spec.Refused
+  fn step(Self, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+  fn forward_seq(Self, Array[@spec.Tensor], @spec.Tensor) -> (Array[@spec.Tensor], @spec.Tensor) raise @spec.Refused
 }

@@ -4,8 +4,8 @@ import {
   "moonbitstack/moondl/module" @dl_mod,
   "moonbitstack/moondl/nn",
   "moonbitstack/moondl/opt",
-  "moonbitstack/moonopt/bo",
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonjson",
+  "moonbitstack/moonstat/metrics" @stat_metrics,
 }

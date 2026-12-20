@@ -7,6 +7,9 @@ import {
 }
 
 // Values
+pub fn auto_ncp(sensory~ : Int32, inter~ : Int32, command~ : Int32, motor~ : Int32, seed? : UInt64) -> Wiring
+
+pub fn ltc_multistep(LtcCell, @spec.Tensor, @spec.Tensor, dt? : Double, ode_unfolds? : Int32) -> @spec.Tensor raise @spec.Refused
 
 // Errors
 
@@ -22,6 +25,12 @@ pub fn CfcCell::new(Int32, Int32) -> Self raise @spec.Refused
 pub fn CfcCell::step(Self, @spec.Tensor, @spec.Tensor, dt? : Double) -> @spec.Tensor raise @spec.Refused
 pub impl @module.Module for CfcCell
 
+pub(all) enum CfcMode {
+  Default
+  NoGate
+  PureClosedForm
+}
+
 pub struct LtcCell {
   in_features : Int32
   hidden_dim : Int32
@@ -32,6 +41,16 @@ pub struct LtcCell {
 pub fn LtcCell::new(Int32, Int32) -> Self raise @spec.Refused
 pub fn LtcCell::step(Self, @spec.Tensor, @spec.Tensor, dt? : Double) -> @spec.Tensor raise @spec.Refused
 pub impl @module.Module for LtcCell
+
+pub struct Wiring {
+  n_sensory : Int32
+  n_inter : Int32
+  n_command : Int32
+  n_motor : Int32
+  adjacency : Array[Int32]
+}
+pub fn Wiring::edge_count(Self) -> Int32
+pub fn Wiring::total_neurons(Self) -> Int32
 
 // Type aliases
 

@@ -1,0 +1,74 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/arch"
+
+import {
+  "moonbitstack/moondl/attn",
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn detr_bipartite_match(Array[Array[Double]]) -> Array[(Int32, Int32)] raise @spec.Refused
+
+pub fn fpn_fuse(Array[@spec.Tensor]) -> Array[@spec.Tensor]
+
+pub fn global_response_norm(@spec.Tensor, Double, Double, eps? : Double) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub struct ClipDualEncoder {
+  img_proj : @nn.Linear
+  txt_proj : @nn.Linear
+}
+pub fn ClipDualEncoder::new(Int32, Int32, embed_dim~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn ClipDualEncoder::similarity_logits(Self, @spec.Tensor, @spec.Tensor, logit_scale? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub struct GptLM {
+  ln : @nn.LayerNorm
+  attn : @attn.SelfAttn
+  ff : @nn.SwiGLU
+  lm_head : @nn.Linear
+}
+pub fn GptLM::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn GptLM::new(Int32, vocab_size~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct ResNetBlock {
+  fc1 : @nn.Linear
+  fc2 : @nn.Linear
+  norm : @nn.LayerNorm
+}
+pub fn ResNetBlock::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl Backbone for ResNetBlock
+pub impl @module.Module for ResNetBlock
+
+pub struct SpikingResNetBlock {
+  syn : @nn.Linear
+  threshold : Double
+}
+pub fn SpikingResNetBlock::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn SpikingResNetBlock::new(Int32, threshold? : Double, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct ViT {
+  patch_proj : @nn.Linear
+  block : @attn.TransformerEncoderLayer
+  head : @nn.Linear
+}
+pub fn ViT::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn ViT::new(Int32, dim~ : Int32, num_classes~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+// Type aliases
+
+// Traits
+pub(open) trait Backbone {
+  fn extract_features(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+}
+
+pub(open) trait Head {
+  fn predict_head(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+}
+
+pub(open) trait Neck {
+  fn fuse_neck(Self, Array[@spec.Tensor]) -> Array[@spec.Tensor] raise @spec.Refused
+}

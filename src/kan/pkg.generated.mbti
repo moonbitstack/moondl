@@ -4,9 +4,11 @@ package "moonbitstack/moondl/kan"
 import {
   "moonbitstack/moondl/module",
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moonsym/expr",
 }
 
 // Values
+pub fn distill_symbolic(KanLinear, var_names~ : Array[String]) -> (@expr.SymArena, Array[@expr.ExprId])
 
 // Errors
 
@@ -22,6 +24,23 @@ pub struct BSplineKanLinear {
 }
 pub fn BSplineKanLinear::new(Int32, Int32, grid_size? : Int32, grid_min? : Double, grid_max? : Double) -> Self raise @spec.Refused
 pub impl @module.Module for BSplineKanLinear
+
+pub struct BasisKanLinear {
+  in_features : Int32
+  out_features : Int32
+  degree : Int32
+  basis : BasisKind
+  coeffs : @spec.Tensor
+}
+pub fn BasisKanLinear::eval(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn BasisKanLinear::new(Int32, Int32, degree? : Int32, basis? : BasisKind) -> Self raise @spec.Refused
+
+pub(all) enum BasisKind {
+  Chebyshev
+  FastRbf
+  Fourier
+  Wavelet
+}
 
 pub struct KanLinear {
   in_features : Int32

@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moondl/attn",
+  "moonbitstack/moondl/module" @dl_mod,
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moondl/snn",
+  "moonbitstack/moongraph",
+  "moonbitstack/moongraph/matching",
+  "moonbitstack/moonjax/spec" @jax_spec,
+}

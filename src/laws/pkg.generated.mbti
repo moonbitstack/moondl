@@ -8,13 +8,19 @@ pub fn conv1d_out_len(Int32, Int32, Int32, Int32) -> Int32
 
 pub fn conv_out_dim(Int32, Int32, Int32, Int32) -> Int32
 
+pub fn ep_capacity_nonnegative(Int32, Int32) -> Int32
+
 pub fn linear_param_count(Int32, Int32, Bool) -> Int32
+
+pub fn moe_positional_split_sum_exact(Int32, Int32, Int32) -> Bool
 
 pub fn num_batches(Int32, Int32) -> Int32
 
 pub fn pp_1f1b_total_events(Int32) -> Int32
 
 pub fn pp_1f1b_warmup_bounded(Int32, Int32) -> Int32
+
+pub fn prune_2_4_max_nonzeros(Int32) -> Int32
 
 pub fn rope_even_dim_pairs(Int32) -> Int32
 

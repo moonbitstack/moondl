@@ -11,6 +11,19 @@ import {
 // Errors
 
 // Types and methods
+pub(all) enum Discretizer {
+  Zoh
+  Bilinear
+  Trapezoidal
+}
+
+pub struct Mamba2SsdBlock {
+  dim : Int32
+  a_decay : Double
+}
+pub fn Mamba2SsdBlock::forward_seq(Self, Array[@spec.Tensor]) -> Array[@spec.Tensor] raise @spec.Refused
+pub fn Mamba2SsdBlock::new(Int32, a_decay? : Double) -> Self
+
 pub struct MambaBlock {
   dim : Int32
   state_dim : Int32
@@ -23,6 +36,21 @@ pub fn MambaBlock::forward_seq(Self, Array[@spec.Tensor]) -> Array[@spec.Tensor]
 pub fn MambaBlock::new(Int32, state_dim? : Int32) -> Self raise @spec.Refused
 pub impl @module.Module for MambaBlock
 
+pub struct RetNetBlock {
+  dim : Int32
+  gamma : Double
+}
+pub fn RetNetBlock::forward_parallel(Self, Array[@spec.Tensor]) -> Array[@spec.Tensor]
+pub fn RetNetBlock::forward_recurrent(Self, Array[@spec.Tensor]) -> Array[@spec.Tensor] raise @spec.Refused
+pub fn RetNetBlock::new(Int32, gamma? : Double) -> Self
+
+pub struct RwkvBlock {
+  dim : Int32
+  decay : @spec.Tensor
+}
+pub fn RwkvBlock::new(Int32, decay_val? : Double) -> Self raise @spec.Refused
+pub impl @module.SequenceLayer for RwkvBlock
+
 pub struct SelectiveSsm {
   dim : Int32
   a_log : @spec.Tensor
@@ -34,6 +62,13 @@ pub struct SelectiveSsm {
 pub fn SelectiveSsm::forward_seq(Self, Array[@spec.Tensor]) -> Array[@spec.Tensor] raise @spec.Refused
 pub fn SelectiveSsm::new(Int32) -> Self raise @spec.Refused
 pub impl @module.Module for SelectiveSsm
+
+pub struct TestTimeMemory {
+  dim : Int32
+  inner_lr : Double
+}
+pub fn TestTimeMemory::forward_seq(Self, Array[@spec.Tensor], Array[@spec.Tensor]) -> Array[@spec.Tensor] raise @spec.Refused
+pub fn TestTimeMemory::new(Int32, inner_lr? : Double) -> Self
 
 // Type aliases
 

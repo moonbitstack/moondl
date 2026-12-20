@@ -8,7 +8,15 @@ import {
 }
 
 // Values
+pub fn r_stdp_update(Double, Bool, Bool, Double, a_plus? : Double, a_minus? : Double) -> Double
+
+pub fn rate_encode(@spec.Tensor, steps? : Int32) -> Array[@spec.Tensor] raise @spec.Refused
+
+pub fn spike_fn(@spec.Tensor, threshold? : Double, surrogate? : SurrogateGrad) -> @spec.Tensor raise @spec.Refused
+
 pub fn stdp_update(Double, Bool, Bool, a_plus? : Double, a_minus? : Double) -> Double
+
+pub fn tet_loss(Array[@spec.Tensor], @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 // Errors
 
@@ -27,6 +35,20 @@ pub struct LifNeuron {
 }
 pub fn LifNeuron::new(beta? : Double, threshold? : Double) -> Self
 pub fn LifNeuron::step(Self, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+
+pub(all) enum ResetMode {
+  SoftSubtract
+  HardZero
+}
+
+pub(all) enum SurrogateGrad {
+  ATan
+  FastSigmoid
+  Triangle
+  SuperSpike
+  Gaussian
+  Custom((Double) -> Double)
+}
 
 // Type aliases
 

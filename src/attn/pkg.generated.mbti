@@ -1,0 +1,66 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondl/attn"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn bidaf_attn(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn flash_attn_tiled(@spec.Tensor, @spec.Tensor, @spec.Tensor, block_size? : Int32, causal? : Bool) -> @spec.Tensor raise @spec.Refused
+
+pub fn linear_attn(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn scaled_dot_product_attn(@spec.Tensor, @spec.Tensor, @spec.Tensor, causal? : Bool) -> @spec.Tensor raise @spec.Refused
+
+pub fn window_attn_1d(@spec.Tensor, window_size? : Int32) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub struct CrossAttn {
+  wq : @nn.Linear
+  wk : @nn.Linear
+  wv : @nn.Linear
+  wo : @nn.Linear
+}
+pub fn CrossAttn::forward_cross(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn CrossAttn::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct MultiHeadLatentAttn {
+  wq : @nn.Linear
+  w_kv_down : @nn.Linear
+  wk_up : @nn.Linear
+  wv_up : @nn.Linear
+  wo : @nn.Linear
+}
+pub fn MultiHeadLatentAttn::forward_mla(Self, @spec.Tensor, causal? : Bool) -> @spec.Tensor raise @spec.Refused
+pub fn MultiHeadLatentAttn::new(Int32, latent_dim~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct SelfAttn {
+  dim : Int32
+  causal : Bool
+  wq : @nn.Linear
+  wk : @nn.Linear
+  wv : @nn.Linear
+  wo : @nn.Linear
+}
+pub fn SelfAttn::new(Int32, causal? : Bool, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for SelfAttn
+
+pub struct TransformerEncoderLayer {
+  ln1 : @nn.LayerNorm
+  attn : SelfAttn
+  ln2 : @nn.LayerNorm
+  ff1 : @nn.Linear
+  ff2 : @nn.Linear
+}
+pub fn TransformerEncoderLayer::new(Int32, ff_dim~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for TransformerEncoderLayer
+
+// Type aliases
+
+// Traits

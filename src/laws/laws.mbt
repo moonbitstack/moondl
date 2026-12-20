@@ -133,3 +133,43 @@ pub fn rope_even_dim_pairs(
 } {
   dim / 2
 }
+
+///|
+/// Positional split expert channel sizes strictly sum to total input channels.
+pub fn moe_positional_split_sum_exact(
+  c_static : Int32,
+  c_dyn : Int32,
+  c_in : Int32,
+) -> Bool where {
+  proof_require: c_static >= 0 && c_dyn >= 0 && c_static + c_dyn == c_in,
+  proof_ensure: r => r && c_static + c_dyn == c_in,
+} {
+  c_static + c_dyn == c_in
+}
+
+///|
+/// Semi-structured 2:4 pruning block keeps at most 2 non-zero entries out of 4.
+pub fn prune_2_4_max_nonzeros(
+  kept : Int32,
+) -> Int32 where {
+  proof_require: kept >= 0 && kept <= 4,
+  proof_ensure: r => r >= 0 && r <= 2,
+} {
+  if kept > 2 {
+    2
+  } else {
+    kept
+  }
+}
+
+///|
+/// Expert-parallel token capacity is always non-negative.
+pub fn ep_capacity_nonnegative(
+  tokens : Int32,
+  experts : Int32,
+) -> Int32 where {
+  proof_require: tokens >= 0 && experts >= 1 && tokens <= 1000000,
+  proof_ensure: cap => cap >= 0,
+} {
+  (tokens + experts - 1) / experts
+}

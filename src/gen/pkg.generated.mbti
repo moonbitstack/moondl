@@ -8,7 +8,11 @@ import {
 }
 
 // Values
+pub fn consistency_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
 pub fn flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn gan_loss(@spec.Tensor, @spec.Tensor, objective? : GanObjective) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 
 pub fn reparameterize(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
@@ -17,6 +21,12 @@ pub fn vae_elbo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, bet
 // Errors
 
 // Types and methods
+pub struct ControlNetZeroConv {
+  layer : @nn.Linear
+}
+pub fn ControlNetZeroConv::new(Int32) -> Self raise @spec.Refused
+pub impl @module.Module for ControlNetZeroConv
+
 pub struct DdpmScheduler {
   num_steps : Int32
   alphas_cumprod : Array[Double]
@@ -24,6 +34,22 @@ pub struct DdpmScheduler {
 pub fn DdpmScheduler::add_noise(Self, @spec.Tensor, @spec.Tensor, Int32) -> @spec.Tensor
 pub fn DdpmScheduler::ddim_step(Self, @spec.Tensor, @spec.Tensor, Int32, Int32) -> @spec.Tensor
 pub fn DdpmScheduler::new(num_steps? : Int32, beta_start? : Double, beta_end? : Double) -> Self
+
+pub(all) enum GanObjective {
+  Vanilla
+  LsGan
+  Hinge
+  WganGp
+  R1Penalty
+}
+
+pub struct SpacetimeDiTBlock {
+  dim : Int32
+  gate_scale : @spec.Tensor
+  proj : @nn.Linear
+}
+pub fn SpacetimeDiTBlock::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for SpacetimeDiTBlock
 
 pub struct Vae {
   enc_h : @nn.Linear
