@@ -3,4 +3,6 @@ import {
   "moonbitstack/moondata/dataset",
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonrand",
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
 }

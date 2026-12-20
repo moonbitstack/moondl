@@ -5,16 +5,26 @@ import {
   "moonbitstack/moondl/module",
   "moonbitstack/moondl/nn",
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/layout",
 }
 
 // Values
 pub fn bidaf_attn(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn flash_attn_fused(@spec.Tensor, @spec.Tensor, @spec.Tensor, block_size? : Int32, causal? : Bool) -> (@spec.Tensor, @kernel.KernelSpec) raise @spec.Refused
+
+pub fn flash_attn_shared_cube(block_rows~ : Int32, head_dim~ : Int32, swizzle_bits? : Int32) -> @layout.Cube
+
+pub fn flash_attn_tile_spec(seq_len~ : Int32, head_dim~ : Int32, staged? : Bool) -> @kernel.KernelSpec
 
 pub fn flash_attn_tiled(@spec.Tensor, @spec.Tensor, @spec.Tensor, block_size? : Int32, causal? : Bool) -> @spec.Tensor raise @spec.Refused
 
 pub fn linear_attn(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn scaled_dot_product_attn(@spec.Tensor, @spec.Tensor, @spec.Tensor, causal? : Bool) -> @spec.Tensor raise @spec.Refused
+
+pub fn verify_flash_tile_bank_free(block_rows~ : Int32, head_dim~ : Int32, banks? : Int32) -> Bool raise @spec.Refused
 
 pub fn window_attn_1d(@spec.Tensor, window_size? : Int32) -> @spec.Tensor raise @spec.Refused
 

@@ -251,3 +251,130 @@ test "arch DETR Hungarian, opt RGD 50-step orthogonality, QLoRA, DPO, compress, 
   let l1 = task_loss(p_ad).item()
   assert_true(l1 < 0.2 * l0)
 }
+
+///|
+struct BigMockSource {
+  total_len : Int64
+  shard_offset : Int64
+  shard : Bytes
+}
+
+///|
+impl @slice.ByteSource for BigMockSource with fn length(self) {
+  self.total_len
+}
+
+///|
+impl @slice.ByteSource for BigMockSource with fn read_at(self, offset, dst) {
+  let rel = offset - self.shard_offset
+  if rel < 0L || rel + dst.length().to_int64() > self.shard.length().to_int64() {
+    raise @slice.Refused::Truncated(
+      offset~,
+      need=dst.length(),
+      avail=self.shard.length(),
+    )
+  }
+  let base = rel.to_int()
+  dst.copy_from(self.shard[base:base + dst.length()])
+  dst.length()
+}
+
+///|
+test "moontile FlashAttn specs/swizzle verification and moonvar 64-bit ShardedTensorDataset" {
+  let q = @jax_spec.Tensor::from_array([0.2, -0.5, 0.8, 0.1, -0.3, 0.7], shape=[
+    3, 2,
+  ])
+  let k = @jax_spec.Tensor::from_array([0.5, 0.3, -0.2, 0.9, 0.4, -0.6], shape=[
+    3, 2,
+  ])
+  let v = @jax_spec.Tensor::from_array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], shape=[
+    3, 2,
+  ])
+  let dense = @attn.scaled_dot_product_attn(q, k, v, causal=false).to_doubles()
+  let (fused, spec) = @attn.flash_attn_fused(
+    q,
+    k,
+    v,
+    block_size=2,
+    causal=false,
+  )
+  let fused_d = fused.to_doubles()
+  for i = 0; i < dense.length(); i = i + 1 {
+    assert_true((dense[i] - fused_d[i]).abs() < 1.0e-11)
+  }
+  match spec.op {
+    @tile_kernel.TileOp::FlashAttn(seq_len~, head_dim~) => {
+      assert_eq(seq_len, 3)
+      assert_eq(head_dim, 2)
+    }
+    _ => fail("expected FlashAttn TileOp")
+  }
+  let (fused_c, _) = @attn.flash_attn_fused(q, k, v, block_size=2, causal=true)
+  let dense_c = @attn.scaled_dot_product_attn(q, k, v, causal=true).to_doubles()
+  let fc_d = fused_c.to_doubles()
+  for i = 0; i < dense_c.length(); i = i + 1 {
+    assert_true((dense_c[i] - fc_d[i]).abs() < 1.0e-11)
+  }
+  assert_true(@attn.verify_flash_tile_bank_free(block_rows=8, head_dim=8))
+
+  // ShardedTensorDataset: OnDemand & Lazy(cache_limit=2)
+  let t0 = @jax_spec.Tensor::from_array([1.0, 2.0, 3.0, 4.0], shape=[2, 2])
+  let t1 = @jax_spec.Tensor::from_array([5.0, 6.0, 7.0, 8.0], shape=[2, 2])
+  let t2 = @jax_spec.Tensor::from_array([9.0, 10.0, 11.0, 12.0], shape=[2, 2])
+  let b0 = @data.encode_tensor_shard(t0)
+  let b1 = @data.encode_tensor_shard(t1)
+  let b2 = @data.encode_tensor_shard(t2)
+  let buf = Buffer()
+  buf.write_bytesview(b0)
+  buf.write_bytesview(b1)
+  buf.write_bytesview(b2)
+  let blob = buf.to_bytes()
+  let entries = [
+    @dataset.ShardEntry::new(0L, b0.length()),
+    @dataset.ShardEntry::new(b0.length().to_int64(), b1.length()),
+    @dataset.ShardEntry::new(
+      (b0.length() + b1.length()).to_int64(),
+      b2.length(),
+    ),
+  ]
+  let od = @data.ShardedTensorDataset::from_bytes(
+    blob[:],
+    entries,
+    [2, 2],
+    policy=@dataset.LoadPolicy::OnDemand,
+  )
+  assert_eq(od[1].to_doubles(), [5.0, 6.0, 7.0, 8.0])
+  assert_eq(od.cached_count(), 0)
+  assert_eq(od.load_count(), 1)
+
+  let lz = @data.ShardedTensorDataset::from_bytes(
+    blob[:],
+    entries,
+    [2, 2],
+    policy=@dataset.LoadPolicy::Lazy(cache_limit=2),
+  )
+  let _ = lz[0]
+  let _ = lz[1]
+  assert_eq(lz.load_count(), 2)
+  let _ = lz[0]
+  assert_eq(lz.load_count(), 2)
+  let _ = lz[2]
+  assert_eq(lz.cached_count(), 2)
+  lz.evict_cache()
+  assert_eq(lz.cached_count(), 0)
+
+  // >2 GiB 64-bit random offset read via ByteSource
+  let big_off = 4_294_967_296L
+  let big_src : BigMockSource = {
+    total_len: 5_000_000_000L,
+    shard_offset: big_off,
+    shard: b2,
+  }
+  let big_ds = @data.ShardedTensorDataset::from_source(
+    big_src,
+    [@dataset.ShardEntry::new(big_off, b2.length())],
+    [2, 2],
+  )
+  assert_eq(big_ds.source_length(), 5_000_000_000L)
+  assert_eq(big_ds[0].to_doubles(), [9.0, 10.0, 11.0, 12.0])
+}

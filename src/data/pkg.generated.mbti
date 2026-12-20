@@ -5,10 +5,17 @@ import {
   "moonbitstack/moondata/col",
   "moonbitstack/moondata/dataset",
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
+pub fn decode_tensor_shard(Bytes, Array[Int32]) -> @spec.Tensor raise @spec.Refused
+
+pub fn encode_tensor_shard(@spec.Tensor) -> Bytes raise @spec.Refused
+
 pub fn mixup(@spec.Tensor, @spec.Tensor, lam? : Double) -> @spec.Tensor
+
+pub fn read_shard_bytes(&@slice.ByteSource, Int64, Int32) -> Bytes raise @spec.Refused
 
 pub fn spec_augment(@spec.Tensor, mask_start~ : Int32, mask_len~ : Int32) -> @spec.Tensor raise @spec.Refused
 
@@ -25,6 +32,20 @@ pub struct DataLoader {
 }
 pub fn DataLoader::batches(Self) -> Array[(@spec.Tensor, Array[Int32])] raise @spec.Refused
 pub fn DataLoader::new(TensorDataset, batch_size? : Int32, shuffle? : Bool, seed? : UInt64) -> Self
+
+pub struct ShardedTensorDataset {
+  inner : @dataset.ShardedDataset[@spec.Tensor]
+  shape : Array[Int32]
+}
+#alias("_[_]")
+pub fn ShardedTensorDataset::at(Self, Int32) -> @spec.Tensor raise @spec.Refused
+pub fn ShardedTensorDataset::cached_count(Self) -> Int32
+pub fn ShardedTensorDataset::evict_cache(Self) -> Unit
+pub fn ShardedTensorDataset::from_bytes(BytesView, Array[@dataset.ShardEntry], Array[Int32], policy? : @dataset.LoadPolicy) -> Self raise @spec.Refused
+pub fn ShardedTensorDataset::from_source(&@slice.ByteSource, Array[@dataset.ShardEntry], Array[Int32], policy? : @dataset.LoadPolicy) -> Self raise @spec.Refused
+pub fn ShardedTensorDataset::length(Self) -> Int32
+pub fn ShardedTensorDataset::load_count(Self) -> Int32
+pub fn ShardedTensorDataset::source_length(Self) -> Int64
 
 pub struct TensorDataset {
   features : Array[Array[Double]]

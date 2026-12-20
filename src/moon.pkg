@@ -21,8 +21,11 @@ import {
   "moonbitstack/moondl/auto",
   "moonbitstack/moondl/compress",
   "moonbitstack/moondl/moe",
+  "moonbitstack/moondata/dataset",
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moononnx/proto" @onnx_proto,
   "moonbitstack/moononnx/verify" @onnx_verify,
+  "moonbitstack/moontile/kernel" @tile_kernel,
+  "moonbitstack/moonvar/slice",
 } for "test"

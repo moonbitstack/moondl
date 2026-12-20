@@ -3,4 +3,6 @@ import {
   "moonbitstack/moondl/module" @dl_mod,
   "moonbitstack/moondl/nn",
   "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moontile/kernel" @tile_kernel,
+  "moonbitstack/moontile/layout" @tile_layout,
 }

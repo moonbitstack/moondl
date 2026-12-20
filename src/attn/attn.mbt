@@ -121,6 +121,67 @@ pub fn flash_attn_tiled(
 }
 
 ///|
+/// Build a `@moontile/kernel.KernelSpec` descriptor for tiled FlashAttention.
+pub fn flash_attn_tile_spec(
+  seq_len~ : Int32,
+  head_dim~ : Int32,
+  staged~ : Bool = true,
+) -> @tile_kernel.KernelSpec {
+  @tile_kernel.flash_attn_spec(
+    "moondl_flash_attn",
+    seq_len~,
+    head_dim~,
+    staged~,
+  )
+}
+
+///|
+/// Construct a swizzled shared-memory tile layout cube for FlashAttention blocks.
+pub fn flash_attn_shared_cube(
+  block_rows~ : Int32,
+  head_dim~ : Int32,
+  swizzle_bits~ : Int32 = 3,
+) -> @tile_layout.Cube {
+  @tile_layout.Cube::new(
+    @tile_layout.compact([block_rows, head_dim]),
+    swizzle=@tile_layout.Swizzle::new(swizzle_bits, 0, 3),
+  )
+}
+
+///|
+/// Verify shared-memory bank-conflict freedom for a swizzled FlashAttention tile via `@moontile/layout`.
+pub fn verify_flash_tile_bank_free(
+  block_rows~ : Int32,
+  head_dim~ : Int32,
+  banks~ : Int32 = 32,
+) -> Bool raise @jax_spec.Refused {
+  @tile_layout.verify_bank_conflict_free(
+    flash_attn_shared_cube(block_rows~, head_dim~),
+    banks~,
+  ) catch {
+    e => raise @jax_spec.InvalidArgument(e.message())
+  }
+}
+
+///|
+/// Execute tiled online-softmax FlashAttention and return the matching `@moontile/kernel.KernelSpec`.
+pub fn flash_attn_fused(
+  q : @jax_spec.Tensor,
+  k : @jax_spec.Tensor,
+  v : @jax_spec.Tensor,
+  block_size~ : Int32 = 4,
+  causal~ : Bool = false,
+) -> (@jax_spec.Tensor, @tile_kernel.KernelSpec) raise @jax_spec.Refused {
+  let out = flash_attn_tiled(q, k, v, block_size~, causal~)
+  let spec = flash_attn_tile_spec(
+    seq_len=q.shape()[0],
+    head_dim=q.shape()[1],
+    staged=true,
+  )
+  (out, spec)
+}
+
+///|
 /// Self-attention projection module (bidirectional or causal).
 pub struct SelfAttn {
   dim : Int32
