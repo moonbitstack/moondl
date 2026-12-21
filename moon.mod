@@ -1,6 +1,6 @@
 name = "moonbitstack/moondl"
 
-version = "0.2.1"
+version = "0.2.2"
 
 readme = "README.md"
 
@@ -23,25 +23,25 @@ keywords = [
 description = "Isomorphic deep learning framework in MoonBit built over moonjax and moonggml: OOP/split-merge/Functional modules, nn/ssm/kan/gen/lnn/snn/sci layers, stateless opt, Trainer, 6D dist, and ONNX/GGUF/GGML export."
 
 import {
-  "moonbitstack/moonjax@0.2.0",
-  "moonbitstack/moonggml@0.1.2",
-  "moonbitstack/moonvec@0.2.3",
-  "moonbitstack/moondata@0.3.0",
-  "moonbitstack/moonstat@0.2.0",
-  "moonbitstack/moondask@0.1.3",
-  "moonbitstack/moongraph@0.3.4",
+  "moonbitstack/moonjax@0.2.1",
+  "moonbitstack/moonggml@0.1.4",
+  "moonbitstack/moonvec@0.2.4",
+  "moonbitstack/moondata@0.3.1",
+  "moonbitstack/moonstat@0.2.1",
+  "moonbitstack/moondask@0.1.5",
+  "moonbitstack/moongraph@0.3.6",
   "moonbitstack/moonknob@0.3.1",
-  "moonbitstack/moongguf@0.1.4",
-  "moonbitstack/moononnx@0.1.2",
+  "moonbitstack/moongguf@0.1.6",
+  "moonbitstack/moononnx@0.1.4",
   "moonbitstack/moonrand@0.2.3",
   "moonbitstack/moonast@0.3.3",
   "moonbitlang/parser@0.4.9",
-  "moonbitstack/moonsft@0.1.1",
-  "moonbitstack/moonopt@0.2.0",
-  "moonbitstack/moonsym@0.1.2",
-  "moonbitstack/moonjson@0.5.4",
-  "moonbitstack/moonnum@0.4.2",
-  "moonbitstack/moontile@0.1.2",
+  "moonbitstack/moonsft@0.1.3",
+  "moonbitstack/moonopt@0.2.1",
+  "moonbitstack/moonsym@0.1.4",
+  "moonbitstack/moonjson@0.5.5",
+  "moonbitstack/moonnum@0.4.3",
+  "moonbitstack/moontile@0.1.4",
   "moonbitstack/moonvar@0.3.5",
 }
 
