@@ -360,3 +360,141 @@ pub fn to_moonbit_source(
 pub fn compression_param_count(sd : @dl_mod.StateDict) -> Int32 {
   sd.param_count()
 }
+
+///|
+/// Quantize a flat weight slice into a real `@moonggml/quant` block buffer (`Q4_0`, `Q8_0`, etc.).
+pub fn quantize_ggml_blocks(
+  weights : ArrayView[Double],
+  dtype~ : @ggml_tensor.Dtype = @ggml_tensor.Q4_0,
+) -> FixedArray[Byte] raise @jax_spec.Refused {
+  let n = weights.length()
+  let vals : FixedArray[Float] = FixedArray::makei(n, i => {
+    weights[i] |> Float::from_double
+  })
+  let block_sz = match dtype {
+    Q4_0 => 18
+    Q8_0 => 34
+    _ => 34
+  }
+  let qk = 32
+  if n == 0 || n % qk != 0 {
+    raise @jax_spec.InvalidArgument(
+      "quantize_ggml_blocks: length must be a positive multiple of 32",
+    )
+  }
+  let img = FixedArray::make(n / qk * block_sz, b'\x00')
+  @ggml_quant.quantize_into(dtype~, values=vals[:], image=img) catch {
+    e => raise @jax_spec.InvalidArgument(Show::to_string(e))
+  }
+  img
+}
+
+///|
+/// Dequantize a `@moonggml/quant` block buffer back to `Double` values.
+pub fn dequantize_ggml_blocks(
+  image : FixedArray[Byte],
+  n : Int32,
+  dtype~ : @ggml_tensor.Dtype = @ggml_tensor.Q4_0,
+) -> Array[Double] raise @jax_spec.Refused {
+  let row = @ggml_quant.dequantize_row(dtype~, image~, n~) catch {
+    e => raise @jax_spec.InvalidArgument(Show::to_string(e))
+  }
+  row.map(v => v.to_double())
+}
+
+///|
+/// GPTQ column-wise error-compensated 4-bit quantization using the inverse Hessian diagonal proxy.
+pub fn gptq_quantize_4bit(
+  weight : @jax_spec.Tensor,
+  hess_diag : Array[Double],
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  let (r, c) = (weight.shape()[0], weight.shape()[1])
+  let w = weight.to_doubles().copy()
+  let q = Array::make(r * c, 0.0)
+  for i = 0; i < r; i = i + 1 {
+    let mut amax = 1.0e-12
+    for j = 0; j < c; j = j + 1 {
+      let a = w[i * c + j].abs()
+      if a > amax {
+        amax = a
+      }
+    }
+    let scale = amax / 7.0
+    for j = 0; j < c; j = j + 1 {
+      let idx = i * c + j
+      let raw = w[idx]
+      let qn = (raw / scale).round()
+      let qc = if qn < -8.0 { -8.0 } else if qn > 7.0 { 7.0 } else { qn }
+      let dq = qc * scale
+      q[idx] = dq
+      let h_inv = if j < hess_diag.length() && hess_diag[j] > 1.0e-8 {
+        1.0 / hess_diag[j]
+      } else {
+        1.0
+      }
+      let err = raw - dq
+      if j + 1 < c {
+        let h_next = if j + 1 < hess_diag.length() && hess_diag[j + 1] > 1.0e-8 {
+          hess_diag[j + 1]
+        } else {
+          1.0
+        }
+        w[idx + 1] = w[idx + 1] + err * (h_inv / (h_inv + 1.0 / h_next)) * 0.5
+      }
+    }
+  }
+  @jax_spec.Tensor::from_array(q, shape=[r, c])
+}
+
+///|
+/// Compute CROWN linear lower/upper bound relaxation `(lo, hi)` through a ReLU unit `y = relu(z)` for `z in [l, u]`.
+pub fn crown_relu_bounds(
+  l : Double,
+  u : Double,
+) -> ((Double, Double), (Double, Double)) {
+  if u <= 0.0 {
+    ((0.0, 0.0), (0.0, 0.0))
+  } else if l >= 0.0 {
+    ((1.0, 0.0), (1.0, 0.0))
+  } else {
+    let slope_u = u / (u - l)
+    let bias_u = -l * slope_u
+    let slope_l = if u > -l { 1.0 } else { 0.0 }
+    ((slope_l, 0.0), (slope_u, bias_u))
+  }
+}
+
+///|
+/// Emit zero-dependency pure MoonBit inference code for a multi-layer ReLU MLP.
+pub fn compile_aot_mlp(
+  fn_name : String,
+  layers : Array[(Array[Array[Double]], Array[Double])],
+) -> String {
+  let sb = StringBuilder()
+  sb.write_string(
+    "pub fn \{fn_name}(x : ArrayView[Double]) -> Array[Double] {\n",
+  )
+  sb.write_string("  let mut cur : Array[Double] = x.to_array()\n")
+  for li = 0; li < layers.length(); li = li + 1 {
+    let (w, b) = layers[li]
+    let is_last = li + 1 == layers.length()
+    sb.write_string("  let h\{li} : Array[Double] = [\n")
+    for o = 0; o < w.length(); o = o + 1 {
+      sb.write_string("    \{b[o]}")
+      for i = 0; i < w[o].length(); i = i + 1 {
+        sb.write_string(" + cur[\{i}] * (\{w[o][i]})")
+      }
+      sb.write_string(",\n")
+    }
+    sb.write_string("  ]\n")
+    if !is_last {
+      sb.write_string(
+        "  cur = h\{li}.map(v => if v > 0.0 { v } else { 0.0 })\n",
+      )
+    } else {
+      sb.write_string("  cur = h\{li}\n")
+    }
+  }
+  sb.write_string("  cur\n}\n")
+  sb.to_string()
+}

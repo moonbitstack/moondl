@@ -18,12 +18,56 @@ pub fn global_response_norm(@spec.Tensor, Double, Double, eps? : Double) -> @spe
 // Errors
 
 // Types and methods
+pub struct Bert {
+  encoder : @attn.SelfAttn
+  norm : @nn.LayerNorm
+  mlm_head : @nn.Linear
+  nsp_head : @nn.Linear
+}
+pub fn Bert::forward(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn Bert::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct BiSeNet {
+  detail : @nn.Linear
+  context : @nn.Linear
+  fuse : @nn.Linear
+}
+pub fn BiSeNet::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn BiSeNet::new(Int32, Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct Bidaf {
+  start_head : @nn.Linear
+  end_head : @nn.Linear
+}
+pub fn Bidaf::forward(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn Bidaf::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct ClipDualEncoder {
   img_proj : @nn.Linear
   txt_proj : @nn.Linear
 }
 pub fn ClipDualEncoder::new(Int32, Int32, embed_dim~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub fn ClipDualEncoder::similarity_logits(Self, @spec.Tensor, @spec.Tensor, logit_scale? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub struct Conformer {
+  ffn1 : @nn.Linear
+  attn : @attn.SelfAttn
+  conv_proj : @nn.Linear
+  ffn2 : @nn.Linear
+  norm : @nn.LayerNorm
+}
+pub fn Conformer::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn Conformer::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct ConvNeXtV2 {
+  dw : @nn.Linear
+  pw1 : @nn.Linear
+  pw2 : @nn.Linear
+  gamma : @spec.Tensor
+  beta : @spec.Tensor
+}
+pub fn ConvNeXtV2::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn ConvNeXtV2::new(Int32, expand? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct GptLM {
   ln : @nn.LayerNorm
@@ -34,6 +78,47 @@ pub struct GptLM {
 pub fn GptLM::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn GptLM::new(Int32, vocab_size~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
+pub struct ITransformer {
+  embed : @nn.Linear
+  proj : @nn.Linear
+  norm : @nn.LayerNorm
+}
+pub fn ITransformer::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn ITransformer::new(Int32, Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct LeNet5 {
+  fc1 : @nn.Linear
+  fc2 : @nn.Linear
+  head : @nn.Linear
+}
+pub fn LeNet5::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn LeNet5::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct MobileNetV4 {
+  expand : @nn.Linear
+  project : @nn.Linear
+}
+pub fn MobileNetV4::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn MobileNetV4::new(Int32, expand_ratio? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct NBeats {
+  fc1 : @nn.Linear
+  fc2 : @nn.Linear
+  backcast : @nn.Linear
+  forecast : @nn.Linear
+}
+pub fn NBeats::forward(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn NBeats::new(Int32, Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct PatchTst {
+  patch_proj : @nn.Linear
+  attn : @attn.SelfAttn
+  head : @nn.Linear
+  pred_len : Int32
+}
+pub fn PatchTst::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn PatchTst::new(Int32, Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct ResNetBlock {
   fc1 : @nn.Linear
   fc2 : @nn.Linear
@@ -43,12 +128,35 @@ pub fn ResNetBlock::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl Backbone for ResNetBlock
 pub impl @module.Module for ResNetBlock
 
+pub struct RtDetr {
+  det : YoloDet
+}
+pub fn RtDetr::forward(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn RtDetr::match_queries(Self, Array[Array[Double]]) -> Array[(Int32, Int32)] raise @spec.Refused
+pub fn RtDetr::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct SpikingResNetBlock {
   syn : @nn.Linear
   threshold : Double
 }
 pub fn SpikingResNetBlock::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn SpikingResNetBlock::new(Int32, threshold? : Double, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct TimesNet {
+  in_proj : @nn.Linear
+  out_proj : @nn.Linear
+}
+pub fn TimesNet::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn TimesNet::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct UNet {
+  enc1 : @nn.Linear
+  bottleneck : @nn.Linear
+  dec1 : @nn.Linear
+  head : @nn.Linear
+}
+pub fn UNet::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn UNet::new(Int32, Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct ViT {
   patch_proj : @nn.Linear
@@ -57,6 +165,28 @@ pub struct ViT {
 }
 pub fn ViT::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn ViT::new(Int32, dim~ : Int32, num_classes~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct WhisperArch {
+  encoder : Conformer
+  vocab_head : @nn.Linear
+}
+pub fn WhisperArch::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn WhisperArch::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct YoloDet {
+  cls_head : @nn.Linear
+  reg_head : @nn.Linear
+}
+pub fn YoloDet::forward(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn YoloDet::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct YoloSeg {
+  det : YoloDet
+  mask_coef : @nn.Linear
+  num_protos : Int32
+}
+pub fn YoloSeg::forward(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn YoloSeg::new(Int32, Int32, num_protos? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 // Type aliases
 

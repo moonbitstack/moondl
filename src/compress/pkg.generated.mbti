@@ -3,17 +3,26 @@ package "moonbitstack/moondl/compress"
 
 import {
   "moonbitstack/moondl/module",
+  "moonbitstack/moonggml/tensor",
   "moonbitstack/moonjax/spec",
 }
 
 // Values
 pub fn awq_quantize_4bit(@spec.Tensor, Array[Double]) -> @spec.Tensor raise @spec.Refused
 
+pub fn compile_aot_mlp(String, Array[(Array[Array[Double]], Array[Double])]) -> String
+
 pub fn compression_param_count(@module.StateDict) -> Int32
+
+pub fn crown_relu_bounds(Double, Double) -> ((Double, Double), (Double, Double))
 
 pub fn dare_merge(@spec.Tensor, @spec.Tensor, drop_rate? : Double, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
+pub fn dequantize_ggml_blocks(FixedArray[Byte], Int32, dtype? : @tensor.Dtype) -> Array[Double] raise @spec.Refused
+
 pub fn distill_kl_loss(@spec.Tensor, @spec.Tensor, temperature? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn gptq_quantize_4bit(@spec.Tensor, Array[Double]) -> @spec.Tensor raise @spec.Refused
 
 pub fn linear_merge(@spec.Tensor, @spec.Tensor, t? : Double) -> @spec.Tensor
 
@@ -22,6 +31,8 @@ pub fn lsq_fake_quant(@spec.Tensor, Double, qmin? : Int32, qmax? : Int32) -> @sp
 pub fn magnitude_prune(@spec.Tensor, threshold~ : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn prune_2_4(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn quantize_ggml_blocks(ArrayView[Double], dtype? : @tensor.Dtype) -> FixedArray[Byte] raise @spec.Refused
 
 pub fn slerp_merge(@spec.Tensor, @spec.Tensor, t? : Double) -> @spec.Tensor raise @spec.Refused
 

@@ -43,6 +43,15 @@ pub(all) enum GanObjective {
   R1Penalty
 }
 
+pub struct RvqCodec {
+  codebooks : Array[Array[Array[Double]]]
+  dim : Int32
+  num_codes : Int32
+}
+pub fn RvqCodec::decode(Self, Array[Int32]) -> @spec.Tensor raise @spec.Refused
+pub fn RvqCodec::new(Int32, Int32, Int32) -> Self
+pub fn RvqCodec::quantize(Self, @spec.Tensor, active_stages? : Int32) -> (Array[Int32], @spec.Tensor, Double) raise @spec.Refused
+
 pub struct SpacetimeDiTBlock {
   dim : Int32
   gate_scale : @spec.Tensor

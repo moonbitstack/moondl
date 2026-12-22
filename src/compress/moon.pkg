@@ -1,6 +1,8 @@
 import {
   "moonbitlang/core/math",
   "moonbitstack/moondl/module" @dl_mod,
+  "moonbitstack/moonggml/quant" @ggml_quant,
+  "moonbitstack/moonggml/tensor" @ggml_tensor,
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonnum/iv",
   "moonbitstack/moonopt/form" @opt_form,

@@ -158,3 +158,142 @@ pub fn DataLoader::batches(
   }
   out
 }
+
+///|
+/// Convert this `TensorDataset` into a generic `@moondata/dataset.Dataset`.
+pub fn TensorDataset::to_dataset(
+  self : TensorDataset,
+) -> @dataset.Dataset[(Array[Double], Int32)] raise @jax_spec.Refused {
+  @dataset.Dataset::new(self.len(), i => {
+    (self.features[i], self.targets[i].to_int())
+  }) catch {
+    e => raise @jax_spec.InvalidArgument(e.message())
+  }
+}
+
+///|
+/// Resumable tensor batch loader backed directly by `@moondata/pipe.DataLoader`.
+pub struct PipeLoader {
+  inner : @pipe.DataLoader[
+    (Array[Double], Int32),
+    (@jax_spec.Tensor, Array[Int32]),
+  ]
+}
+
+///|
+/// Build a `PipeLoader` delegating sampling, prefetch, and `LoaderState` checkpointing to `@moondata/pipe`.
+pub fn PipeLoader::new(
+  dataset : TensorDataset,
+  batch_size~ : Int32 = 32,
+  shuffle~ : Bool = false,
+  drop_last~ : Bool = false,
+  seed~ : UInt64 = 42UL,
+  load_policy~ : @dataset.LoadPolicy = @dataset.LoadPolicy::Eager,
+) -> PipeLoader raise @jax_spec.Refused {
+  let ds = dataset.to_dataset()
+  let sampler : &@sample.Sampler = if shuffle {
+    let rs : &@sample.Sampler = @sample.RandomSampler::new(dataset.len(), seed~) catch {
+      e => raise @jax_spec.InvalidArgument(e.message())
+    }
+    rs
+  } else {
+    let ss : &@sample.Sampler = @sample.SequentialSampler::new(dataset.len()) catch {
+      e => raise @jax_spec.InvalidArgument(e.message())
+    }
+    ss
+  }
+  let collate : @pipe.Collate[
+    (Array[Double], Int32),
+    (@jax_spec.Tensor, Array[Int32]),
+  ] = @pipe.Collate::new(items => {
+    let fdim = if items.is_empty() { 0 } else { items[0].0.length() }
+    let rows : Array[Double] = []
+    let labels : Array[Int32] = []
+    for it in items {
+      for v in it.0 {
+        rows.push(v)
+      }
+      labels.push(it.1)
+    }
+    let xt = @jax_spec.Tensor::from_array(rows, shape=[items.length(), fdim]) catch {
+      e => raise @col.Malformed(Show::to_string(e))
+    }
+    (xt, labels)
+  })
+  let cfg = @pipe.LoaderConfig::resolve(
+    batch_size~,
+    drop_last~,
+    load_policy~,
+    seed~,
+  )
+  let inner = @pipe.DataLoader::new(ds, sampler, collate, config=cfg) catch {
+    e => raise @jax_spec.InvalidArgument(e.message())
+  }
+  { inner, }
+}
+
+///|
+/// Pull the next collated `(features, labels)` batch, or `None` at epoch end.
+pub fn PipeLoader::next_batch(
+  self : PipeLoader,
+) -> (@jax_spec.Tensor, Array[Int32])? raise @jax_spec.Refused {
+  self.inner.next_batch() catch {
+    e => raise @jax_spec.InvalidArgument(e.message())
+  }
+}
+
+///|
+/// Snapshot the current `@moondata/pipe.LoaderState` cursor for exact mid-epoch resumption.
+pub fn PipeLoader::state(self : PipeLoader) -> @pipe.LoaderState {
+  self.inner.state()
+}
+
+///|
+/// Restore cursor state from a previously captured `@moondata/pipe.LoaderState`.
+pub fn PipeLoader::resume_from(
+  self : PipeLoader,
+  st : @pipe.LoaderState,
+) -> Unit raise @jax_spec.Refused {
+  self.inner.resume_from(st) catch {
+    e => raise @jax_spec.InvalidArgument(e.message())
+  }
+}
+
+///|
+/// Reset loader cursor to the start of `epoch`.
+pub fn PipeLoader::reset_epoch(
+  self : PipeLoader,
+  epoch : Int32,
+) -> Unit raise @jax_spec.Refused {
+  self.inner.reset_epoch(epoch) catch {
+    e => raise @jax_spec.InvalidArgument(e.message())
+  }
+}
+
+///|
+/// Right-pad variable-length token/feature sequences to the batch maximum returning `(padded, mask)`.
+pub fn pad_seq_collate(
+  seqs : Array[Array[Double]],
+  pad_value~ : Double = 0.0,
+) -> (@jax_spec.Tensor, @jax_spec.Tensor) raise @jax_spec.Refused {
+  let n = seqs.length()
+  let mut max_len = 0
+  for s in seqs {
+    if s.length() > max_len {
+      max_len = s.length()
+    }
+  }
+  let data = Array::make(n * max_len, pad_value)
+  let mask = Array::make(n * max_len, 0.0)
+  for i = 0; i < n; i = i + 1 {
+    let s = seqs[i]
+    for j = 0; j < s.length(); j = j + 1 {
+      data[i * max_len + j] = s[j]
+      mask[i * max_len + j] = 1.0
+    }
+  }
+  (
+    @jax_spec.Tensor::from_array(data, shape=[n, max_len]),
+    @jax_spec.Tensor::from_array(mask, shape=[n, max_len]),
+  )
+}

@@ -180,58 +180,6 @@ pub fn global_avg_pool_1d(
 }
 
 ///|
-/// Squeeze-and-Excitation channel recalibration block.
-pub struct SeBlock {
-  fc1 : Linear
-  fc2 : Linear
-}
-
-///|
-pub fn SeBlock::new(
-  channels : Int32,
-  reduction~ : Int32 = 2,
-  seed~ : UInt64 = 55UL,
-) -> SeBlock raise @jax_spec.Refused {
-  let hid = if channels / reduction < 1 { 1 } else { channels / reduction }
-  {
-    fc1: Linear::new(channels, hid, seed=seed + 1UL),
-    fc2: Linear::new(hid, channels, seed=seed + 2UL),
-  }
-}
-
-///|
-pub impl @dl_mod.Module for SeBlock with fn forward(self, x) {
-  let g = relu(@dl_mod.Module::forward(self.fc1, x))
-  let s = @dl_mod.Module::forward(self.fc2, g).sigmoid()
-  x * s
-}
-
-///|
-pub impl @dl_mod.Module for SeBlock with fn split(self, prefix~) {
-  let sd = @dl_mod.StateDict::empty()
-  for k, s in @dl_mod.Module::split(self.fc1, prefix="\{prefix}.fc1").entries {
-    sd.entries[k] = s
-  }
-  for k, s in @dl_mod.Module::split(self.fc2, prefix="\{prefix}.fc2").entries {
-    sd.entries[k] = s
-  }
-  sd
-}
-
-///|
-pub impl @dl_mod.Module for SeBlock with fn merge(self, sd, prefix~) {
-  {
-    fc1: @dl_mod.Module::merge(self.fc1, sd, prefix="\{prefix}.fc1"),
-    fc2: @dl_mod.Module::merge(self.fc2, sd, prefix="\{prefix}.fc2"),
-  }
-}
-
-///|
-pub impl @dl_mod.Module for SeBlock with fn summary_name(_self) {
-  "SeBlock"
-}
-
-///|
 /// Open multi-modal / multi-branch feature fusion modes.
 pub(all) enum FeatureFusionKind {
   Sum

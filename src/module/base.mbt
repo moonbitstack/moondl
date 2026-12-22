@@ -323,6 +323,43 @@ pub impl Module for Functional with fn summary_name(self) {
 }
 
 ///|
+/// Symbolic graph input handle matching `Keras 3` `keras.Input(shape~, dtype~)`.
+pub struct Input {
+  name : String
+  shape : Array[Int32]
+  dtype : @jax_spec.DType
+}
+
+///|
+/// Create a symbolic input descriptor for `Functional::from_io`.
+pub fn Input::new(
+  shape : Array[Int32],
+  name~ : String = "input",
+  dtype~ : @jax_spec.DType = F64,
+) -> Input {
+  { name, shape: shape.copy(), dtype, }
+}
+
+///|
+/// Construct and symbolically validate a `Functional` DAG from declared `Input` descriptors and node list.
+pub fn Functional::from_io(
+  inputs : Array[Input],
+  nodes : Array[(String, Layer, Array[Int32])],
+) -> Functional raise @jax_spec.Refused {
+  if inputs.is_empty() {
+    raise @jax_spec.InvalidArgument(
+      "Functional::from_io requires at least one Input",
+    )
+  }
+  let g = Functional::new()
+  for n in nodes {
+    let _ = g.add_node(n.0, n.1, inputs=n.2)
+  }
+  let _ = g.build(inputs[0].shape)
+  g
+}
+
+///|
 /// Compile-time `#dl.module` AST generator emitting slot metadata for structs.
 pub struct DlModuleGenerator {
   _unit : Unit

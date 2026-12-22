@@ -7,6 +7,10 @@ import {
 }
 
 // Values
+pub fn adagrad(lr? : Double, eps? : Double) -> Adagrad
+
+pub fn adam(lr? : Double, beta1? : Double, beta2? : Double, eps? : Double) -> AdamW
+
 pub fn adamw(lr? : Double, beta1? : Double, beta2? : Double, eps? : Double, weight_decay? : Double) -> AdamW
 
 pub fn apply_updates(@module.StateDict, Map[String, @spec.Tensor]) -> @module.StateDict
@@ -14,6 +18,10 @@ pub fn apply_updates(@module.StateDict, Map[String, @spec.Tensor]) -> @module.St
 pub fn chain(Array[&GradTransform]) -> Chain
 
 pub fn clip_by_global_norm(max_norm? : Double) -> ClipByGlobalNorm
+
+pub fn const_lr(Double, Int32) -> Double
+
+pub fn cosine_restarts_lr(Double, Int32, Int32, min_lr? : Double) -> Double
 
 pub fn ema_weights(@module.StateDict, @module.StateDict, decay? : Double) -> @module.StateDict
 
@@ -23,11 +31,21 @@ pub fn galore_project_rank1(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn ia3_scale(@spec.Tensor, @spec.Tensor) -> @spec.Tensor
 
+pub fn linear_decay_lr(Double, Int32, Int32, end_lr? : Double) -> Double
+
 pub fn lion(lr? : Double, beta1? : Double, beta2? : Double, weight_decay? : Double) -> Lion
+
+pub fn lookahead_sync(@spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor
 
 pub fn muon(lr? : Double, momentum? : Double, ns_steps? : Int32) -> Muon
 
+pub fn one_cycle_lr(Double, Int32, Int32, pct_start? : Double, div_factor? : Double) -> Double
+
+pub fn poly_decay_lr(Double, Int32, Int32, power? : Double, end_lr? : Double) -> Double
+
 pub fn rgd_orthogonal(@spec.Tensor, @spec.Tensor, lr? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn rmsprop(lr? : Double, decay? : Double, eps? : Double) -> Rmsprop
 
 pub fn schedule_free_step(@spec.Tensor, @spec.Tensor, @spec.Tensor, lr? : Double, beta? : Double) -> (@spec.Tensor, @spec.Tensor)
 
@@ -38,6 +56,20 @@ pub fn warmup_cosine_schedule(Int32, Int32, Int32, Double) -> Double
 // Errors
 
 // Types and methods
+pub struct AccumGrad {
+  steps : Int32
+  mut count : Int32
+  buf : Map[String, @spec.Tensor]
+}
+pub fn AccumGrad::new(steps? : Int32) -> Self
+pub fn AccumGrad::push(Self, Array[(String, @spec.Tensor)]) -> Array[(String, @spec.Tensor)]?
+
+pub struct Adagrad {
+  lr : Double
+  eps : Double
+}
+pub impl GradTransform for Adagrad
+
 pub struct AdamW {
   lr : Double
   beta1 : Double
@@ -119,6 +151,13 @@ pub struct QloraLinear {
 }
 pub fn QloraLinear::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn QloraLinear::from_weight(@spec.Tensor, rank? : Int32, alpha? : Double) -> Self raise @spec.Refused
+
+pub struct Rmsprop {
+  lr : Double
+  decay : Double
+  eps : Double
+}
+pub impl GradTransform for Rmsprop
 
 pub struct Sgd {
   lr : Double

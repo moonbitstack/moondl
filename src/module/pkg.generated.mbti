@@ -13,7 +13,13 @@ import {
 // Values
 pub fn[M : Module] apply_pure(M, StateDict, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn grad_cam(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn integrated_grads((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, @spec.Tensor, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn[M : Module] layer(M) -> Layer
+
+pub fn patch_act(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn[M : Module] to_static(M, Array[Int32], dtype? : @spec.DType) -> StaticModel raise @spec.Refused
 
@@ -43,6 +49,7 @@ pub struct Functional {
 }
 pub fn Functional::add_node(Self, String, Layer, inputs? : Array[Int32]) -> Int32
 pub fn Functional::build(Self, Array[Int32]) -> Array[Int32] raise @spec.Refused
+pub fn Functional::from_io(Array[Input], Array[(String, Layer, Array[Int32])]) -> Self raise @spec.Refused
 pub fn Functional::new() -> Self
 pub impl Module for Functional
 
@@ -62,6 +69,13 @@ pub fn InferenceCache::get_kv(Self, String) -> (@spec.Tensor, @spec.Tensor)?
 pub fn InferenceCache::get_state(Self, String) -> @spec.Tensor?
 pub fn InferenceCache::new() -> Self
 pub fn InferenceCache::set_state(Self, String, @spec.Tensor) -> Unit
+
+pub struct Input {
+  name : String
+  shape : Array[Int32]
+  dtype : @spec.DType
+}
+pub fn Input::new(Array[Int32], name? : String, dtype? : @spec.DType) -> Self
 
 pub struct Layer {
   // private fields
@@ -100,6 +114,14 @@ pub(all) enum Role {
   AuxLoss
 }
 
+pub struct ScanLayers {
+  block : Layer
+  depth : Int32
+  residual : Bool
+}
+pub fn ScanLayers::new(Layer, Int32, residual? : Bool) -> Self raise @spec.Refused
+pub impl Module for ScanLayers
+
 pub struct Sequential {
   layers : Array[Layer]
 }
@@ -136,12 +158,16 @@ pub struct TrainCtx {
   mut training : Bool
   mut tracing : Bool
   aux_losses : Array[(String, @spec.Tensor)]
+  sown : Map[String, Array[@spec.Tensor]]
 }
 pub fn TrainCtx::add_aux_loss(Self, String, @spec.Tensor) -> Unit
 pub fn TrainCtx::clear_aux_losses(Self) -> Unit
+pub fn TrainCtx::clear_sown(Self) -> Unit
+pub fn TrainCtx::get_sown(Self, String) -> Array[@spec.Tensor]
 pub fn TrainCtx::new(training? : Bool, tracing? : Bool) -> Self
 pub fn TrainCtx::set_tracing(Self, Bool) -> Unit
 pub fn TrainCtx::set_training(Self, Bool) -> Unit
+pub fn TrainCtx::sow(Self, String, @spec.Tensor) -> Unit
 pub fn TrainCtx::total_aux_loss(Self) -> @spec.Tensor
 
 // Type aliases

@@ -11,6 +11,10 @@ pub fn apply_rope(@spec.Tensor, base? : Double) -> @spec.Tensor raise @spec.Refu
 
 pub fn avg_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -> @spec.Tensor raise @spec.Refused
 
+pub fn diff_gaussian(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn diff_sobel(@spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+
 pub fn elu(@spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn fourier_feature_encode(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
@@ -35,9 +39,15 @@ pub fn silu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn sinusoidal_pos_encoding(Int32, Int32) -> @spec.Tensor raise @spec.Refused
 
+pub fn soft_argmax2d(@spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+
+pub fn soft_dilate(@spec.Tensor, window? : Int32, stride? : Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn softplus(@spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn warp_affine_2d(@spec.Tensor, @spec.Tensor, Int32, Int32) -> @spec.Tensor raise @spec.Refused
 
 pub fn xavier_uniform(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
@@ -56,6 +66,20 @@ pub struct BatchNorm1d {
 }
 pub fn BatchNorm1d::new(Int32, eps? : Double, momentum? : Double, training? : Bool) -> Self raise @spec.Refused
 pub impl @module.Module for BatchNorm1d
+
+pub struct BiFpn {
+  weights : @spec.Tensor
+  eps : Double
+}
+pub fn BiFpn::new(Int32, eps? : Double) -> Self raise @spec.Refused
+pub impl FeatureFusion for BiFpn
+
+pub struct Cbam {
+  channel : SeBlock
+  spatial_gate : Linear
+}
+pub fn Cbam::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn Cbam::new(Int32, reduction? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct Conv1d {
   in_ch : Int32
@@ -98,6 +122,12 @@ pub struct Dropout {
 }
 pub fn Dropout::new(rate? : Double, training? : Bool) -> Self
 pub impl @module.Module for Dropout
+
+pub struct Eca {
+  scale : @spec.Tensor
+}
+pub fn Eca::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn Eca::new(Int32) -> Self raise @spec.Refused
 
 pub struct Embedding {
   num_embeddings : Int32
@@ -208,6 +238,7 @@ pub struct SeBlock {
   fc1 : Linear
   fc2 : Linear
 }
+pub fn SeBlock::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn SeBlock::new(Int32, reduction? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @module.Module for SeBlock
 
@@ -239,3 +270,6 @@ pub impl @module.Module for TransformerBlock
 // Type aliases
 
 // Traits
+pub(open) trait FeatureFusion {
+  fn fuse(Self, Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
+}

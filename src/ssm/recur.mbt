@@ -1,12 +1,4 @@
 ///|
-/// State-space discretization schemes.
-pub(all) enum Discretizer {
-  Zoh
-  Bilinear
-  Trapezoidal
-}
-
-///|
 /// Data-dependent time-decay RWKV-style recurrent block implementing `@dl_mod.SequenceLayer`.
 pub struct RwkvBlock {
   dim : Int32

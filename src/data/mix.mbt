@@ -175,3 +175,77 @@ pub fn ShardedTensorDataset::source_length(
 ) -> Int64 {
   self.inner.source_length()
 }
+
+///|
+/// CutMix rectangular region replacement returning `(mixed_tensor, area_lam)` with `lam` matching untouched area.
+pub fn cutmix(
+  x1 : @jax_spec.Tensor,
+  x2 : @jax_spec.Tensor,
+  y0~ : Int32,
+  x0~ : Int32,
+  y1~ : Int32,
+  x1_end~ : Int32,
+) -> (@jax_spec.Tensor, Double) raise @jax_spec.Refused {
+  let sh = x1.shape()
+  if sh.length() != 3 || x2.shape() != sh {
+    raise @jax_spec.ShapeMismatch("cutmix expects matching [C, H, W] tensors")
+  }
+  let (c, h, w) = (sh[0], sh[1], sh[2])
+  let r0 = if y0 < 0 { 0 } else if y0 > h { h } else { y0 }
+  let r1 = if y1 < r0 { r0 } else if y1 > h { h } else { y1 }
+  let c0 = if x0 < 0 { 0 } else if x0 > w { w } else { x0 }
+  let c1 = if x1_end < c0 { c0 } else if x1_end > w { w } else { x1_end }
+  let d1 = x1.to_doubles().copy()
+  let d2 = x2.to_doubles()
+  for ch = 0; ch < c; ch = ch + 1 {
+    for r = r0; r < r1; r = r + 1 {
+      for col = c0; col < c1; col = col + 1 {
+        let idx = (ch * h + r) * w + col
+        d1[idx] = d2[idx]
+      }
+    }
+  }
+  let box_area = (r1 - r0).to_double() * (c1 - c0).to_double()
+  let total_area = (h * w).to_double()
+  let lam = if total_area > 0.0 { 1.0 - box_area / total_area } else { 1.0 }
+  (@jax_spec.Tensor::from_array(d1, shape=sh), lam)
+}
+
+///|
+/// Stitch four `[C, H, W]` images into a 2x2 Mosaic `[C, 2H, 2W]` tensor.
+pub fn mosaic_batch(
+  tl : @jax_spec.Tensor,
+  tr : @jax_spec.Tensor,
+  bl : @jax_spec.Tensor,
+  br : @jax_spec.Tensor,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  let sh = tl.shape()
+  if sh.length() != 3 ||
+    tr.shape() != sh ||
+    bl.shape() != sh ||
+    br.shape() != sh {
+    raise @jax_spec.ShapeMismatch(
+      "mosaic_batch expects four matching [C, H, W] tensors",
+    )
+  }
+  let (c, h, w) = (sh[0], sh[1], sh[2])
+  let (oh, ow) = (h * 2, w * 2)
+  let out = Array::make(c * oh * ow, 0.0)
+  let quads = [
+    (tl.to_doubles(), 0, 0),
+    (tr.to_doubles(), 0, w),
+    (bl.to_doubles(), h, 0),
+    (br.to_doubles(), h, w),
+  ]
+  for q in quads {
+    let (src, oy, ox) = q
+    for ch = 0; ch < c; ch = ch + 1 {
+      for r = 0; r < h; r = r + 1 {
+        for col = 0; col < w; col = col + 1 {
+          out[(ch * oh + oy + r) * ow + ox + col] = src[(ch * h + r) * w + col]
+        }
+      }
+    }
+  }
+  @jax_spec.Tensor::from_array(out, shape=[c, oh, ow])
+}

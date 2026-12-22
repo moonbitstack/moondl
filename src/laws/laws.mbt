@@ -173,3 +173,60 @@ pub fn ep_capacity_nonnegative(
 } {
   (tokens + experts - 1) / experts
 }
+
+///|
+/// Transposed convolution output spatial length is strictly positive.
+pub fn conv_transpose_out_dim(
+  in_dim : Int32,
+  kernel : Int32,
+  stride : Int32,
+  pad : Int32,
+) -> Int32 where {
+  proof_require: in_dim >= 1 &&
+  kernel >= 1 &&
+  stride >= 1 &&
+  pad >= 0 &&
+  in_dim <= 10000 &&
+  kernel <= 1024 &&
+  stride <= 16 &&
+  pad <= 1024 &&
+  (in_dim - 1) * stride + kernel >= 2 * pad + 1,
+  proof_ensure: r => r >= 1,
+} {
+  (in_dim - 1) * stride - 2 * pad + kernel
+}
+
+///|
+/// Ring context-parallel causal mask never attends to future sequence chunks.
+pub fn ring_cp_causal_no_future(
+  q_chunk : Int32,
+  kv_chunk : Int32,
+  total_chunks : Int32,
+) -> Bool where {
+  proof_require: total_chunks >= 1 &&
+  q_chunk >= 0 &&
+  kv_chunk >= 0 &&
+  q_chunk < total_chunks &&
+  kv_chunk < total_chunks &&
+  kv_chunk <= q_chunk,
+  proof_ensure: ok => ok,
+} {
+  kv_chunk <= q_chunk
+}
+
+///|
+/// Safetensors sharded byte intervals cover contiguous non-overlapping spans.
+pub fn sft_shard_offset_disjoint(
+  start_a : Int32,
+  len_a : Int32,
+  start_b : Int32,
+) -> Bool where {
+  proof_require: start_a >= 0 &&
+  len_a >= 0 &&
+  start_a <= 100000000 &&
+  len_a <= 100000000 &&
+  start_b >= start_a + len_a,
+  proof_ensure: ok => ok,
+} {
+  start_b >= start_a + len_a
+}

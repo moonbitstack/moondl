@@ -18,6 +18,8 @@ pub fn pinn_residual((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.T
 
 pub fn symbolic_pde_residual(@expr.SymArena, @expr.ExprId, Int32, String, @expr.ExprId) -> @expr.ExprId
 
+pub fn volume_composite(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+
 // Errors
 
 // Types and methods

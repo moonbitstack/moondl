@@ -10,9 +10,17 @@ import {
 // Values
 pub fn all_reduce_mean(Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
 
+pub fn clip_sample_grad(@spec.Tensor, Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn dp_average_state_dicts(Array[@module.StateDict]) -> @module.StateDict raise @spec.Refused
 
+pub fn dp_sgd_step(Array[@spec.Tensor], max_norm? : Double, noise_mult? : Double, noise_sample? : @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
 pub fn ep_dispatch_indices(Array[Int32], num_experts~ : Int32, capacity~ : Int32) -> Array[Array[Int32]]
+
+pub fn fed_avg(Array[@spec.Tensor], Array[Double]) -> @spec.Tensor raise @spec.Refused
+
+pub fn fed_prox_penalty(@spec.Tensor, @spec.Tensor, mu? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn pp_1f1b_schedule(Int32, Int32) -> Array[(Int32, Int32, String)]
 
@@ -38,6 +46,15 @@ pub(all) struct MeshSpec {
 }
 pub fn MeshSpec::new(dp? : Int32, tp? : Int32, pp? : Int32, ep? : Int32) -> Self
 pub fn MeshSpec::world_size(Self) -> Int32
+
+pub struct RdpAccountant {
+  alpha : Double
+  mut rdp_sum : Double
+  mut steps : Int32
+}
+pub fn RdpAccountant::epsilon(Self, delta? : Double) -> Double
+pub fn RdpAccountant::new(alpha? : Double) -> Self
+pub fn RdpAccountant::step(Self, Double, Double) -> Unit
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ShardAxis {

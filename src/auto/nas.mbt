@@ -26,7 +26,7 @@ pub fn tune_lr_pso(
     let lr = @math.pow(10.0, params[0])
     eval_lr(lr)
   }
-  let res = @bo.solve_pso(
+  let res = @swarm.solve_pso(
     obj,
     [log_min],
     [log_max],

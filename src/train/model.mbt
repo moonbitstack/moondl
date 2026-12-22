@@ -355,3 +355,85 @@ pub fn[M : @dl_mod.Module, O] Trainer::evaluate(
   let n = batches.length().to_double()
   (tot_loss / n, tot_acc / n)
 }
+
+///|
+/// Callback that aborts training immediately on non-finite (`NaN`/`Inf`) epoch loss.
+pub struct NanGuard {
+  mut tripped : Bool
+}
+
+///|
+/// Create a `NanGuard` callback.
+pub fn NanGuard::new() -> NanGuard {
+  { tripped: false, }
+}
+
+///|
+pub impl Callback for NanGuard with fn on_epoch_end(self, _epoch, loss) {
+  if loss.is_nan() || loss.is_inf() {
+    self.tripped = true
+    false
+  } else {
+    true
+  }
+}
+
+///|
+/// Callback decaying an adaptive learning rate when validation/train loss plateaus.
+pub struct PlateauLr {
+  mut lr : Double
+  factor : Double
+  patience : Int32
+  min_lr : Double
+  mut best : Double
+  mut wait : Int32
+}
+
+///|
+/// Create a `PlateauLr` callback.
+pub fn PlateauLr::new(
+  lr : Double,
+  factor~ : Double = 0.5,
+  patience~ : Int32 = 3,
+  min_lr~ : Double = 1.0e-6,
+) -> PlateauLr {
+  { lr, factor, patience, min_lr, best: 1.0e18, wait: 0, }
+}
+
+///|
+pub impl Callback for PlateauLr with fn on_epoch_end(self, _epoch, loss) {
+  if loss < self.best {
+    self.best = loss
+    self.wait = 0
+  } else {
+    self.wait = self.wait + 1
+    if self.wait >= self.patience {
+      let next = self.lr * self.factor
+      self.lr = if next < self.min_lr { self.min_lr } else { next }
+      self.wait = 0
+    }
+  }
+  true
+}
+
+///|
+/// Callback tracking the best epoch and loss snapshot for checkpoint selection.
+pub struct Checkpoint {
+  mut best_epoch : Int32
+  mut best_loss : Double
+}
+
+///|
+/// Create a `Checkpoint` tracking callback.
+pub fn Checkpoint::new() -> Checkpoint {
+  { best_epoch: -1, best_loss: 1.0e18, }
+}
+
+///|
+pub impl Callback for Checkpoint with fn on_epoch_end(self, epoch, loss) {
+  if loss < self.best_loss {
+    self.best_loss = loss
+    self.best_epoch = epoch
+  }
+  true
+}

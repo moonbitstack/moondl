@@ -13,7 +13,11 @@ pub fn accuracy(@spec.Tensor, Array[Int32]) -> Double raise @spec.Refused
 
 pub fn bce_with_logits_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn charbonnier_loss(@spec.Tensor, @spec.Tensor, eps? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn cross_entropy_loss(@spec.Tensor, Array[Int32]) -> @spec.Tensor raise @spec.Refused
+
+pub fn dice_loss(@spec.Tensor, @spec.Tensor, smooth? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn dpo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
 
@@ -21,9 +25,17 @@ pub fn ece_metric(ArrayView[Int32], ArrayView[Double], n_bins? : Int32) -> Doubl
 
 pub fn f1_metric(ArrayView[Int32], ArrayView[Int32]) -> Double raise @spec.Refused
 
+pub fn focal_loss(@spec.Tensor, @spec.Tensor, gamma? : Double, alpha? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn huber_loss(@spec.Tensor, @spec.Tensor, delta? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn info_nce_loss(@spec.Tensor, temp? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn ipo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn kto_loss(@spec.Tensor, @spec.Tensor, Bool, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn lwf_loss(@spec.Tensor, @spec.Tensor, temp? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
@@ -39,9 +51,20 @@ pub fn[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptStat
 
 pub fn[M : @module.Module, O : @opt.GradTransform] train_step_regression(M, O, @opt.OptState, @spec.Tensor, @spec.Tensor) -> (M, Double) raise @spec.Refused
 
+pub fn tv_loss(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn tversky_loss(@spec.Tensor, @spec.Tensor, alpha? : Double, beta? : Double, smooth? : Double) -> @spec.Tensor raise @spec.Refused
+
 // Errors
 
 // Types and methods
+pub struct Checkpoint {
+  mut best_epoch : Int32
+  mut best_loss : Double
+}
+pub fn Checkpoint::new() -> Self
+pub impl Callback for Checkpoint
+
 pub struct EarlyStopping {
   patience : Int32
   min_delta : Double
@@ -51,11 +74,36 @@ pub struct EarlyStopping {
 pub fn EarlyStopping::new(patience? : Int32, min_delta? : Double) -> Self
 pub impl Callback for EarlyStopping
 
+pub struct Ewc {
+  anchor : @spec.Tensor
+  fisher : @spec.Tensor
+  lambda : Double
+}
+pub fn Ewc::new(@spec.Tensor, @spec.Tensor, lambda? : Double) -> Self
+pub fn Ewc::penalty(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
 pub struct JsonlCallback {
   logs : Array[String]
 }
 pub fn JsonlCallback::new() -> Self
 pub impl Callback for JsonlCallback
+
+pub struct NanGuard {
+  mut tripped : Bool
+}
+pub fn NanGuard::new() -> Self
+pub impl Callback for NanGuard
+
+pub struct PlateauLr {
+  mut lr : Double
+  factor : Double
+  patience : Int32
+  min_lr : Double
+  mut best : Double
+  mut wait : Int32
+}
+pub fn PlateauLr::new(Double, factor? : Double, patience? : Int32, min_lr? : Double) -> Self
+pub impl Callback for PlateauLr
 
 pub struct Trainer[M, O] {
   mut model : M

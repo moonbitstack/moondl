@@ -6,4 +6,5 @@ import {
   "moonbitstack/moonjax/trace" @jax_trace,
   "moonbitstack/moonopt/bo",
   "moonbitstack/moonopt/spec" @opt_spec,
+  "moonbitstack/moonopt/swarm",
 }

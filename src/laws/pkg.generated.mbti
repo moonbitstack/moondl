@@ -8,6 +8,8 @@ pub fn conv1d_out_len(Int32, Int32, Int32, Int32) -> Int32
 
 pub fn conv_out_dim(Int32, Int32, Int32, Int32) -> Int32
 
+pub fn conv_transpose_out_dim(Int32, Int32, Int32, Int32) -> Int32
+
 pub fn ep_capacity_nonnegative(Int32, Int32) -> Int32
 
 pub fn linear_param_count(Int32, Int32, Bool) -> Int32
@@ -22,7 +24,11 @@ pub fn pp_1f1b_warmup_bounded(Int32, Int32) -> Int32
 
 pub fn prune_2_4_max_nonzeros(Int32) -> Int32
 
+pub fn ring_cp_causal_no_future(Int32, Int32, Int32) -> Bool
+
 pub fn rope_even_dim_pairs(Int32) -> Int32
+
+pub fn sft_shard_offset_disjoint(Int32, Int32, Int32) -> Bool
 
 pub fn shard_size(Int32, Int32) -> Int32
 

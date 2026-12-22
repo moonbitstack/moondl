@@ -4,6 +4,7 @@ pub struct TrainCtx {
   mut training : Bool
   mut tracing : Bool
   aux_losses : Array[(String, @jax_spec.Tensor)]
+  sown : Map[String, Array[@jax_spec.Tensor]]
 }
 
 ///|
@@ -11,7 +12,35 @@ pub fn TrainCtx::new(
   training~ : Bool = true,
   tracing~ : Bool = false,
 ) -> TrainCtx {
-  { training, tracing, aux_losses: [], }
+  { training, tracing, aux_losses: [], sown: Map([]), }
+}
+
+///|
+/// Harvest an intermediate activation or metric tensor under `name` (Flax Linen `sow`).
+pub fn TrainCtx::sow(
+  self : TrainCtx,
+  name : String,
+  value : @jax_spec.Tensor,
+) -> Unit {
+  match self.sown.get(name) {
+    Some(arr) => arr.push(value)
+    None => self.sown[name] = [value]
+  }
+}
+
+///|
+/// Retrieve all tensors previously sown under `name`.
+pub fn TrainCtx::get_sown(
+  self : TrainCtx,
+  name : String,
+) -> Array[@jax_spec.Tensor] {
+  self.sown.get(name).unwrap_or([])
+}
+
+///|
+/// Clear all sown intermediate collections.
+pub fn TrainCtx::clear_sown(self : TrainCtx) -> Unit {
+  self.sown.clear()
 }
 
 ///|
@@ -416,4 +445,54 @@ pub fn StaticModel::forward(
   let args = self.param_vals.copy()
   args.push(x)
   self.compiled.call(args[:])[0]
+}
+
+///|
+/// Homogeneous depth-folded module applying a shared `Layer` block `depth` times (`Flax Linen` `nn.scan` style).
+pub struct ScanLayers {
+  block : Layer
+  depth : Int32
+  residual : Bool
+}
+
+///|
+/// Construct a `ScanLayers` container repeating `block` `depth` times.
+pub fn ScanLayers::new(
+  block : Layer,
+  depth : Int32,
+  residual~ : Bool = false,
+) -> ScanLayers raise @jax_spec.Refused {
+  if depth <= 0 {
+    raise @jax_spec.InvalidArgument("ScanLayers: depth must be > 0")
+  }
+  { block, depth, residual, }
+}
+
+///|
+pub impl Module for ScanLayers with fn forward(self, x) {
+  let mut h = x
+  for _i = 0; _i < self.depth; _i = _i + 1 {
+    let y = Module::forward(self.block, h)
+    h = if self.residual { h + y } else { y }
+  }
+  h
+}
+
+///|
+pub impl Module for ScanLayers with fn split(self, prefix~) {
+  Module::split(self.block, prefix~)
+}
+
+///|
+pub impl Module for ScanLayers with fn merge(self, sd, prefix~) {
+  {
+    block: Module::merge(self.block, sd, prefix~),
+    depth: self.depth,
+    residual: self.residual,
+  }
+}
+
+///|
+pub impl Module for ScanLayers with fn summary_name(self) {
+  "ScanLayers(depth=\{self.depth}, block=\{Module::summary_name(self.block)})"
 }

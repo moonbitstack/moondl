@@ -4,16 +4,23 @@ package "moonbitstack/moondl/data"
 import {
   "moonbitstack/moondata/col",
   "moonbitstack/moondata/dataset",
+  "moonbitstack/moondata/pipe",
   "moonbitstack/moonjax/spec",
   "moonbitstack/moonvar/slice",
 }
 
 // Values
+pub fn cutmix(@spec.Tensor, @spec.Tensor, y0~ : Int32, x0~ : Int32, y1~ : Int32, x1_end~ : Int32) -> (@spec.Tensor, Double) raise @spec.Refused
+
 pub fn decode_tensor_shard(Bytes, Array[Int32]) -> @spec.Tensor raise @spec.Refused
 
 pub fn encode_tensor_shard(@spec.Tensor) -> Bytes raise @spec.Refused
 
 pub fn mixup(@spec.Tensor, @spec.Tensor, lam? : Double) -> @spec.Tensor
+
+pub fn mosaic_batch(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn pad_seq_collate(Array[Array[Double]], pad_value? : Double) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 
 pub fn read_shard_bytes(&@slice.ByteSource, Int64, Int32) -> Bytes raise @spec.Refused
 
@@ -32,6 +39,15 @@ pub struct DataLoader {
 }
 pub fn DataLoader::batches(Self) -> Array[(@spec.Tensor, Array[Int32])] raise @spec.Refused
 pub fn DataLoader::new(TensorDataset, batch_size? : Int32, shuffle? : Bool, seed? : UInt64) -> Self
+
+pub struct PipeLoader {
+  inner : @pipe.DataLoader[(Array[Double], Int32), (@spec.Tensor, Array[Int32])]
+}
+pub fn PipeLoader::new(TensorDataset, batch_size? : Int32, shuffle? : Bool, drop_last? : Bool, seed? : UInt64, load_policy? : @dataset.LoadPolicy) -> Self raise @spec.Refused
+pub fn PipeLoader::next_batch(Self) -> (@spec.Tensor, Array[Int32])? raise @spec.Refused
+pub fn PipeLoader::reset_epoch(Self, Int32) -> Unit raise @spec.Refused
+pub fn PipeLoader::resume_from(Self, @pipe.LoaderState) -> Unit raise @spec.Refused
+pub fn PipeLoader::state(Self) -> @pipe.LoaderState
 
 pub struct ShardedTensorDataset {
   inner : @dataset.ShardedDataset[@spec.Tensor]
@@ -56,6 +72,7 @@ pub fn TensorDataset::from_dataframe(@col.DataFrame, Array[String], String, num_
 pub fn TensorDataset::len(Self) -> Int32
 pub fn TensorDataset::map_features(Self, (Array[Double]) -> Array[Double]) -> Self
 pub fn TensorDataset::new(Array[Array[Double]], Array[Double], num_classes? : Int32) -> Self
+pub fn TensorDataset::to_dataset(Self) -> @dataset.Dataset[(Array[Double], Int32)] raise @spec.Refused
 pub fn TensorDataset::train_val_split(Self, val_ratio? : Double, seed? : UInt64) -> (Self, Self) raise @spec.Refused
 
 // Type aliases

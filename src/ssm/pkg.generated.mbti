@@ -16,6 +16,7 @@ pub(all) enum Discretizer {
   Bilinear
   Trapezoidal
 }
+pub impl Discretize for Discretizer
 
 pub struct Mamba2SsdBlock {
   dim : Int32
@@ -51,6 +52,16 @@ pub struct RwkvBlock {
 pub fn RwkvBlock::new(Int32, decay_val? : Double) -> Self raise @spec.Refused
 pub impl @module.SequenceLayer for RwkvBlock
 
+pub struct S4d {
+  dim : Int32
+  a_bar : @spec.Tensor
+  b_bar : @spec.Tensor
+  c : @spec.Tensor
+  d : @spec.Tensor
+}
+pub fn S4d::new(Int32, dt? : Double, scheme? : Discretizer) -> Self raise @spec.Refused
+pub impl @module.SequenceLayer for S4d
+
 pub struct SelectiveSsm {
   dim : Int32
   a_log : @spec.Tensor
@@ -73,3 +84,6 @@ pub fn TestTimeMemory::new(Int32, inner_lr? : Double) -> Self
 // Type aliases
 
 // Traits
+pub(open) trait Discretize {
+  fn discretize(Self, Double, Double, Double) -> (Double, Double)
+}
