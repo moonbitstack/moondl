@@ -82,11 +82,11 @@ pub(open) trait Module {
 
 ///|
 /// Type-erased wrapper around any `Module` for heterogeneous `Sequential` and `Functional` graphs.
-pub struct Layer {
-  priv fwd_fn : (@jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused
-  priv split_fn : (String) -> StateDict
-  priv merge_fn : (StateDict, String) -> Layer raise @jax_spec.Refused
-  priv name_fn : () -> String
+struct Layer {
+  fwd_fn : (@jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused
+  split_fn : (String) -> StateDict
+  merge_fn : (StateDict, String) -> Layer raise @jax_spec.Refused
+  name_fn : () -> String
 }
 
 ///|
