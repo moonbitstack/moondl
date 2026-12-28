@@ -86,6 +86,7 @@ def check_pages() -> None:
         for href in ("index.html", "guide.html", "api.html", "showcase.html"):
             check(f'href="{href}"' in text, f"{page}: navigation link to {href} missing")
         check('rel="icon"' in text and "data:image/svg+xml" in text, f"{page}: favicon data URI missing")
+        check('<meta name="theme-color" content="#fcfcfa">' in text, f"{page}: theme-color meta missing")
         icon = re.search(r'<link rel="icon" href="([^"]+)"', text)
         if icon:
             href = icon.group(1)
@@ -176,6 +177,7 @@ def check_assets() -> None:
     check(".guide-toc a.on::before" in css, "site.css: guide toc active rail missing")
     check(".api-nav .pkg.active" in css, "site.css: API active package style missing")
     check(".anchor" in css and ".api-item:target" in css, "site.css: API permalink styles missing")
+    check(".read-bar" in css, "site.css: reading progress bar style missing")
     check("@media print" in css, "site.css: print fallback for reveals missing")
     check("html::-webkit-scrollbar" in css and "html.at-top::-webkit-scrollbar-thumb" in css, "site.css: custom page scrollbar missing")
     check("pre::-webkit-scrollbar" in css, "site.css: custom inner scrollbar missing")
@@ -198,6 +200,8 @@ def check_assets() -> None:
     check("data-draw" in js and "getTotalLength" in js, "site.js: hero curve draw-in missing")
     check('classList.toggle("active"' in js, "site.js: API package spy missing")
     check('classList.add("copied")' in js, "site.js: copy feedback class missing")
+    check("read-bar" in js and 'classList.toggle("reading"' in js, "site.js: reading progress bar missing")
+    check('meta[name="theme-color"]' in js, "site.js: theme-color meta sync missing")
     check(not CJK.search(js), "site.js: Chinese text found in pure-English asset")
 
     wb = (DOCS / "assets" / "workbench.js").read_text(encoding="utf-8")

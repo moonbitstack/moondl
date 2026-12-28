@@ -577,6 +577,7 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fcfcfa">
 <script>
 /* Resolve the initial theme before first paint: stored choice, else the system
    scheme. site.js keeps the toggle and label in sync afterwards. */
@@ -586,6 +587,13 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
     var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme =
       stored === "light" || stored === "dark" ? stored : dark ? "dark" : "light";
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {{
+      meta.setAttribute(
+        "content",
+        document.documentElement.dataset.theme === "dark" ? "#0d0d0e" : "#fcfcfa",
+      );
+    }}
   }} catch (e) {{}}
 }})();
 </script>

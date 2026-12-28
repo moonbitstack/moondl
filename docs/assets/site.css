@@ -3097,3 +3097,23 @@ html[data-theme="dark"] ::selection {
 .api-type:target > .sig {
   color: var(--accent);
 }
+
+/* Reading progress: a 1px signal line along the top edge of tall documents. */
+.read-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+html.reading .read-bar {
+  opacity: 1;
+}

@@ -58,6 +58,39 @@
   window.addEventListener("scroll", markTop, { passive: true });
   markTop();
 
+  // A hairline reading progress for the long-form documents (the guide and the
+  // API reference). Landing pages stay clean.
+  var readBar = document.createElement("div");
+  readBar.className = "read-bar";
+  readBar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(readBar);
+  var longDoc = !!document.querySelector(".guide-layout, .api-layout");
+  var progressQueued = false;
+  var updateProgress = function () {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var tall = longDoc && max > 0;
+    root.classList.toggle("reading", tall);
+    if (!tall) return;
+    var ratio = Math.min(1, Math.max(0, window.scrollY / max));
+    readBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  };
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (progressQueued) return;
+      progressQueued = true;
+      window.requestAnimationFrame(function () {
+        progressQueued = false;
+        updateProgress();
+      });
+    },
+    { passive: true },
+  );
+  window.addEventListener("resize", updateProgress);
+  window.addEventListener("load", updateProgress);
+  updateProgress();
+
   // -------------------------------------------------------------------- theme
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   var stored = read(LS_THEME);
@@ -73,6 +106,8 @@
   function applyTheme() {
     var resolved = resolveTheme();
     root.dataset.theme = resolved;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", resolved === "dark" ? "#0d0d0e" : "#fcfcfa");
     if (themeName) themeName.textContent = resolved === "dark" ? "Dark" : "Light";
     if (themeBtn) {
       themeBtn.setAttribute(
