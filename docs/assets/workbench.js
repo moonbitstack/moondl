@@ -97,11 +97,12 @@ function drawLossPlot(svg, series, totalSteps, revealFloat, opts) {
   const tip = pts[pts.length - 1];
   svg.appendChild(svgEl("circle", { cx: tip[0].toFixed(1), cy: tip[1].toFixed(1), r: 3, class: "loss-dot" }));
 
-  // axis labels: sparse
+  // axis labels: top and bottom of the drawn range, one format each
+  const digits = span < 0.05 ? 3 : 2;
   svg.appendChild(svgEl("text", { x: padL, y: H - 6 }, "0"));
   svg.appendChild(svgEl("text", { x: W - padR, y: H - 6, "text-anchor": "end" }, String(totalSteps)));
-  svg.appendChild(svgEl("text", { x: padL, y: top - 3 }, max.toFixed(2)));
-  svg.appendChild(svgEl("text", { x: padL, y: bot - 4 }, min.toFixed(2)));
+  svg.appendChild(svgEl("text", { x: padL, y: top - 3 }, hi.toFixed(digits)));
+  svg.appendChild(svgEl("text", { x: padL, y: bot - 4 }, lo.toFixed(digits)));
   if (opts.label) {
     svg.appendChild(svgEl("text", { x: W - padR, y: top - 3, "text-anchor": "end" }, opts.label));
   }
@@ -188,14 +189,14 @@ function initCompact(root, engine, catalog) {
     });
   }
 
-  function showMeta(idx, total) {
+  function showMeta(idx, total, second) {
     meta.innerHTML =
       "STEP " +
       String(idx).padStart(3, "0") +
       " / " +
       String(total).padStart(3, "0") +
       "<br>" +
-      "CROSS-ENTROPY · ADAMW";
+      (second || "8 POINTS · 2 CLASSES");
   }
 
   function preview() {
@@ -249,17 +250,11 @@ function initCompact(root, engine, catalog) {
       },
       () => {
         lossEl.textContent = fmtLoss(r.final_loss);
-        meta.innerHTML =
-          "STEP " +
-          String(r.steps).padStart(3, "0") +
-          " / " +
-          String(r.steps).padStart(3, "0") +
-          "<br>" +
-          "ACCURACY " +
-          Math.round(r.accuracy * 100) +
-          "% · " +
-          r.params +
-          " PARAMS";
+        showMeta(
+          r.steps,
+          r.steps,
+          "ACCURACY " + Math.round(r.accuracy * 100) + "% · " + r.params + " PARAMS",
+        );
         note.textContent =
           familyNote(catalog, state.family) +
           " " +
@@ -273,8 +268,12 @@ function initCompact(root, engine, catalog) {
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
       if (busy) return;
-      buttons.forEach((b) => b.classList.remove("on"));
+      buttons.forEach((b) => {
+        b.classList.remove("on");
+        b.setAttribute("aria-selected", "false");
+      });
       btn.classList.add("on");
+      btn.setAttribute("aria-selected", "true");
       state.family = btn.dataset.family;
       const fam = catalog.families.find((f) => f.id === state.family);
       state.layers = cloneLayers(fam.layers);
@@ -395,6 +394,11 @@ function initFull(root, engine, catalog) {
   const pDegree = $("[data-p-degree]");
   const pState = $("[data-p-state]");
   const pRate = $("[data-p-rate]");
+  const familyLabel = $("[data-family-label]");
+
+  function workerName(opt) {
+    return opt === "sgd" ? "SGD · momentum 0.9" : "AdamW";
+  }
 
   function setStatus(text, isErr) {
     status.textContent = text || "";
@@ -416,8 +420,12 @@ function initFull(root, engine, catalog) {
     presetsBox.innerHTML = "";
     catalog.families.forEach((f) => {
       const b = document.createElement("button");
+      b.type = "button";
       b.textContent = f.label;
-      if (f.id === state.family) b.classList.add("on");
+      b.setAttribute("role", "tab");
+      const active = f.id === state.family;
+      if (active) b.classList.add("on");
+      b.setAttribute("aria-selected", active ? "true" : "false");
       b.addEventListener("click", () => {
         if (busy) return;
         state.family = f.id;
@@ -427,6 +435,8 @@ function initFull(root, engine, catalog) {
       });
       presetsBox.appendChild(b);
     });
+    const active = catalog.families.find((f) => f.id === state.family);
+    if (familyLabel) familyLabel.textContent = active ? active.label : "Custom";
   }
 
   function renderStack() {
@@ -503,14 +513,22 @@ function initFull(root, engine, catalog) {
   function renderAll() {
     renderPresets();
     renderStack();
-    Array.from(modesBox.children).forEach((b) => b.classList.toggle("on", b.dataset.mode === state.mode));
-    Array.from(optsBox.children).forEach((b) => b.classList.toggle("on", b.dataset.opt === state.optimizer));
+    Array.from(modesBox.children).forEach((b) => {
+      const on = b.dataset.mode === state.mode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    Array.from(optsBox.children).forEach((b) => {
+      const on = b.dataset.opt === state.optimizer;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
     lrRange.value = state.lr;
     lrNum.value = state.lr;
-    lrOut.textContent = Number(state.lr).toFixed(3);
+    if (lrOut) lrOut.textContent = Number(state.lr).toFixed(3);
     stepsRange.value = state.steps;
     stepsNum.value = state.steps;
-    stepsOut.textContent = state.steps;
+    if (stepsOut) stepsOut.textContent = state.steps;
   }
 
   function renderMeta(idx, total, extra) {
@@ -550,7 +568,7 @@ function initFull(root, engine, catalog) {
       r.params +
       " params";
     lossEl.textContent = fmtLoss(r.initial_loss);
-    renderMeta(0, state.steps, "CROSS-ENTROPY · " + state.optimizer.toUpperCase());
+    renderMeta(0, state.steps, "CROSS-ENTROPY · " + workerName(state.optimizer).toUpperCase());
     drawLossPlot(plot, [r.initial_loss], state.steps, 1, {
       width: 560,
       height: 206,
@@ -584,7 +602,7 @@ function initFull(root, engine, catalog) {
       " params";
     summary.textContent = r.summary;
     const series = r.losses.concat([r.final_loss]);
-    const worker = r.optimizer === "sgd" ? "SGD · momentum 0.9" : "AdamW";
+    const worker = workerName(r.optimizer);
     setStatus("Training…", false);
     animateSeries(
       series,
@@ -661,7 +679,7 @@ function initFull(root, engine, catalog) {
     state.lr = v;
     lrRange.value = v;
     lrNum.value = v;
-    lrOut.textContent = v.toFixed(3);
+    if (lrOut) lrOut.textContent = v.toFixed(3);
   }
   lrRange.addEventListener("input", () => setLr(lrRange.value));
   lrNum.addEventListener("change", () => setLr(lrNum.value));
@@ -670,9 +688,9 @@ function initFull(root, engine, catalog) {
     state.steps = v;
     stepsRange.value = v;
     stepsNum.value = v;
-    stepsOut.textContent = v;
+    if (stepsOut) stepsOut.textContent = v;
     if (!busy && lastResult) {
-      renderMeta(0, v, "CROSS-ENTROPY · " + state.optimizer.toUpperCase());
+      renderMeta(0, v, "CROSS-ENTROPY · " + workerName(state.optimizer).toUpperCase());
       drawLossPlot(plot, [lastResult.initial_loss], v, 1, {
         width: 560,
         height: 206,

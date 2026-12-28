@@ -99,6 +99,31 @@
 
   applyTheme();
 
+  // ---------------------------------------------------------- guide contents
+  var tocLinks = document.querySelectorAll(".guide-toc a[href^='#']");
+  if (tocLinks.length) {
+    var sections = [];
+    for (var t = 0; t < tocLinks.length; t++) {
+      var target = document.getElementById(tocLinks[t].getAttribute("href").slice(1));
+      if (target) sections.push({ link: tocLinks[t], el: target });
+    }
+    var markSection = function () {
+      if (!sections.length) return;
+      var current = sections[0];
+      for (var s = 0; s < sections.length; s++) {
+        if (sections[s].el.getBoundingClientRect().top <= 140) current = sections[s];
+      }
+      for (var u = 0; u < sections.length; u++) {
+        var on = sections[u] === current;
+        sections[u].link.classList.toggle("on", on);
+        if (on) sections[u].link.setAttribute("aria-current", "location");
+        else sections[u].link.removeAttribute("aria-current");
+      }
+    };
+    window.addEventListener("scroll", markSection, { passive: true });
+    markSection();
+  }
+
   // ------------------------------------------------------------------- copy
   var copyBtns = document.querySelectorAll("[data-copy]");
   for (var c = 0; c < copyBtns.length; c++) {

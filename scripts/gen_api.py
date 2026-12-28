@@ -396,16 +396,15 @@ def doc_of(item: dict, docs: dict[str, str]) -> str:
 
 
 def render_params(item: dict) -> str:
-    ps = parse_params(item["first"])
+    # Only named parameters are worth repeating under the signature; a list of
+    # bare types would just duplicate the signature itself.
+    ps = [p for p in parse_params(item["first"]) if p[1]]
     if not ps:
         return ""
     parts = []
     for name, typ, default in ps:
         d = ' <span class="d">= …</span>' if default else ""
-        if typ:
-            parts.append(f'<span class="p"><b>{esc(name)}</b> <span class="pt">{esc(typ)}</span>{d}</span>')
-        else:
-            parts.append(f'<span class="p"><b>{esc(name)}</b>{d}</span>')
+        parts.append(f'<span class="p"><b>{esc(name)}</b> <span class="pt">{esc(typ)}</span>{d}</span>')
     return '<div class="params">' + "".join(parts) + "</div>"
 
 
@@ -449,7 +448,7 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
     out.append(f'<h2>{"moondl" if alias == "moondl" else "@" + esc(alias)}</h2>')
     out.append(f'<div class="imp">import {{ "{esc(model["package"])}" }}</div>')
     if model["imports"]:
-        out.append(f'<div class="imp">imports: {esc(", ".join(model["imports"]))}</div>')
+        out.append(f'<div class="imp imports">imports: {esc(", ".join(model["imports"]))}</div>')
     out.append("</header>")
 
     if model["types"]:
@@ -532,7 +531,7 @@ def render_sidebar(packages: list[tuple[str, dict]]) -> str:
     for pkg_slug, model in packages:
         alias = model["package"].split("/")[-1]
         out.append('<div class="group">')
-        out.append(f'<div class="pkg">{"moondl" if alias == "moondl" else "@" + esc(alias)}</div>')
+        out.append(f'<a class="pkg" href="#pkg-{pkg_slug}">{"moondl" if alias == "moondl" else "@" + esc(alias)}</a>')
         for tname in sorted(model["types"]):
             out.append(f'<a href="#type-{pkg_slug}-{slug(tname)}">{esc(tname)}</a>')
         for ename in sorted(model["errors"]):
@@ -597,13 +596,17 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
 <main id="main">
   <section class="api-hero wrap">
     <span class="tag">API reference · {package_count} packages</span>
-    <h1><b>Every public item.</b></h1>
+    <h1>Every public <b>item.</b></h1>
     <p class="lede">Generated from each package's <code>pkg.generated.mbti</code> and the source's own <code>///</code> documentation comments. Grouped by package: types with their methods, errors, functions, traits and re-exports.</p>
   </section>
   <section class="wrap api-layout">
     {sidebar}
     <div class="api-body">
-      <input class="api-search" id="api-search" type="search" placeholder="Filter types, functions and traits…" aria-label="Filter the API reference" autocomplete="off">
+      <div class="api-search-row">
+        <input class="api-search" id="api-search" type="search" placeholder="Filter types, functions and traits…" aria-label="Filter the API reference" autocomplete="off">
+        <kbd class="api-kbd" aria-hidden="true">/</kbd>
+      </div>
+      <p class="api-empty" id="api-empty" hidden>No public item matches that filter.</p>
 {body}
     </div>
   </section>
@@ -614,7 +617,7 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
   var input = document.getElementById("api-search");
   if (!input) return;
   var entries = Array.prototype.slice.call(document.querySelectorAll(".api-type, .api-item, .api-pkg .reexports"));
-  input.addEventListener("input", function () {{
+  function apply() {{
     var q = input.value.trim().toLowerCase();
     for (var i = 0; i < entries.length; i++) {{
       var el = entries[i];
@@ -622,9 +625,26 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
       el.style.display = el.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none";
     }}
     var pkgs = document.querySelectorAll(".api-pkg");
+    var shown = 0;
     for (var j = 0; j < pkgs.length; j++) {{
       var visible = pkgs[j].querySelectorAll(".api-type:not([style*='none']), .api-item:not([style*='none'])").length;
       pkgs[j].style.display = visible || !q ? "" : "none";
+      if (visible) shown++;
+    }}
+    var empty = document.getElementById("api-empty");
+    if (empty) empty.hidden = !(q && shown === 0);
+  }}
+  input.addEventListener("input", apply);
+  document.addEventListener("keydown", function (e) {{
+    if (e.key === "/" && document.activeElement !== input && !e.ctrlKey && !e.metaKey && !e.altKey) {{
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      e.preventDefault();
+      input.focus();
+    }} else if (e.key === "Escape" && document.activeElement === input) {{
+      input.value = "";
+      apply();
+      input.blur();
     }}
   }});
 }})();

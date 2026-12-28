@@ -42,12 +42,12 @@
     <p class="lede">
       Start from a preset, add or remove layers, switch between the Sequential and Functional views, tune the optimizer and learning rate, then train. The schematic, loss curve and summary are all returned live by the MoonBit bundle.
     </p>
-    <p class="lede" style="margin-top:14px">
+    <p class="lede lede-sub">
       The engine on this page comes from <code>src/examples/browser/</code>, compiled by the Docs workflow to <code>docs/engine/moondl.js</code>; no library logic is re-implemented in JavaScript and no curve data is hard-coded.
     </p>
   </section>
 
-  <section class="section wrap" style="padding-top:0;border-top:0">
+  <section class="section wrap section-flush">
     <div class="workbench" data-workbench="full">
       <div class="builder">
         <div class="ctl-group">
@@ -69,14 +69,14 @@
           </div>
         </div>
         <div class="ctl-group">
-          <div class="ctl-label"><span>Learning rate</span><b data-lr-out>0.050</b></div>
+          <div class="ctl-label"><span>Learning rate</span><span>range 0.001 – 0.5</span></div>
           <div class="range-row">
             <input type="range" data-lr min="0.001" max="0.5" step="0.001" value="0.05" aria-label="Learning rate">
             <div class="range-val"><input type="number" data-lr-num min="0.001" max="0.5" step="0.001" value="0.05" aria-label="Learning rate value"></div>
           </div>
         </div>
         <div class="ctl-group">
-          <div class="ctl-label"><span>Steps</span><b data-steps-out>48</b></div>
+          <div class="ctl-label"><span>Steps</span><span>range 4 – 120</span></div>
           <div class="range-row">
             <input type="range" data-steps min="4" max="120" step="1" value="48" aria-label="Training steps">
             <div class="range-val"><input type="number" data-steps-num min="4" max="120" step="1" value="48" aria-label="Training steps value"></div>
@@ -93,9 +93,9 @@
             <label><span>rate</span><input type="number" data-p-rate value="0.1" min="0" max="0.85" step="0.05" aria-label="Dropout rate"></label>
           </div>
         </div>
-        <div class="stage-actions" style="margin-top:26px">
+        <div class="stage-actions stage-actions-tight">
           <button class="step-btn" type="button" data-run><span>Train</span> <span>→</span></button>
-          <button class="step-btn" type="button" data-parity style="border-color:var(--line)"><span>Compare views</span></button>
+          <button class="step-btn ghost" type="button" data-parity><span>Compare views</span></button>
           <span class="status-line" data-status></span>
         </div>
         <noscript><p class="hint">Enable JavaScript to build and train models in this workbench.</p></noscript>
@@ -128,31 +128,41 @@
       </div>
       <p>The workbench only collects control state and draws. Model construction, forward pass, backward pass, updates and loss computation all happen inside the compiled MoonBit engine.</p>
     </div>
-    <figure class="fig" style="margin-top:0;border-top:0;padding-top:0">
+    <figure class="fig flush">
       <svg viewBox="0 0 1120 190" fill="none" aria-label="Engine pipeline schematic">
         <g class="s-ink" stroke-width="1.1">
-          <rect x="0" y="42" width="170" height="62" class="f-bg"/>
-          <rect x="242" y="42" width="190" height="62" class="f-bg"/>
-          <rect x="504" y="42" width="210" height="62" class="f-bg"/>
-          <rect x="786" y="42" width="170" height="62" class="f-bg"/>
-          <rect x="1028" y="60" width="88" height="26" class="f-bg" stroke="var(--accent)"/>
+          <rect x="0" y="42" width="190" height="62" class="f-bg"/>
+          <rect x="238" y="42" width="224" height="62" class="f-bg"/>
+          <rect x="510" y="42" width="228" height="62" class="f-bg"/>
+          <rect x="786" y="42" width="220" height="62" class="f-bg"/>
+          <rect x="1046" y="60" width="74" height="26" class="f-bg" stroke="var(--accent)"/>
         </g>
         <g class="s-muted" stroke-width="1.1">
-          <path d="M170 73h64M432 73h64M714 73h64M956 73h64"/>
-          <path d="M228 69l6 4-6 4M492 69l6 4-6 4M774 69l6 4-6 4M1016 69l6 4-6 4"/>
+          <path d="M190 73h40M462 73h40M738 73h34M1006 73h30"/>
+          <path d="M224 69l6 4-6 4M496 69l6 4-6 4M766 69l6 4-6 4M1030 69l6 4-6 4"/>
         </g>
         <text class="art-strong" x="14" y="68">config JSON</text>
-        <text class="art-text" x="14" y="86">mode · layers · lr · steps</text>
-        <text class="art-strong" x="256" y="68">build model</text>
-        <text class="art-text" x="256" y="86">Linear · GELU · Mamba · KAN</text>
-        <text class="art-strong" x="518" y="68">Trainer::fit</text>
-        <text class="art-text" x="518" y="86">forward → grad → AdamW</text>
+        <text class="art-text" x="14" y="86">mode · layers · lr</text>
+        <text class="art-strong" x="252" y="68">build model</text>
+        <text class="art-text" x="252" y="86">Linear · GELU · Mamba · KAN</text>
+        <text class="art-strong" x="524" y="68">Trainer::fit</text>
+        <text class="art-text" x="524" y="86">forward → grad → update</text>
         <text class="art-strong" x="800" y="68">result JSON</text>
         <text class="art-text" x="800" y="86">losses · accuracy · summary</text>
-        <text class="art-text" x="1042" y="77" style="fill:var(--accent)">SVG plot</text>
+        <text class="art-text" x="1083" y="77" text-anchor="middle" style="fill:var(--accent)">SVG plot</text>
         <text class="art-text" x="0" y="150">src/examples/browser/engine.mbt</text>
         <text class="art-text" x="1120" y="150" text-anchor="end">moon build --target js --release → docs/engine/moondl.js</text>
       </svg>
+      <div class="fig-mobile">
+        <ol class="mflow">
+          <li><span class="dot"></span><div><b>config JSON</b><span>mode · layers · lr · steps and seed</span></div></li>
+          <li><span class="dot"></span><div><b>build model</b><span>Sequential stack or Functional DAG from Linear, GELU, MambaBlock and KanLinear</span></div></li>
+          <li><span class="dot"></span><div><b>Trainer::fit</b><span>forward → grad → AdamW update, returned by the compiled engine</span></div></li>
+          <li><span class="dot"></span><div><b>result JSON</b><span>loss series, accuracy, parameters and model summary</span></div></li>
+          <li class="acc"><span class="dot"></span><div><b>SVG plot</b><span>the page draws the returned series; no curve data is hard-coded</span></div></li>
+        </ol>
+        <p class="mfig-note">src/examples/browser/engine.mbt → moon build --target js --release → docs/engine/moondl.js</p>
+      </div>
       <figcaption class="fig-cap"><span>Fig. 05 — workbench pipeline</span><span>engine_run · engine_compare · engine_catalog</span></figcaption>
     </figure>
   </section>

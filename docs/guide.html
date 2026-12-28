@@ -144,6 +144,7 @@ accuracy=1</pre>
           <pre class="output" data-lang="text">params=17 out_shape_ok=true pure_equal=true merged_equal=true</pre>
         </div>
         <figure class="guide-fig">
+          <div class="fig-scroll">
           <svg viewBox="0 0 760 200" fill="none" aria-label="Lazy build schematic">
             <text class="art-strong" x="0" y="14">lazy build</text>
             <g class="s-ink" stroke-width="1.1">
@@ -163,7 +164,7 @@ accuracy=1</pre>
             <text class="art-strong" x="424" y="61">Linear 3→2</text>
             <text class="art-text" x="424" y="77">shape → [B, 2]</text>
             <text class="art-strong" x="630" y="61">output [B, 2]</text>
-            <text class="art-text" x="630" y="77">no memory allocated</text>
+            <text class="art-text" x="630" y="77">no allocation</text>
             <path d="M0 128H760" class="s-line"/>
             <text class="art-text" x="0" y="152">nodes record layers before shapes exist · build walks once · parameter layout matches split()</text>
             <g class="s-ink" stroke-width="1.1">
@@ -171,6 +172,7 @@ accuracy=1</pre>
             </g>
             <text class="art-text" x="72" y="182">Param · State · Rng slots carry stable paths such as 0.weight and 0.bias</text>
           </svg>
+          </div>
           <figcaption class="fig-cap"><span>Fig. A — build resolves shapes on symbolic tensors only</span><span>Functional::build</span></figcaption>
         </figure>
       </section>
@@ -233,34 +235,44 @@ accuracy=1</pre>
           <pre class="output" data-lang="text">manual=0.9348820110926092 trainer=0.9348820110926092 diff=0</pre>
         </div>
         <figure class="guide-fig">
+          <div class="fig-scroll">
           <svg viewBox="0 0 760 170" fill="none" aria-label="Two training tracks schematic">
             <text class="art-strong" x="0" y="14">manual loop</text>
-            <text class="art-strong" x="0" y="100">Trainer::fit</text>
+            <text class="art-strong" x="2" y="100">Trainer::fit</text>
             <g class="s-ink" stroke-width="1.1">
-              <rect x="128" y="0" width="128" height="26" class="f-bg"/>
-              <rect x="128" y="86" width="128" height="26" class="f-bg"/>
+              <rect x="128" y="0" width="160" height="26" class="f-bg"/>
+              <rect x="128" y="86" width="160" height="26" class="f-bg"/>
             </g>
             <text class="art-text" x="138" y="17">train_step(model, …)</text>
             <text class="art-text" x="138" y="103">fit(loader, …)</text>
             <g class="s-muted" stroke-width="1.1">
-              <path d="M256 13H372C402 13 408 56 438 56"/>
-              <path d="M256 99H372C402 99 408 56 438 56"/>
+              <path d="M288 13H370C400 13 402 56 436 56"/>
+              <path d="M288 99H370C400 99 402 56 436 56"/>
               <path d="M428 52l8 4-8 4"/>
             </g>
             <g class="s-ink" stroke-width="1.1">
-              <circle cx="452" cy="56" r="16" class="f-bg"/>
-              <circle cx="560" cy="56" r="16" class="f-bg"/>
-              <circle cx="668" cy="56" r="16" class="f-bg" stroke="var(--accent)"/>
+              <circle cx="456" cy="56" r="20" class="f-bg"/>
+              <circle cx="566" cy="56" r="20" class="f-bg"/>
+              <circle cx="676" cy="56" r="20" class="f-bg" stroke="var(--accent)"/>
             </g>
-            <text class="art-text" x="444" y="60">step</text>
-            <text class="art-text" x="546" y="60">update</text>
-            <text class="art-text" x="660" y="60" style="fill:var(--accent)">merge</text>
+            <g class="art-strong" text-anchor="middle">
+              <text x="456" y="60">01</text>
+              <text x="566" y="60">02</text>
+              <text x="676" y="60" style="fill:var(--accent)">03</text>
+            </g>
             <g class="s-muted" stroke-width="1.1">
-              <path d="M468 56h76M576 56h76M468 56h212M576 56h124" class="dash"/>
+              <path d="M478 56H540M584 56H650"/>
+              <path d="M534 52l6 4-6 4M644 52l6 4-6 4"/>
             </g>
-            <path d="M0 138H760" class="s-line"/>
-            <text class="art-text" x="0" y="160">both tracks call split → grad → GradTransform::update → apply_updates → merge</text>
+            <g class="art-text" text-anchor="middle">
+              <text x="456" y="100">step</text>
+              <text x="566" y="100">update</text>
+              <text x="676" y="100" style="fill:var(--accent)">merge</text>
+            </g>
+            <path d="M0 128H760" class="s-line"/>
+            <text class="art-text" x="0" y="154">both tracks call split → grad → GradTransform::update → apply_updates → merge</text>
           </svg>
+          </div>
           <figcaption class="fig-cap"><span>Fig. B — manual loop and Trainer share one update path</span><span>train_step ≡ Trainer::fit</span></figcaption>
         </figure>
       </section>
@@ -325,39 +337,45 @@ accuracy=1</pre>
           <pre class="output" data-lang="text">meta_ok=true loaded_ok=true bytes=216 ggml=4 onnx_nodes=1</pre>
         </div>
         <figure class="guide-fig">
+          <div class="fig-scroll">
           <svg viewBox="0 0 760 190" fill="none" aria-label="Checkpoint and export schematic">
             <g class="s-ink" stroke-width="1.1">
-              <rect x="0" y="42" width="120" height="44" class="f-bg"/>
-              <rect x="190" y="42" width="150" height="44" class="f-bg"/>
-              <rect x="410" y="42" width="150" height="44" class="f-bg"/>
-              <rect x="630" y="42" width="130" height="44" class="f-bg" stroke="var(--accent)"/>
+              <rect x="0" y="36" width="128" height="46" class="f-bg"/>
+              <rect x="196" y="36" width="156" height="46" class="f-bg"/>
+              <rect x="420" y="36" width="150" height="46" class="f-bg"/>
+              <rect x="620" y="36" width="140" height="46" class="f-bg" stroke="var(--accent)"/>
             </g>
             <g class="s-muted" stroke-width="1.1">
-              <path d="M120 64h64M340 64h64M560 64h64"/>
-              <path d="M178 60l6 4-6 4M398 60l6 4-6 4M618 60l6 4-6 4"/>
-              <path d="M265 86V126H620"/>
-              <path d="M614 122l6 4-6 4"/>
+              <path d="M128 59h56M352 59h56M570 59h50"/>
+              <path d="M180 55l6 4-6 4M404 55l6 4-6 4M608 55l6 4-6 4"/>
             </g>
-            <text class="art-strong" x="10" y="60">StateDict</text>
-            <text class="art-text" x="10" y="76">0.weight · 0.bias</text>
-            <text class="art-strong" x="202" y="60">safe tensors</text>
-            <text class="art-text" x="202" y="76">F64 bytes + metadata</text>
-            <text class="art-strong" x="422" y="60">load</text>
-            <text class="art-text" x="422" y="76">named tensors</text>
-            <text class="art-strong" x="642" y="60">merge(model)</text>
-            <text class="art-text" x="642" y="76">structure restored</text>
-            <path d="M0 106H760" class="s-line"/>
-            <text class="art-text" x="0" y="130">side exits</text>
+            <text class="art-strong" x="12" y="55">StateDict</text>
+            <text class="art-text" x="12" y="71">0.weight · 0.bias</text>
+            <text class="art-strong" x="208" y="55">safe tensors</text>
+            <text class="art-text" x="208" y="71">F64 bytes + metadata</text>
+            <text class="art-strong" x="432" y="55">load</text>
+            <text class="art-text" x="432" y="71">named tensors</text>
+            <text class="art-strong" x="632" y="55">merge(model)</text>
+            <text class="art-text" x="632" y="71">structure restored</text>
+            <!-- side exits: one bus down from StateDict, three drops -->
+            <g class="s-muted" stroke-width="1" stroke-dasharray="2 3">
+              <path d="M64 82V104H690"/>
+              <path d="M94 104V116M334 104V116M590 104V116"/>
+            </g>
+            <text class="art-text" x="760" y="95" text-anchor="end">side exits</text>
             <g class="s-ink" stroke-width="1.1">
-              <rect x="90" y="116" width="152" height="24" class="f-bg"/>
-              <rect x="270" y="116" width="132" height="24" class="f-bg"/>
-              <rect x="430" y="116" width="152" height="24" class="f-bg"/>
+              <rect x="0" y="118" width="188" height="26" class="f-bg"/>
+              <rect x="234" y="118" width="200" height="26" class="f-bg"/>
+              <rect x="480" y="118" width="220" height="26" class="f-bg"/>
             </g>
-            <text class="art-text" x="100" y="132">to_ggml_tensor → GGML</text>
-            <text class="art-text" x="280" y="132">build_gguf_file → GGUF</text>
-            <text class="art-text" x="440" y="132">export_linear_onnx → ONNX</text>
-            <text class="art-text" x="0" y="172">the same split() bookkeeping is used by checkpoints and export</text>
+            <g class="art-text" text-anchor="middle">
+              <text x="94" y="134">to_ggml_tensor → GGML</text>
+              <text x="334" y="134">build_gguf_file → GGUF</text>
+              <text x="590" y="134">export_linear_onnx → ONNX</text>
+            </g>
+            <text class="art-text" x="0" y="174">the same split() bookkeeping is used by checkpoints and export</text>
           </svg>
+          </div>
           <figcaption class="fig-cap"><span>Fig. C — checkpoints and export share the split paths</span><span>safetensors · ONNX · GGUF · GGML</span></figcaption>
         </figure>
       </section>
@@ -412,7 +430,7 @@ accuracy=1</pre>
 }</code></pre></div>
           <pre class="output" data-lang="text">ddpm_ok=true lif_ok=true fno_ok=true</pre>
         </div>
-        <div class="links" style="margin-top:30px">
+        <div class="links guide-links">
           <a class="tlink" href="showcase.html">Train a network in the workbench <span>→</span></a>
           <a class="tlink quiet" href="api.html">Browse the full API reference</a>
         </div>
