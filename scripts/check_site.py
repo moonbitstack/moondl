@@ -195,11 +195,16 @@ def check_assets() -> None:
     logo = (DOCS / "assets" / "logo.svg").read_text(encoding="utf-8")
     check('xmlns="http://www.w3.org/2000/svg"' in logo, "logo.svg: xmlns missing")
     check("viewBox=" in logo, "logo.svg: viewBox missing")
-    check(logo.count("<path") == 1 and 'class="mark"' in logo, "logo.svg: expected the single supplied mark path")
-    check(logo.count("z m") == 2 and 'M65.478168 65.460377' in logo, "logo.svg: mark geometry must stay verbatim (three subpaths, no rewrite)")
+    check(logo.count("<path") == 2 and 'class="mark"' in logo and 'class="core"' in logo, "logo.svg: expected the form path and the nucleus path")
+    check(
+        'M65.478168 65.460377' in logo
+        and 'M908.517498 114.662981' in logo
+        and 'M511.946243 407.795957a104.132496' in logo,
+        "logo.svg: geometry must keep the supplied subpaths (rebased to absolute starts only)",
+    )
     check('viewBox="0 0 1024 1024"' in logo and "transform=" not in logo, "logo.svg: keep the supplied 1024 viewBox without transforms")
-    check("fill: #131313" in logo and "fill: #ebebe6" in logo, "logo.svg: expected ink fill with a light-on-dark swap")
-    check("#2b4ed6" not in logo and "#8aa0ff" not in logo, "logo.svg: logo is single-colour ink, no signal accent")
+    check("fill: #131313" in logo and "fill: #2b4ed6" in logo, "logo.svg: expected ink form with a signal nucleus")
+    check("fill: #ebebe6" in logo and "fill: #8aa0ff" in logo, "logo.svg: expected the light-on-dark swap")
     check("<rect" not in logo, "logo.svg: must not use a box container")
     check(len(logo.encode("utf-8")) < 4096, "logo.svg: logo should stay lightweight")
     check("prefers-color-scheme: dark" in logo, "logo.svg: should adapt to dark theme")
