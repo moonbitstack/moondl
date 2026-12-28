@@ -7,6 +7,8 @@
 
   var root = document.documentElement;
   var LS_THEME = "moondl.theme";
+  var REDUCED =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function read(key) {
     try {
@@ -111,7 +113,7 @@
       if (!sections.length) return;
       var current = sections[0];
       for (var s = 0; s < sections.length; s++) {
-        if (sections[s].el.getBoundingClientRect().top <= 140) current = sections[s];
+        if (sections[s].el.getBoundingClientRect().top <= 128) current = sections[s];
       }
       for (var u = 0; u < sections.length; u++) {
         var on = sections[u] === current;
@@ -136,9 +138,11 @@
       function done() {
         if (btn.dataset.enLabel === undefined) btn.dataset.enLabel = btn.textContent;
         btn.textContent = "Copied";
+        btn.classList.add("copied");
         window.setTimeout(function () {
           btn.textContent = btn.dataset.enLabel;
-        }, 1300);
+          btn.classList.remove("copied");
+        }, 1400);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, done);
@@ -147,4 +151,118 @@
       }
     });
   }
+
+  // ------------------------------------------------------------ API contents
+  var pkgLinks = Array.prototype.slice.call(document.querySelectorAll(".api-nav a.pkg"));
+  if (pkgLinks.length) {
+    var pkgTargets = [];
+    pkgLinks.forEach(function (a) {
+      var id = (a.getAttribute("href") || "").slice(1);
+      var el = id ? document.getElementById(id) : null;
+      if (el) pkgTargets.push({ link: a, el: el });
+    });
+    var markPackage = function () {
+      if (!pkgTargets.length) return;
+      var offset = 120;
+      var current = null;
+      for (var i = 0; i < pkgTargets.length; i++) {
+        var el = pkgTargets[i].el;
+        if (!el.getClientRects().length) continue;
+        var top = el.getBoundingClientRect().top;
+        if (top <= offset) current = pkgTargets[i];
+        else if (!current) {
+          current = pkgTargets[i];
+          break;
+        }
+      }
+      var nav = document.querySelector(".api-nav");
+      var navHovered = false;
+      try {
+        navHovered = !!(nav && nav.matches(":hover"));
+      } catch (_e) {
+        navHovered = false;
+      }
+      for (var j = 0; j < pkgTargets.length; j++) {
+        var on = pkgTargets[j] === current;
+        pkgTargets[j].link.classList.toggle("active", on);
+        if (on) {
+          pkgTargets[j].link.setAttribute("aria-current", "true");
+          // Keep the current package in view inside the tall sidebar, unless
+          // the reader is browsing the list themselves.
+          if (nav && !navHovered && window.innerWidth > 980) {
+            var nr = nav.getBoundingClientRect();
+            var lr = pkgTargets[j].link.getBoundingClientRect();
+            if (lr.top < nr.top + 12 || lr.bottom > nr.bottom - 12) {
+              nav.scrollTop += lr.top - nr.top - nr.height / 2 + lr.height / 2;
+            }
+          }
+        } else {
+          pkgTargets[j].link.removeAttribute("aria-current");
+        }
+      }
+    };
+    var pkgTick = false;
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (pkgTick) return;
+        pkgTick = true;
+        window.requestAnimationFrame(function () {
+          pkgTick = false;
+          markPackage();
+        });
+      },
+      { passive: true },
+    );
+    window.addEventListener("resize", markPackage);
+    markPackage();
+  }
+
+  // ----------------------------------------------------------- entrance motion
+  if (!REDUCED && "IntersectionObserver" in window) {
+    var revealables = document.querySelectorAll(".section, .guide-section, .api-pkg");
+    if (revealables.length) {
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+              entry.target.classList.add("in");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -6% 0px", threshold: 0.01 },
+      );
+      Array.prototype.forEach.call(revealables, function (el) {
+        el.classList.add("reveal");
+        io.observe(el);
+      });
+    }
+  }
+
+  // ------------------------------------------------------ hero curve draw-in
+  var drawPaths = document.querySelectorAll("[data-draw]");
+  Array.prototype.forEach.call(drawPaths, function (path) {
+    if (REDUCED || typeof path.getTotalLength !== "function" || !path.animate) return;
+    var len = 0;
+    try {
+      len = path.getTotalLength();
+    } catch (_e) {
+      return;
+    }
+    if (!len || !isFinite(len)) return;
+    path.style.strokeDasharray = len + " " + len;
+    path.style.strokeDashoffset = String(len);
+    var anim = path.animate(
+      [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+      { duration: 1500, delay: 120, easing: "cubic-bezier(0.35, 0, 0.2, 1)", fill: "forwards" },
+    );
+    var settle = function () {
+      path.style.strokeDasharray = "";
+      path.style.strokeDashoffset = "";
+      if (anim && typeof anim.cancel === "function") anim.cancel();
+    };
+    if (anim && anim.finished && anim.finished.then) anim.finished.then(settle, settle);
+    else settle();
+  });
 })();

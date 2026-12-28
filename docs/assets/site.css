@@ -19,6 +19,7 @@
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
   --measure: 1180px;
+  --head-h: 73px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -48,7 +49,7 @@ html {
   margin: 0;
   padding: 0;
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: calc(var(--head-h) + 22px);
   background: var(--bg);
 }
 
@@ -216,13 +217,43 @@ button {
   }
 }
 
-/* Header */
+/* Header: a full-bleed sticky bar; clear at the top, frosted with a hairline
+   once the page moves under it. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.25) blur(14px);
+  backdrop-filter: saturate(1.25) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.28s ease, background-color 0.28s ease;
+}
+
+html.at-top .site-header {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+html:not(.at-top) .site-header {
+  border-bottom-color: var(--line);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:not(.at-top) .site-header {
+    background: var(--bg);
+  }
+}
+
+.header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 28px 0 20px;
+  padding-top: 26px;
+  padding-bottom: 20px;
 }
 
 .brand {
@@ -251,15 +282,34 @@ button {
 }
 
 .mainnav a {
+  position: relative;
   font-size: 12.5px;
   color: var(--muted);
   transition: color 0.2s ease;
   white-space: nowrap;
 }
 
+.mainnav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s var(--ease);
+}
+
 .mainnav a:hover,
 .mainnav a[aria-current="page"] {
   color: var(--ink);
+}
+
+.mainnav a:hover::after,
+.mainnav a[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 
 .tools {
@@ -294,6 +344,11 @@ button {
   display: block;
   background: transparent;
   flex: none;
+  transition: background-color 0.25s ease, transform 0.25s var(--ease);
+}
+
+.theme-btn:hover .theme-dot {
+  transform: scale(1.18);
 }
 
 html[data-theme="dark"] .theme-dot {
@@ -1519,7 +1574,7 @@ input[type="range"]::-moz-range-thumb {
 
 .guide-toc {
   position: sticky;
-  top: 28px;
+  top: calc(var(--head-h) + 28px);
   border-top: 1px solid var(--line);
   padding-top: 14px;
 }
@@ -1676,8 +1731,8 @@ input[type="range"]::-moz-range-thumb {
 
 .api-nav {
   position: sticky;
-  top: 24px;
-  max-height: calc(100vh - 48px);
+  top: calc(var(--head-h) + 24px);
+  max-height: calc(100vh - var(--head-h) - 48px);
   overflow-y: auto;
   border-top: 1px solid var(--line);
   padding-top: 12px;
@@ -1723,7 +1778,7 @@ input[type="range"]::-moz-range-thumb {
 
 .api-search-row {
   position: sticky;
-  top: 0;
+  top: var(--head-h);
   z-index: 4;
   display: flex;
   align-items: center;
@@ -2125,7 +2180,17 @@ input[type="range"]::-moz-range-thumb {
   .api-nav .pkg:hover {
     color: var(--accent);
   }
+  :root {
+    --head-h: 0px;
+  }
   .site-header {
+    position: static;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+  }
+  .header-inner {
     flex-wrap: wrap;
     gap: 10px 18px;
     padding: 22px 0 16px;
@@ -2210,13 +2275,6 @@ input[type="range"]::-moz-range-thumb {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-}
-
-/* Highlight section labels when a section carries an interactive panel. */
-.section:has(.v-panel) > .section-head .tag,
-.section:has(.workbench) > .section-head .tag,
-.section:has(.bench) > .section-head .tag {
-  color: var(--accent);
 }
 
 /* Global schematic helpers (used by every inline figure, not only .fig) */
@@ -2711,4 +2769,331 @@ input[type="range"]::-moz-range-thumb {
   .tool {
     padding: 6px 0;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Polish pass: typographic detail, motion and micro-interactions      */
+/* ------------------------------------------------------------------ */
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+.lede,
+.section-head p,
+.guide-section p,
+.doc {
+  text-wrap: pretty;
+}
+
+.stat .n,
+.loss-row .val,
+.plot-head .big,
+.demo-readout .big {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indexed section labels: the number borrows the signal colour. */
+.tag i {
+  font-style: normal;
+  color: var(--accent);
+  margin-right: 10px;
+  letter-spacing: 0.06em;
+}
+
+.copy-btn.copied {
+  color: var(--accent);
+}
+
+/* Link arrows nudge on hover; only the arrow span, not the label. */
+.tlink span,
+.step-btn span + span {
+  display: inline-block;
+  transition: transform 0.25s var(--ease);
+}
+
+.tlink:hover span,
+.step-btn:hover span + span {
+  transform: translateX(3px);
+}
+
+/* Shell prompt drawn next to shell blocks; pseudo-elements stay out of copies. */
+.code-block pre[data-lang="sh"]::before {
+  content: "$ ";
+  color: var(--faint);
+}
+
+html[data-theme="dark"] ::selection {
+  background: #8aa0ff;
+  color: #0d0d0e;
+}
+
+/* Capability cards: an accent hairline draws across the top edge on hover. */
+.cap {
+  position: relative;
+}
+
+.cap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 0;
+  height: 1px;
+  background: var(--accent);
+  transition: width 0.4s var(--ease);
+}
+
+.cap:hover::before {
+  width: 100%;
+}
+
+/* Entrance reveal; site.js only arms it when motion is allowed. */
+.reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Guide: contents rail, section rule, output label. */
+.guide-toc a {
+  position: relative;
+  padding: 5px 0 5px 14px;
+}
+
+.guide-toc a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: transparent;
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+
+.guide-toc a:hover::before {
+  background: var(--line-strong);
+}
+
+.guide-toc a.on::before {
+  width: 2px;
+  background: var(--accent);
+}
+
+.guide-toc a.on {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (max-width: 980px) {
+  .guide-toc a {
+    padding-left: 0;
+  }
+  .guide-toc a::before {
+    display: none;
+  }
+}
+
+.guide-section .sec-no {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-section .sec-no::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+.out-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-top: 14px;
+}
+
+.guide-section pre.output {
+  margin-top: 6px;
+}
+
+/* API: active package marker, calmer item rules, permalink anchors. */
+.api-nav .pkg {
+  position: relative;
+  padding-left: 10px;
+}
+
+.api-nav .pkg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  width: 1px;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.api-nav .pkg.active {
+  color: var(--accent);
+}
+
+.api-nav .pkg.active::before {
+  background: var(--accent);
+}
+
+@media (max-width: 980px) {
+  .api-nav .pkg {
+    padding-left: 0;
+  }
+  .api-nav .pkg::before {
+    display: none;
+  }
+}
+
+.api-item {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.api-cat h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.api-cat h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.anchor {
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--faint);
+  opacity: 0;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.api-item:hover .anchor,
+.api-item:focus-within .anchor,
+.api-type:hover .anchor,
+.api-type:focus-within .anchor {
+  opacity: 1;
+}
+
+.anchor:hover,
+.anchor:focus-visible {
+  color: var(--accent);
+}
+
+/* Workbench: larger schematic text, ringed loss tip and an idle guide. */
+.viz-svg text {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.viz-svg text.small {
+  font-size: 10px;
+}
+
+.viz-svg .dot-hot {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.plot-main text {
+  font-size: 10.5px;
+}
+
+.plot-main .loss-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.28;
+  stroke-width: 1.1;
+}
+
+.plot-main .loss-guide {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.38;
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* Narrow screens: SVG labels scale with the viewBox, so lift them again after
+   the desktop values above. */
+@media (width <= 540px) {
+  .viz-svg text,
+  .viz-svg text.small {
+    font-size: 15px;
+    letter-spacing: 0.01em;
+  }
+  .plot-main text {
+    font-size: 14px;
+  }
+  .demo-plot text {
+    font-size: 12px;
+  }
+}
+
+/* The slash hint fades out once a filter is being typed. */
+.api-kbd {
+  transition: opacity 0.2s ease;
+}
+
+.api-search-row:has(.api-search:not(:placeholder-shown)) .api-kbd {
+  opacity: 0;
+}
+
+/* Printed pages show everything, revealed or not, with a static masthead. */
+@media print {
+  .site-header {
+    position: static;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: var(--line);
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Footer links share the quiet colour transition. */
+.site-footer a {
+  transition: color 0.2s ease;
+}
+
+/* Deep links: the targeted item gets a soft band so shared URLs land on
+   something visible. */
+.api-item:target {
+  background: var(--accent-soft);
+  box-shadow: -14px 0 0 var(--accent-soft), 14px 0 0 var(--accent-soft);
+}
+
+.api-type:target > .type-head h3,
+.api-type:target > .sig {
+  color: var(--accent);
 }

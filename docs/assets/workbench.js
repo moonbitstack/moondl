@@ -36,8 +36,8 @@ function drawLossPlot(svg, series, totalSteps, revealFloat, opts) {
   opts = opts || {};
   const W = opts.width || 420;
   const H = opts.height || 180;
-  const padL = 8;
-  const padR = 8;
+  const padL = 12;
+  const padR = 12;
   const top = 14;
   const bot = H - 26;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -95,6 +95,16 @@ function drawLossPlot(svg, series, totalSteps, revealFloat, opts) {
     svg.appendChild(svgEl("path", { d: d, class: "loss-line" }));
   }
   const tip = pts[pts.length - 1];
+  if (pts.length === 1) {
+    // Idle state: a dashed guide shows the level the first update starts from.
+    svg.appendChild(
+      svgEl("path", {
+        d: `M${(tip[0] + 6).toFixed(1)} ${tip[1].toFixed(1)} H${W - padR}`,
+        class: "loss-guide",
+      }),
+    );
+  }
+  svg.appendChild(svgEl("circle", { cx: tip[0].toFixed(1), cy: tip[1].toFixed(1), r: 6, class: "loss-ring" }));
   svg.appendChild(svgEl("circle", { cx: tip[0].toFixed(1), cy: tip[1].toFixed(1), r: 3, class: "loss-dot" }));
 
   // axis labels: top and bottom of the drawn range, one format each
@@ -309,49 +319,50 @@ function opRole(op) {
 
 function drawViz(svg, labels, ops) {
   const n = labels.length;
-  const rowH = 36;
-  const top = 22;
-  const H = Math.max(110, top + n * rowH + 26);
-  svg.setAttribute("viewBox", `0 0 560 ${H}`);
+  const W = 460;
+  const rowH = 38;
+  const top = 26;
+  const H = Math.max(120, top + n * rowH + 30);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = "";
   // input node
-  const x0 = 22;
-  svg.appendChild(svgEl("circle", { cx: x0, cy: top, r: 2.6, class: "edge-hot" }));
-  svg.appendChild(svgEl("text", { x: 38, y: top + 3.5, class: "small" }, "x  [B, 2]"));
+  const x0 = 24;
+  svg.appendChild(svgEl("circle", { cx: x0, cy: top, r: 2.8, class: "dot-hot" }));
+  svg.appendChild(svgEl("text", { x: 40, y: top + 3.5, class: "small" }, "x  [B, 2]"));
   if (!n) return;
   let lastY = top;
   for (let i = 0; i < n; i++) {
-    const y = top + 24 + i * rowH;
+    const y = top + 26 + i * rowH;
     if (i === 0) {
       svg.appendChild(svgEl("path", { d: `M${x0} ${top + 4} V${y}`, class: "edge" }));
     } else {
       svg.appendChild(svgEl("path", { d: `M${x0} ${lastY} V${y}`, class: "edge" }));
     }
-    svg.appendChild(svgEl("circle", { cx: x0, cy: y, r: 3.2, class: "edge" }));
-    svg.appendChild(svgEl("path", { d: `M${x0 + 4} ${y} H44`, class: "edge" }));
-    svg.appendChild(svgEl("text", { x: 54, y: y + 3.5, class: "small" }, String(i + 1).padStart(2, "0")));
+    svg.appendChild(svgEl("circle", { cx: x0, cy: y, r: 3.4, class: "edge" }));
+    svg.appendChild(svgEl("path", { d: `M${x0 + 4} ${y} H48`, class: "edge" }));
+    svg.appendChild(svgEl("text", { x: 60, y: y + 3.5, class: "small" }, String(i + 1).padStart(2, "0")));
     const label = String(labels[i] || "");
     // wrap long labels into two lines if needed
-    if (label.length > 52) {
-      svg.appendChild(svgEl("text", { x: 84, y: y - 1 }, label.slice(0, 50)));
-      svg.appendChild(svgEl("text", { x: 84, y: y + 11 }, label.slice(50)));
+    if (label.length > 44) {
+      svg.appendChild(svgEl("text", { x: 90, y: y - 1 }, label.slice(0, 42)));
+      svg.appendChild(svgEl("text", { x: 90, y: y + 13 }, label.slice(42)));
     } else {
-      svg.appendChild(svgEl("text", { x: 84, y: y + 3.5 }, label));
+      svg.appendChild(svgEl("text", { x: 90, y: y + 3.5 }, label));
     }
     const op = (ops && ops[i]) || "";
     svg.appendChild(
       svgEl(
         "text",
-        { x: 548, y: y + 3.5, "text-anchor": "end", class: "small" },
+        { x: 448, y: y + 3.5, "text-anchor": "end", class: "small" },
         opRole(op).toUpperCase(),
       ),
     );
     lastY = y;
   }
-  const outY = lastY + 26;
+  const outY = lastY + 28;
   svg.appendChild(svgEl("path", { d: `M${x0} ${lastY + 4} V${outY - 2}`, class: "edge-hot" }));
-  svg.appendChild(svgEl("circle", { cx: x0, cy: outY, r: 2.6, class: "edge-hot" }));
-  svg.appendChild(svgEl("text", { x: 38, y: outY + 3.5, class: "small" }, "y  [B, 2]"));
+  svg.appendChild(svgEl("circle", { cx: x0, cy: outY, r: 2.8, class: "dot-hot" }));
+  svg.appendChild(svgEl("text", { x: 40, y: outY + 3.5, class: "small" }, "y  [B, 2]"));
 }
 
 function initFull(root, engine, catalog) {

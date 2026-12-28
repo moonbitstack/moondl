@@ -27,7 +27,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header wrap">
+<header class="site-header">
+  <div class="header-inner wrap">
   <a class="brand" href="index.html" aria-label="moondl home">
     <svg viewBox="0 0 1024 1024" fill="none" aria-hidden="true">
       <path d="M65.478168 65.460377c79.92169-79.92169 218.331133-84.000213 368.368703-26.640564-25.078576 15.359543-49.63649 30.545532-74.194403 47.900948l-5.119848-0.954547C253.003437 57.043 164.924701 64.245498 114.680772 114.40265S57.321122 252.725315 86.044336 354.254498a604.315583 604.315583 0 0 0 30.719086 85.041539A1081.936631 1081.936631 0 0 1 261.24726 261.229469 1028.481949 1028.481949 0 0 1 496.933808 82.90257c5.119848-3.037198 10.239695-5.119848 15.359543-8.157046C690.62025-18.539836 864.781849-27.738207 958.06721 65.460377s84.000213 267.533737-9.19837 446.815184c93.198584 178.326899 103.525056 352.488498 9.19837 445.773858s-267.44696 84.000213-446.120967-9.19837c-179.281447 93.198584-352.488498 103.525056-446.815184 9.19837-79.574582-79.92169-83.653105-218.244356-26.293455-368.021595 15.359543 24.557914 30.805863 49.115827 48.161279 73.760518l-0.954547 5.119848c-28.723213 101.442406-21.520716 189.607919 28.636436 239.765071s138.322665 57.446427 239.851848 28.723213a511.984771 511.984771 0 0 0 85.041539-30.719086l10.239695-4.1653 9.19837-4.078522 9.545479-4.685963 8.243823-4.078522 9.19837-5.119848 9.198371-5.119848 9.285147-4.078523 8.157046-5.119847a954.547877 954.547877 0 0 0 200.541831-157.066515A993.857895 993.857895 0 0 0 827.90159 577.879033a715.910908 715.910908 0 0 1 31.760412 73.760518 1077.163891 1077.163891 0 0 1-97.277107 110.727554A1008.176113 1008.176113 0 0 1 584.057996 906.850942a506.431038 506.431038 0 0 0 85.041538 30.719087c101.442406 28.723213 189.607919 21.520716 239.765072-28.723214s57.446427-138.322665 28.723213-239.765071a506.431038 506.431038 0 0 0-30.719086-85.041538l-1.041325-3.123975-4.078523-9.198371-3.123975-6.161172-3.037197-6.161173-5.119848-10.239695-4.1653-8.157046-3.037198-5.119848-5.119847-9.285147-4.078523-8.157046-4.078523-6.161172a935.630474 935.630474 0 0 0-156.806183-201.843488A963.833025 963.833025 0 0 0 511.946243 153.62589 1025.705083 1025.705083 0 0 0 153.643681 511.928452a987.349614 987.349614 0 0 0 156.806183 201.236048A960.188388 960.188388 0 0 0 445.735331 827.8838a563.530356 563.530356 0 0 1-73.847295 31.760411A1067.358081 1067.358081 0 0 1 261.24726 762.367105 1052.692755 1052.692755 0 0 1 116.763422 584.040206l-3.123975-4.078523-0.867771-2.08265-3.210752-5.206625-3.037198-4.078523-1.041325-2.08265-4.078522-7.202497-5.119848-8.157046-2.08265-4.078522-3.037198-5.119848-2.08265-3.123975-2.342981-3.991746-1.995873-5.119847-2.08265-3.123975-3.037197-4.078523-3.123975-6.161173-1.735542-4.425631C-18.522046 332.994114-27.720416 159.787063 65.478168 65.460377z M908.517498 114.662981c-50.157152-50.157152-138.322665-57.35965-239.765072-28.636436a596.592423 596.592423 0 0 0-85.041538 30.719086A1008.176113 1008.176113 0 0 1 762.384895 261.229469a1081.936631 1081.936631 0 0 1 144.483838 178.326899 511.984771 511.984771 0 0 0 30.719086-85.041538c28.723213-101.529183 21.520716-189.607919-28.723213-239.851849z" fill="currentColor"/>
@@ -44,6 +45,7 @@
   </nav>
   <div class="tools">
     <button class="tool theme-btn" id="theme-btn" type="button" aria-label="Toggle light and dark theme" aria-pressed="false"><span class="theme-dot"></span><span id="theme-name">Light</span></button>
+  </div>
   </div>
 </header>
 
@@ -121,6 +123,7 @@
   let acc = @moondl.accuracy(preds, [0, 0, 1, 1])
   println("accuracy=\{acc}")
 }</code></pre></div>
+          <div class="out-label" aria-hidden="true">Output</div>
           <pre class="output" data-lang="text">epochs=25 first=1.4794025213129711 last=0.0034641622215917153
 accuracy=1</pre>
         </div>
@@ -154,6 +157,7 @@ accuracy=1</pre>
   let out_shape = graph.build([2, 2])
   println("params=\{sd.param_count()} out_shape_ok=\{out_shape == [2, 2]} pure_equal=\{a.to_doubles() == b.to_doubles()} merged_equal=\{a.to_doubles() == c.to_doubles()}")
 }</code></pre></div>
+          <div class="out-label" aria-hidden="true">Output</div>
           <pre class="output" data-lang="text">params=17 out_shape_ok=true pure_equal=true merged_equal=true</pre>
         </div>
         <figure class="guide-fig">
@@ -210,6 +214,7 @@ accuracy=1</pre>
   let k = @moondl.Module::forward(kan, @jax_spec.Tensor::ones([2, 2]))
   println("linear_ok=\{h.shape() == [3, 4]} mamba_seq=\{ys.length()} kan_ok=\{k.shape() == [2, 3]}")
 }</code></pre></div>
+          <div class="out-label" aria-hidden="true">Output</div>
           <pre class="output" data-lang="text">linear_ok=true mamba_seq=2 kan_ok=true</pre>
         </div>
         <div class="hint">
@@ -245,6 +250,7 @@ accuracy=1</pre>
   let hist = trainer.fit(@moondl.DataLoader::new(ds, batch_size=4), epochs=1)
   println("manual=\{step_loss} trainer=\{hist[0]} diff=\{step_loss - hist[0]}")
 }</code></pre></div>
+          <div class="out-label" aria-hidden="true">Output</div>
           <pre class="output" data-lang="text">manual=0.9348820110926092 trainer=0.9348820110926092 diff=0</pre>
         </div>
         <figure class="guide-fig">
@@ -316,6 +322,7 @@ accuracy=1</pre>
   let vals = updates.get("w").unwrap().to_doubles()
   println("lr0=\{sched0} lr5=\{sched5} lr10=\{sched10} lr100=\{sched100} clipped_ok=\{(vals[0] - 0.6).abs() &lt; 1.0e-12 &amp;&amp; (vals[1] - 0.8).abs() &lt; 1.0e-12}")
 }</code></pre></div>
+          <div class="out-label" aria-hidden="true">Output</div>
           <pre class="output" data-lang="text">lr0=0 lr5=0.005 lr10=0.01 lr100=0 clipped_ok=true</pre>
         </div>
         <p>
@@ -347,6 +354,7 @@ accuracy=1</pre>
   let _gguf = @moondl.build_gguf_file()
   println("meta_ok=\{meta.get("framework") == Some("moondl")} loaded_ok=\{lw.shape() == [2, 2]} bytes=\{bytes.length()} ggml=\{ggml.n_elements()} onnx_nodes=\{onnx.graph.unwrap().node.length()}")
 }</code></pre></div>
+          <div class="out-label" aria-hidden="true">Output</div>
           <pre class="output" data-lang="text">meta_ok=true loaded_ok=true bytes=216 ggml=4 onnx_nodes=1</pre>
         </div>
         <figure class="guide-fig">
@@ -411,6 +419,7 @@ accuracy=1</pre>
   let shards = @moondl.zero_shard_params([1.0, 2.0, 3.0, 4.0], 2)
   println("world=\{mesh.world_size()} mean=\{mean.item()} events=\{plan.length()} shards_ok=\{shards.length() == 2}")
 }</code></pre></div>
+          <div class="out-label" aria-hidden="true">Output</div>
           <pre class="output" data-lang="text">world=4 mean=3 events=8 shards_ok=true</pre>
         </div>
       </section>
@@ -441,6 +450,7 @@ accuracy=1</pre>
   let fno = spectral.forward(@jax_spec.Tensor::ones([1, 4]))
   println("ddpm_ok=\{noisy.shape() == [1, 2]} lif_ok=\{spikes.shape() == [1, 2]} fno_ok=\{fno.shape() == [1, 4]}")
 }</code></pre></div>
+          <div class="out-label" aria-hidden="true">Output</div>
           <pre class="output" data-lang="text">ddpm_ok=true lif_ok=true fno_ok=true</pre>
         </div>
         <div class="links guide-links">

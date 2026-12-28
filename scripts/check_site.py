@@ -80,7 +80,7 @@ def check_pages() -> None:
         check('name="viewport"' in text, f"{page}: viewport meta missing")
         check("<main id=\"main\">" in text, f"{page}: missing <main id=\"main\">")
         check('class="skip"' in text, f"{page}: skip link missing")
-        check('class="site-header' in text, f"{page}: header missing")
+        check('class="site-header' in text and 'class="header-inner wrap"' in text, f"{page}: sticky header wrapper missing")
         check('class="site-footer' in text, f"{page}: footer missing")
         check(text.count("https://github.com/moonbitstack/moondl") >= 2, f"{page}: GitHub link must be in header and footer")
         for href in ("index.html", "guide.html", "api.html", "showcase.html"):
@@ -142,6 +142,8 @@ def check_pages() -> None:
     check(index.count("<svg") >= 4, "index.html: expected several inline schematic figures")
     check('data-demo="compact"' in index, "index.html: compact live demo missing")
     check('class="caps"' in index and index.count('class="cap"') == 6, "index.html: expected six capability cards")
+    check(index.count('class="tag"><i>0') == 6, "index.html: expected six numbered section tags")
+    check("data-draw" in index, "index.html: hero curve draw hook missing")
     check('class="fig-mobile"' in index and index.count('class="fig-mobile"') >= 3, "index.html: mobile schematics missing")
     check("moon add moonbitstack/moondl" in index, "index.html: install command missing")
     check("aria-selected" in index and "tabpanel" in index, "index.html: accessible view tabs missing")
@@ -151,6 +153,7 @@ def check_pages() -> None:
     guide = (DOCS / "guide.html").read_text(encoding="utf-8")
     check(guide.count("<pre data-lang=\"mbt\"") >= 8, "guide.html: expected at least 8 compilable MoonBit snippets")
     check(guide.count('class="output"') >= 8, "guide.html: every guide snippet needs an output block")
+    check(guide.count('class="out-label"') >= 8, "guide.html: every guide output needs its label")
     check(guide.count("<figure") >= 3, "guide.html: expected inline schematics")
 
 
@@ -167,6 +170,13 @@ def check_assets() -> None:
     check("@media (width <=" in css, "site.css: expected modern range media query")
     check("color-mix(" in css, "site.css: expected color-mix usage")
     check(":has(" in css, "site.css: expected :has() usage")
+    check(".site-header {" in css and "position: sticky" in css and "backdrop-filter" in css, "site.css: sticky frosted header missing")
+    check("--head-h" in css, "site.css: header height token missing")
+    check(".mainnav a::after" in css, "site.css: nav underline treatment missing")
+    check(".guide-toc a.on::before" in css, "site.css: guide toc active rail missing")
+    check(".api-nav .pkg.active" in css, "site.css: API active package style missing")
+    check(".anchor" in css and ".api-item:target" in css, "site.css: API permalink styles missing")
+    check("@media print" in css, "site.css: print fallback for reveals missing")
     check("html::-webkit-scrollbar" in css and "html.at-top::-webkit-scrollbar-thumb" in css, "site.css: custom page scrollbar missing")
     check("pre::-webkit-scrollbar" in css, "site.css: custom inner scrollbar missing")
     check(not CJK.search(css), "site.css: Chinese text found in pure-English asset")
@@ -184,12 +194,18 @@ def check_assets() -> None:
     check("scheduled" not in js and "Intl.DateTimeFormat" not in js, "site.js: scheduled theme/timezone logic must be removed")
     check("dragstart" in js and "preventDefault" in js, "site.js: dragstart protection missing")
     check("closest(\"pre\")" in js and "ctrlKey" in js, "site.js: Ctrl+A handling missing")
+    check("IntersectionObserver" in js and 'classList.add("reveal")' in js, "site.js: entrance reveal missing")
+    check("data-draw" in js and "getTotalLength" in js, "site.js: hero curve draw-in missing")
+    check('classList.toggle("active"' in js, "site.js: API package spy missing")
+    check('classList.add("copied")' in js, "site.js: copy feedback class missing")
     check(not CJK.search(js), "site.js: Chinese text found in pure-English asset")
 
     wb = (DOCS / "assets" / "workbench.js").read_text(encoding="utf-8")
     for needle in ("engine_catalog", "engine_run", "engine_compare", "../engine/moondl.js"):
         check(needle in wb, f"workbench.js: missing {needle} wiring to the compiled engine")
     check("Math.random" not in wb, "workbench.js: loss curves must come from the engine, not random data")
+    check("loss-ring" in wb and "loss-guide" in wb, "workbench.js: chart tip ring and idle guide missing")
+    check("dot-hot" in wb, "workbench.js: schematic endpoint dots missing")
     check(not CJK.search(wb), "workbench.js: Chinese text found in pure-English asset")
 
     logo = (DOCS / "assets" / "logo.svg").read_text(encoding="utf-8")
@@ -237,6 +253,8 @@ def check_api() -> None:
     check("<html lang=\"en\"" in api, "api.html: lang attribute missing")
     check(not CJK.search(strip_tags(api)), "api.html: Chinese text found")
     check("https://github.com/moonbitstack/moondl" in api, "api.html: GitHub link missing")
+    check(api.count('class="anchor"') > 300, "api.html: permalink anchors missing")
+    check('class="params"' not in api, "api.html: duplicate parameter chips should be gone")
 
 
 def check_repo() -> None:

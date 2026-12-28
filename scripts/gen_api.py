@@ -393,30 +393,17 @@ def doc_of(item: dict, docs: dict[str, str]) -> str:
     return ""
 
 
-def render_params(item: dict) -> str:
-    # Only named parameters are worth repeating under the signature; a list of
-    # bare types would just duplicate the signature itself.
-    ps = [p for p in parse_params(item["first"]) if p[1]]
-    if not ps:
-        return ""
-    parts = []
-    for name, typ, default in ps:
-        d = ' <span class="d">= …</span>' if default else ""
-        parts.append(f'<span class="p"><b>{esc(name)}</b> <span class="pt">{esc(typ)}</span>{d}</span>')
-    return '<div class="params">' + "".join(parts) + "</div>"
-
-
 def render_item(item: dict, docs: dict[str, str], anchor: str, label: str | None = None) -> str:
     sig = item["first"].strip()
     doc = doc_of(item, docs)
     if not doc and item["name"].split("::")[-1] in DERIVED:
         doc = DERIVED[item["name"].split("::")[-1]]
     doc_html = f'<div class="doc">{md_to_html(doc)}</div>' if doc else ""
+    name_attr = html.escape(item["name"], quote=True)
     return (
         f'<article class="api-item" id="{anchor}">\n'
-        f'<div class="sig">{kw_html(sig)}</div>\n'
+        f'<div class="sig">{kw_html(sig)}<a class="anchor" href="#{anchor}" aria-label="Link to {name_attr}">#</a></div>\n'
         f"{doc_html}\n"
-        f"{render_params(item)}\n"
         f"</article>"
     )
 
@@ -457,7 +444,10 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
             if not doc:
                 missing.append(f"{model['package']}::{tname}")
             out.append(f'<section class="api-type" id="type-{pkg_slug}-{slug(tname)}">')
-            out.append(f'<div class="type-head"><h3>{esc(tname)}</h3><span class="kind">{esc(t["kind"])}</span></div>')
+            out.append(
+                f'<div class="type-head"><h3>{esc(tname)}</h3><span class="kind">{esc(t["kind"])}</span>'
+                f'<a class="anchor" href="#type-{pkg_slug}-{slug(tname)}" aria-label="Link to {esc(tname)}">#</a></div>'
+            )
             out.append(f'<div class="sig">{kw_html(t["first"].strip())}</div>')
             if doc:
                 out.append(f'<div class="doc">{md_to_html(doc)}</div>')
@@ -482,7 +472,10 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
             if not doc:
                 missing.append(f"{model['package']}::{ename}")
             out.append(f'<section class="api-type" id="err-{pkg_slug}-{slug(ename)}">')
-            out.append(f'<div class="type-head"><h3>{esc(ename)}</h3><span class="kind">suberror</span></div>')
+            out.append(
+                f'<div class="type-head"><h3>{esc(ename)}</h3><span class="kind">suberror</span>'
+                f'<a class="anchor" href="#err-{pkg_slug}-{slug(ename)}" aria-label="Link to {esc(ename)}">#</a></div>'
+            )
             out.append(f'<div class="sig">{kw_html(e["first"].strip())}</div>')
             if doc:
                 out.append(f'<div class="doc">{md_to_html(doc)}</div>')
@@ -507,7 +500,10 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
             if not doc:
                 missing.append(f"{model['package']}::{tr['name']}")
             out.append(f'<section class="api-type" id="trait-{pkg_slug}-{slug(tr["name"])}">')
-            out.append(f'<div class="type-head"><h3>{esc(tr["name"])}</h3><span class="kind">trait</span></div>')
+            out.append(
+                f'<div class="type-head"><h3>{esc(tr["name"])}</h3><span class="kind">trait</span>'
+                f'<a class="anchor" href="#trait-{pkg_slug}-{slug(tr["name"])}" aria-label="Link to {esc(tr["name"])}">#</a></div>'
+            )
             out.append(f'<div class="sig">{kw_html(tr["first"].strip())}</div>')
             if doc:
                 out.append(f'<div class="doc">{md_to_html(doc)}</div>')
@@ -546,7 +542,8 @@ def render_sidebar(packages: list[tuple[str, dict]]) -> str:
 
 
 def page_shell(body: str, sidebar: str, package_count: int) -> str:
-    header = f"""<header class="site-header wrap">
+    header = f"""<header class="site-header">
+  <div class="header-inner wrap">
   <a class="brand" href="index.html" aria-label="moondl home">
     {BRAND_SVG}
     <span class="word">moondl</span>
@@ -560,6 +557,7 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
   </nav>
   <div class="tools">
     <button class="tool theme-btn" id="theme-btn" type="button" aria-label="Toggle light and dark theme" aria-pressed="false"><span class="theme-dot"></span><span id="theme-name">Light</span></button>
+  </div>
   </div>
 </header>"""
     footer = """<footer class="site-footer wrap">
