@@ -108,6 +108,16 @@ def check_pages() -> None:
         check("<script src=\"assets/site.js\"" in text, f"{page}: site.js not loaded")
         check('href="assets/site.css"' in text, f"{page}: site.css not linked")
         check("fonts.googleapis.com" in text, f"{page}: Google Fonts link missing")
+        # The font stylesheet must not block scripts or first paint when the CDN is
+        # slow or unreachable; keep a noscript fallback for clients without JS.
+        check(
+            'rel="preload" as="style"' in head and "this.rel='stylesheet'" in head,
+            f"{page}: font stylesheet must load without blocking",
+        )
+        check(
+            '<noscript><link rel="stylesheet"' in head,
+            f"{page}: noscript fallback for the font stylesheet missing",
+        )
 
         # Pure English, one binary theme, no language or scheduling controls.
         check(not CJK.search(code), f"{page}: Chinese text found in a pure-English page")
