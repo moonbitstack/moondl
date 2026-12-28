@@ -91,6 +91,20 @@ def check_pages() -> None:
             href = icon.group(1)
             check("xmlns=" in href and ("'" in href), f"{page}: favicon must carry xmlns and single-quoted attributes")
         check('id="theme-btn"' in text, f"{page}: theme toggle missing")
+        # The initial theme must resolve in the head before the stylesheets, so the
+        # first paint matches the stored or system scheme instead of flashing light.
+        head = text[: text.index("</head>")]
+        pre = head.find("Resolve the initial theme before first paint")
+        css_at = head.find('href="assets/site.css"')
+        check(
+            pre != -1 and (css_at == -1 or pre < css_at),
+            f"{page}: pre-paint theme script missing or placed after the stylesheet",
+        )
+        check(
+            'sessionStorage.getItem("moondl.theme")' in head
+            and 'matchMedia("(prefers-color-scheme: dark)")' in head,
+            f"{page}: pre-paint theme script must read sessionStorage and prefers-color-scheme",
+        )
         check("<script src=\"assets/site.js\"" in text, f"{page}: site.js not loaded")
         check('href="assets/site.css"' in text, f"{page}: site.css not linked")
         check("fonts.googleapis.com" in text, f"{page}: Google Fonts link missing")

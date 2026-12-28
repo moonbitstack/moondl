@@ -580,6 +580,18 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Resolve the initial theme before first paint: stored choice, else the system
+   scheme. site.js keeps the toggle and label in sync afterwards. */
+(function () {{
+  try {{
+    var stored = sessionStorage.getItem("moondl.theme");
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme =
+      stored === "light" || stored === "dark" ? stored : dark ? "dark" : "light";
+  }} catch (e) {{}}
+}})();
+</script>
 <title>API reference — moondl</title>
 <meta name="description" content="Every public type, function, method and trait in moondl, grouped by package and generated from pkg.generated.mbti and the source documentation comments.">
 <link rel="icon" href="{FAVICON}">
