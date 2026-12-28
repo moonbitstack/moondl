@@ -1,4 +1,5 @@
 ///|
+/// Mean squared error between predictions and targets.
 pub fn mse_loss(
   pred : @jax_spec.Tensor,
   target : @jax_spec.Tensor,
@@ -8,6 +9,7 @@ pub fn mse_loss(
 }
 
 ///|
+/// Mean cross-entropy between logits and integer class targets.
 pub fn cross_entropy_loss(
   logits : @jax_spec.Tensor,
   targets : Array[Int32],
@@ -32,6 +34,7 @@ pub fn cross_entropy_loss(
 }
 
 ///|
+/// Argmax classification accuracy of logits against integer targets.
 pub fn accuracy(
   logits : @jax_spec.Tensor,
   targets : Array[Int32],
@@ -65,11 +68,13 @@ pub(open) trait Callback {
 }
 
 ///|
+/// Callback that records each epoch as a JSON line in memory.
 pub struct JsonlCallback {
   logs : Array[String]
 }
 
 ///|
+/// Create an empty JSONL callback.
 pub fn JsonlCallback::new() -> JsonlCallback {
   { logs: [], }
 }
@@ -87,6 +92,7 @@ pub impl Callback for JsonlCallback with fn on_epoch_end(self, epoch, loss) {
 }
 
 ///|
+/// Callback that stops training when the loss stops improving for `patience` epochs.
 pub struct EarlyStopping {
   patience : Int32
   min_delta : Double
@@ -95,6 +101,7 @@ pub struct EarlyStopping {
 }
 
 ///|
+/// Create an early-stopping callback with patience and minimum improvement delta.
 pub fn EarlyStopping::new(
   patience~ : Int32 = 5,
   min_delta~ : Double = 1.0e-6,
@@ -152,6 +159,7 @@ pub fn[M : @dl_mod.Module, O : @opt.GradTransform] train_step(
 }
 
 ///|
+/// Training driver pairing a module with an optimizer and optional callbacks.
 pub struct Trainer[M, O] {
   mut model : M
   opt : O
@@ -160,6 +168,7 @@ pub struct Trainer[M, O] {
 }
 
 ///|
+/// Create a trainer for a module and optimizer with optional callbacks.
 pub fn[M, O] Trainer::new(
   model : M,
   opt : O,
@@ -169,6 +178,7 @@ pub fn[M, O] Trainer::new(
 }
 
 ///|
+/// Train over a `DataLoader` for `epochs` and return the loss history (one value per epoch).
 pub fn[M : @dl_mod.Module, O : @opt.GradTransform] Trainer::fit(
   self : Trainer[M, O],
   loader : @data.DataLoader,
@@ -209,6 +219,7 @@ pub fn[M : @dl_mod.Module, O : @opt.GradTransform] Trainer::fit(
 }
 
 ///|
+/// Run the current trained module on `x`.
 pub fn[M : @dl_mod.Module, O] Trainer::predict(
   self : Trainer[M, O],
   x : @jax_spec.Tensor,

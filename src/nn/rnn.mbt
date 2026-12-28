@@ -7,6 +7,7 @@ pub struct SwiGLU {
 }
 
 ///|
+/// Create a SwiGLU feed-forward block over `dim` features.
 pub fn SwiGLU::new(
   dim : Int32,
   hidden_dim~ : Int32,
@@ -65,6 +66,7 @@ pub struct DepthwiseSeparableConv1d {
 }
 
 ///|
+/// Create a depthwise-separable 1D convolution over the given channels.
 pub fn DepthwiseSeparableConv1d::new(
   in_ch : Int32,
   out_ch : Int32,
@@ -81,6 +83,7 @@ pub fn DepthwiseSeparableConv1d::new(
 }
 
 ///|
+/// Forward a `[batch, in_ch, length]` tensor through the separable convolution.
 pub fn DepthwiseSeparableConv1d::forward_3d(
   self : DepthwiseSeparableConv1d,
   x : @jax_spec.Tensor,
@@ -105,6 +108,7 @@ pub struct RepConv {
 }
 
 ///|
+/// Create a re-parameterisable convolution block over the given channels.
 pub fn RepConv::new(
   channels : Int32,
   seed~ : UInt64 = 33UL,
@@ -119,6 +123,7 @@ pub fn RepConv::new(
 }
 
 ///|
+/// Run the multi-branch training-time convolution.
 pub fn RepConv::forward_train(
   self : RepConv,
   x : @jax_spec.Tensor,
@@ -153,6 +158,7 @@ pub fn RepConv::fuse_to_deploy(
 }
 
 ///|
+/// 1D max pooling over a `[batch, channels, length]` tensor.
 pub fn max_pool_1d(
   x : @jax_spec.Tensor,
   window~ : Int32 = 2,
@@ -163,6 +169,7 @@ pub fn max_pool_1d(
 }
 
 ///|
+/// 1D average pooling over a `[batch, channels, length]` tensor.
 pub fn avg_pool_1d(
   x : @jax_spec.Tensor,
   window~ : Int32 = 2,
@@ -173,6 +180,7 @@ pub fn avg_pool_1d(
 }
 
 ///|
+/// Global average pooling over the length axis.
 pub fn global_avg_pool_1d(
   x : @jax_spec.Tensor,
 ) -> @jax_spec.Tensor raise @jax_spec.Refused {
@@ -193,6 +201,7 @@ pub(all) enum FeatureFusionKind {
 }
 
 ///|
+/// Fuse multi-scale feature tensors according to the selected fusion kind.
 pub fn fuse_features(
   a : @jax_spec.Tensor,
   b : @jax_spec.Tensor,
@@ -254,6 +263,7 @@ pub struct GruCell {
 }
 
 ///|
+/// Create a GRU cell mapping input width to hidden width.
 pub fn GruCell::new(
   in_dim : Int32,
   hid_dim : Int32,
@@ -304,6 +314,7 @@ pub struct LinearChainCrf {
 }
 
 ///|
+/// Create a linear-chain conditional random field over `num_tags` labels.
 pub fn LinearChainCrf::new(
   num_tags : Int32,
   transitions : Array[Double],

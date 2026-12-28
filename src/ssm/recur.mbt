@@ -6,6 +6,7 @@ pub struct RwkvBlock {
 }
 
 ///|
+/// Create an RWKV-style time-mixing block over `dim` features.
 pub fn RwkvBlock::new(
   dim : Int32,
   decay_val~ : Double = 0.8,
@@ -47,11 +48,13 @@ pub struct RetNetBlock {
 }
 
 ///|
+/// Create a RetNet retention block over `dim` features.
 pub fn RetNetBlock::new(dim : Int32, gamma~ : Double = 0.9) -> RetNetBlock {
   { dim, gamma, }
 }
 
 ///|
+/// Run parallel retention over a sequence of inputs.
 pub fn RetNetBlock::forward_parallel(
   self : RetNetBlock,
   xs : Array[@jax_spec.Tensor],
@@ -73,6 +76,7 @@ pub fn RetNetBlock::forward_parallel(
 }
 
 ///|
+/// Run recurrent retention over a sequence of inputs.
 pub fn RetNetBlock::forward_recurrent(
   self : RetNetBlock,
   xs : Array[@jax_spec.Tensor],
@@ -95,6 +99,7 @@ pub struct Mamba2SsdBlock {
 }
 
 ///|
+/// Create a Mamba-2 structured state-space dual block.
 pub fn Mamba2SsdBlock::new(
   dim : Int32,
   a_decay~ : Double = 0.85,
@@ -103,6 +108,7 @@ pub fn Mamba2SsdBlock::new(
 }
 
 ///|
+/// Run the Mamba-2 recurrence over a sequence of step tensors.
 pub fn Mamba2SsdBlock::forward_seq(
   self : Mamba2SsdBlock,
   xs : Array[@jax_spec.Tensor],
@@ -125,6 +131,7 @@ pub struct TestTimeMemory {
 }
 
 ///|
+/// Create a test-time memory layer with the given key/value width and decay.
 pub fn TestTimeMemory::new(
   dim : Int32,
   inner_lr~ : Double = 0.1,
@@ -133,6 +140,7 @@ pub fn TestTimeMemory::new(
 }
 
 ///|
+/// Run the memory update and read-out over a sequence of inputs.
 pub fn TestTimeMemory::forward_seq(
   self : TestTimeMemory,
   keys : Array[@jax_spec.Tensor],

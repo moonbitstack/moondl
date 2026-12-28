@@ -34,11 +34,13 @@ pub struct Wiring {
 }
 
 ///|
+/// Total number of neurons in a liquid wiring graph.
 pub fn Wiring::total_neurons(self : Wiring) -> Int32 {
   self.n_sensory + self.n_inter + self.n_command + self.n_motor
 }
 
 ///|
+/// Number of directed edges in a liquid wiring graph.
 pub fn Wiring::edge_count(self : Wiring) -> Int32 {
   let mut c = 0
   for v in self.adjacency {
@@ -50,6 +52,7 @@ pub fn Wiring::edge_count(self : Wiring) -> Int32 {
 }
 
 ///|
+/// Build a Nerve Circuit Policies wiring graph automatically for the given problem size.
 pub fn auto_ncp(
   sensory~ : Int32,
   inter~ : Int32,

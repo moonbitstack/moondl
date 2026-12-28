@@ -7,6 +7,7 @@ pub struct ArchSpace {
 }
 
 ///|
+/// Create a searchable architecture space over layer choices.
 pub fn ArchSpace::new(
   candidates : Array[String],
   min_layers~ : Int32 = 1,
@@ -72,6 +73,7 @@ pub struct DartsSupernet {
 }
 
 ///|
+/// Create a DARTS-style supernet from the given architecture space.
 pub fn DartsSupernet::new(
   in_dim : Int32,
   ops : Array[@dl_mod.Layer],
@@ -89,6 +91,7 @@ pub fn DartsSupernet::new(
 }
 
 ///|
+/// Run a candidate architecture through the supernet.
 pub fn DartsSupernet::forward(
   self : DartsSupernet,
   x : @jax_spec.Tensor,

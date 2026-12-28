@@ -6,6 +6,7 @@ pub struct LifNeuron {
 }
 
 ///|
+/// Create a leaky integrate-and-fire neuron with decay `beta` and `threshold`.
 pub fn LifNeuron::new(
   beta~ : Double = 0.9,
   threshold~ : Double = 1.0,
@@ -14,6 +15,7 @@ pub fn LifNeuron::new(
 }
 
 ///|
+/// Advance the membrane potential by one step and return `(v_next, spike)`.
 pub fn LifNeuron::step(
   self : LifNeuron,
   v_mem : @jax_spec.Tensor,
@@ -29,6 +31,7 @@ pub fn LifNeuron::step(
 }
 
 ///|
+/// Apply a spike-timing-dependent plasticity update to a scalar weight.
 pub fn stdp_update(
   weight : Double,
   pre_spike : Bool,
@@ -55,6 +58,7 @@ pub struct LifLayer {
 }
 
 ///|
+/// Create a leaky integrate-and-fire spiking layer with the given decay and threshold.
 pub fn LifLayer::new(
   in_features : Int32,
   out_features : Int32,

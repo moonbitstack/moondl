@@ -5,11 +5,13 @@ pub(open) trait Backbone {
 }
 
 ///|
+/// Feature neck configuration that fuses multi-scale backbone outputs.
 pub(open) trait Neck {
   fn fuse_neck(Self, Array[@jax_spec.Tensor]) -> Array[@jax_spec.Tensor] raise @jax_spec.Refused
 }
 
 ///|
+/// Task head configuration consuming neck features.
 pub(open) trait Head {
   fn predict_head(Self, @jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused
 }
@@ -38,6 +40,7 @@ pub struct ResNetBlock {
 }
 
 ///|
+/// Create a residual block with the given channel counts and stride.
 pub fn ResNetBlock::new(
   dim : Int32,
   seed~ : UInt64 = 11UL,
@@ -99,6 +102,7 @@ pub struct SpikingResNetBlock {
 }
 
 ///|
+/// Create a spiking residual block over the given channel count.
 pub fn SpikingResNetBlock::new(
   dim : Int32,
   threshold~ : Double = 0.5,
@@ -108,6 +112,7 @@ pub fn SpikingResNetBlock::new(
 }
 
 ///|
+/// Forward a spiking feature map through the residual block.
 pub fn SpikingResNetBlock::forward(
   self : SpikingResNetBlock,
   x : @jax_spec.Tensor,
@@ -141,6 +146,7 @@ pub struct ViT {
 }
 
 ///|
+/// Create a Vision Transformer over image patches with the given width and depth.
 pub fn ViT::new(
   patch_dim : Int32,
   dim~ : Int32,
@@ -159,6 +165,7 @@ pub fn ViT::new(
 }
 
 ///|
+/// Encode an image batch with the Vision Transformer.
 pub fn ViT::forward(
   self : ViT,
   patches : @jax_spec.Tensor,
@@ -179,6 +186,7 @@ pub struct GptLM {
 }
 
 ///|
+/// Create a decoder-only language model with the given vocabulary and width.
 pub fn GptLM::new(
   dim : Int32,
   vocab_size~ : Int32,
@@ -193,6 +201,7 @@ pub fn GptLM::new(
 }
 
 ///|
+/// Run the decoder-only language model on a token batch.
 pub fn GptLM::forward(
   self : GptLM,
   x : @jax_spec.Tensor,
@@ -211,6 +220,7 @@ pub struct ClipDualEncoder {
 }
 
 ///|
+/// Create the paired image and text encoders used for contrastive alignment.
 pub fn ClipDualEncoder::new(
   img_dim : Int32,
   txt_dim : Int32,
@@ -224,6 +234,7 @@ pub fn ClipDualEncoder::new(
 }
 
 ///|
+/// Compute image-text similarity logits for a batch.
 pub fn ClipDualEncoder::similarity_logits(
   self : ClipDualEncoder,
   img : @jax_spec.Tensor,

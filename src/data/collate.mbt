@@ -1,4 +1,5 @@
 ///|
+/// In-memory supervised dataset holding feature rows and numeric targets.
 pub struct TensorDataset {
   features : Array[Array[Double]]
   targets : Array[Double]
@@ -6,6 +7,7 @@ pub struct TensorDataset {
 }
 
 ///|
+/// Create a dataset from `features` rows and `targets`; `num_classes` records the label count.
 pub fn TensorDataset::new(
   features : Array[Array[Double]],
   targets : Array[Double],
@@ -15,6 +17,7 @@ pub fn TensorDataset::new(
 }
 
 ///|
+/// Select `feature_cols` and `target_col` from a `@moondata.DataFrame` into a dataset.
 pub fn TensorDataset::from_dataframe(
   df : @col.DataFrame,
   feature_cols : Array[String],
@@ -42,6 +45,7 @@ pub fn TensorDataset::from_dataframe(
 }
 
 ///|
+/// Return the number of rows in the dataset.
 pub fn TensorDataset::len(self : TensorDataset) -> Int32 {
   self.features.length()
 }
@@ -107,6 +111,7 @@ pub fn TensorDataset::train_val_split(
 }
 
 ///|
+/// Batch iterator over a `TensorDataset` with optional deterministic shuffling.
 pub struct DataLoader {
   dataset : TensorDataset
   batch_size : Int32
@@ -115,6 +120,7 @@ pub struct DataLoader {
 }
 
 ///|
+/// Create a loader with a batch size, shuffle flag and shuffle seed.
 pub fn DataLoader::new(
   dataset : TensorDataset,
   batch_size~ : Int32 = 32,
@@ -125,6 +131,7 @@ pub fn DataLoader::new(
 }
 
 ///|
+/// Split the dataset into `(features, targets)` batches; features have shape `[batch, features]`.
 pub fn DataLoader::batches(
   self : DataLoader,
 ) -> Array[(@jax_spec.Tensor, Array[Int32])] raise @jax_spec.Refused {

@@ -9,6 +9,7 @@ pub struct Vae {
 }
 
 ///|
+/// Create a VAE with an encoder, latent projections and a decoder.
 pub fn Vae::new(
   in_dim : Int32,
   hidden_dim~ : Int32 = 16,
@@ -25,6 +26,7 @@ pub fn Vae::new(
 }
 
 ///|
+/// Encode a batch into `(mu, logvar)` latent statistics.
 pub fn Vae::encode(
   self : Vae,
   x : @jax_spec.Tensor,
@@ -37,6 +39,7 @@ pub fn Vae::encode(
 }
 
 ///|
+/// Decode latent samples back to input space.
 pub fn Vae::decode(
   self : Vae,
   z : @jax_spec.Tensor,
@@ -46,6 +49,7 @@ pub fn Vae::decode(
 }
 
 ///|
+/// Sample `mu + eps * exp(0.5 * logvar)` for the reparameterisation trick.
 pub fn reparameterize(
   mu : @jax_spec.Tensor,
   logvar : @jax_spec.Tensor,
@@ -63,6 +67,7 @@ pub struct DdpmScheduler {
 }
 
 ///|
+/// Build a linear-beta DDPM noise schedule over `num_steps` steps.
 pub fn DdpmScheduler::new(
   num_steps~ : Int32 = 100,
   beta_start~ : Double = 0.0001,
@@ -84,6 +89,7 @@ pub fn DdpmScheduler::new(
 }
 
 ///|
+/// Mix `x0` with `noise` at diffusion step `t` using the cumulative alpha schedule.
 pub fn DdpmScheduler::add_noise(
   self : DdpmScheduler,
   x0 : @jax_spec.Tensor,
@@ -97,6 +103,7 @@ pub fn DdpmScheduler::add_noise(
 }
 
 ///|
+/// Mean squared error between predicted and target flow velocities.
 pub fn flow_matching_loss(
   v_pred : @jax_spec.Tensor,
   x0 : @jax_spec.Tensor,

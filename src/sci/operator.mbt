@@ -41,6 +41,7 @@ pub struct SpectralConv1d {
 }
 
 ///|
+/// Create a 1D spectral convolution keeping `modes` Fourier modes.
 pub fn SpectralConv1d::new(
   modes~ : Int32 = 4,
 ) -> SpectralConv1d raise @jax_spec.Refused {
@@ -53,6 +54,7 @@ pub fn SpectralConv1d::new(
 }
 
 ///|
+/// Apply the spectral projection to a `[batch, length]` or `[length]` tensor.
 pub fn SpectralConv1d::forward(
   self : SpectralConv1d,
   x : @jax_spec.Tensor,
@@ -90,6 +92,7 @@ pub struct DeepONet {
 }
 
 ///|
+/// Create a DeepONet with the given branch and trunk widths.
 pub fn DeepONet::new(
   branch_in : Int32,
   trunk_in : Int32,
@@ -104,6 +107,7 @@ pub fn DeepONet::new(
 }
 
 ///|
+/// Evaluate the DeepONet on branch and trunk inputs.
 pub fn DeepONet::eval(
   self : DeepONet,
   u_sensors : @jax_spec.Tensor,

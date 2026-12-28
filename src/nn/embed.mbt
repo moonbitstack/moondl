@@ -47,6 +47,7 @@ pub struct GroupedQueryAttn {
 }
 
 ///|
+/// Create a grouped-query attention layer with `num_heads` query heads and `num_kv_heads` key/value heads.
 pub fn GroupedQueryAttn::new(
   dim : Int32,
   num_heads~ : Int32 = 4,

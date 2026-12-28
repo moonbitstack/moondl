@@ -1,4 +1,5 @@
 ///|
+/// Parallel axes of a hybrid mesh: data, ZeRO, tensor, sequence, pipeline and expert parallelism.
 #derive(Eq, @debug.Debug)
 pub(all) enum ShardAxis {
   DataParallel
@@ -10,6 +11,7 @@ pub(all) enum ShardAxis {
 }
 
 ///|
+/// Sizes of the data, tensor, pipeline and expert parallel axes.
 #derive(Eq, @debug.Debug)
 pub(all) struct MeshSpec {
   dp : Int32
@@ -19,6 +21,7 @@ pub(all) struct MeshSpec {
 }
 
 ///|
+/// Create a parallel mesh specification; every axis defaults to one.
 pub fn MeshSpec::new(
   dp~ : Int32 = 1,
   tp~ : Int32 = 1,
@@ -29,11 +32,13 @@ pub fn MeshSpec::new(
 }
 
 ///|
+/// Total number of ranks in the mesh (`dp * tp * pp * ep`).
 pub fn MeshSpec::world_size(self : MeshSpec) -> Int32 {
   self.dp * self.tp * self.pp * self.ep
 }
 
 ///|
+/// Return the element-wise mean of per-rank gradient tensors.
 pub fn all_reduce_mean(
   grads : Array[@jax_spec.Tensor],
 ) -> @jax_spec.Tensor raise @jax_spec.Refused {
@@ -48,6 +53,7 @@ pub fn all_reduce_mean(
 }
 
 ///|
+/// Round-robin a flat parameter vector into `num_ranks` shards.
 pub fn zero_shard_params(
   flat : Array[Double],
   num_ranks : Int32,
@@ -61,6 +67,7 @@ pub fn zero_shard_params(
 }
 
 ///|
+/// Return `(stage, microbatch, phase)` events for a 1F1B pipeline schedule; phase is `F` or `B`.
 pub fn pp_1f1b_schedule(
   num_stages : Int32,
   num_microbatches : Int32,

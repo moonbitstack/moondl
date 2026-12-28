@@ -17,6 +17,7 @@ pub fn conv_out_dim(
 }
 
 ///|
+/// Number of batches needed to cover `n_samples` with `batch_size` (proved non-negative).
 pub fn num_batches(
   n_samples : Int32,
   batch_size : Int32,
@@ -28,6 +29,7 @@ pub fn num_batches(
 }
 
 ///|
+/// Smallest shard size whose `num_shards` copies cover `total` (proved a covering bound).
 pub fn shard_size(
   total : Int32,
   num_shards : Int32,
@@ -39,6 +41,7 @@ pub fn shard_size(
 }
 
 ///|
+/// Clamp a probability in thousandths to `[0, 1000]` (proved to stay in range).
 pub fn clamp_prob_milli(
   p_milli : Int32,
 ) -> Int32 where {
@@ -54,6 +57,7 @@ pub fn clamp_prob_milli(
 }
 
 ///|
+/// Parameter count of a linear layer, optionally including bias (proved at least `in_f * out_f`).
 pub fn linear_param_count(
   in_f : Int32,
   out_f : Int32,
@@ -70,6 +74,7 @@ pub fn linear_param_count(
 }
 
 ///|
+/// Total number of pipeline events emitted by a 1F1B schedule.
 pub fn pp_1f1b_total_events(
   num_microbatches : Int32,
 ) -> Int32 where {
@@ -80,6 +85,7 @@ pub fn pp_1f1b_total_events(
 }
 
 ///|
+/// Proved bound on the warmup phase of a 1F1B pipeline schedule.
 pub fn pp_1f1b_warmup_bounded(
   stage : Int32,
   num_stages : Int32,
@@ -94,6 +100,7 @@ pub fn pp_1f1b_warmup_bounded(
 }
 
 ///|
+/// Proved invariant that a train/validation split covers every sample exactly once.
 pub fn train_val_partition_exact(
   total : Int32,
   val_count : Int32,
@@ -108,6 +115,7 @@ pub fn train_val_partition_exact(
 }
 
 ///|
+/// Output length of a 1D convolution for a given input, kernel, stride and padding.
 pub fn conv1d_out_len(
   in_len : Int32,
   kernel : Int32,
@@ -125,6 +133,7 @@ pub fn conv1d_out_len(
 }
 
 ///|
+/// Proved invariant that rotary position embeddings require an even head dimension.
 pub fn rope_even_dim_pairs(
   dim : Int32,
 ) -> Int32 where {

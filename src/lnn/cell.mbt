@@ -8,6 +8,7 @@ pub struct CfcCell {
 }
 
 ///|
+/// Create a closed-form liquid cell mapping `in_features` to `hidden_dim`.
 pub fn CfcCell::new(
   in_features : Int32,
   hidden_dim : Int32,
@@ -27,6 +28,7 @@ pub fn CfcCell::new(
 }
 
 ///|
+/// Advance one liquid step from `h_prev` with input `x` and time step `dt`.
 pub fn CfcCell::step(
   self : CfcCell,
   x : @jax_spec.Tensor,
@@ -100,6 +102,7 @@ pub struct LtcCell {
 }
 
 ///|
+/// Create a liquid time-constant cell mapping `in_features` to `hidden_dim`.
 pub fn LtcCell::new(
   in_features : Int32,
   hidden_dim : Int32,
@@ -123,6 +126,7 @@ pub fn LtcCell::new(
 }
 
 ///|
+/// Advance one liquid time-constant step with input `x` and step size `dt`.
 pub fn LtcCell::step(
   self : LtcCell,
   x : @jax_spec.Tensor,

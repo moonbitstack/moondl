@@ -8,6 +8,7 @@ pub struct TrainCtx {
 }
 
 ///|
+/// Create a training context carrying training/tracing flags and auxiliary losses.
 pub fn TrainCtx::new(
   training~ : Bool = true,
   tracing~ : Bool = false,
@@ -44,16 +45,19 @@ pub fn TrainCtx::clear_sown(self : TrainCtx) -> Unit {
 }
 
 ///|
+/// Set whether layers should run in training mode.
 pub fn TrainCtx::set_training(self : TrainCtx, value : Bool) -> Unit {
   self.training = value
 }
 
 ///|
+/// Set whether symbolic tracing is active in this context.
 pub fn TrainCtx::set_tracing(self : TrainCtx, value : Bool) -> Unit {
   self.tracing = value
 }
 
 ///|
+/// Accumulate an auxiliary loss term for the current step.
 pub fn TrainCtx::add_aux_loss(
   self : TrainCtx,
   name : String,
@@ -63,11 +67,13 @@ pub fn TrainCtx::add_aux_loss(
 }
 
 ///|
+/// Reset the accumulated auxiliary losses.
 pub fn TrainCtx::clear_aux_losses(self : TrainCtx) -> Unit {
   self.aux_losses.clear()
 }
 
 ///|
+/// Return the scalar sum of accumulated auxiliary losses.
 pub fn TrainCtx::total_aux_loss(self : TrainCtx) -> @jax_spec.Tensor {
   if self.aux_losses.is_empty() {
     return @jax_spec.Tensor::scalar(0.0)
@@ -87,11 +93,13 @@ pub struct InferenceCache {
 }
 
 ///|
+/// Create an empty autoregressive inference cache.
 pub fn InferenceCache::new() -> InferenceCache {
   { kv: Map([]), states: Map([]), }
 }
 
 ///|
+/// Read the cached recurrent state at a layer index.
 pub fn InferenceCache::get_state(
   self : InferenceCache,
   key : String,
@@ -100,6 +108,7 @@ pub fn InferenceCache::get_state(
 }
 
 ///|
+/// Store a recurrent state for a layer index.
 pub fn InferenceCache::set_state(
   self : InferenceCache,
   key : String,
@@ -109,6 +118,7 @@ pub fn InferenceCache::set_state(
 }
 
 ///|
+/// Read the cached key/value tensors for a layer index.
 pub fn InferenceCache::get_kv(
   self : InferenceCache,
   key : String,
@@ -117,6 +127,7 @@ pub fn InferenceCache::get_kv(
 }
 
 ///|
+/// Append new key/value tensors to a layer cache.
 pub fn InferenceCache::append_kv(
   self : InferenceCache,
   key : String,
@@ -138,6 +149,7 @@ pub fn InferenceCache::append_kv(
 }
 
 ///|
+/// Clear all cached states and key/value tensors.
 pub fn InferenceCache::clear(self : InferenceCache) -> Unit {
   self.kv.clear()
   self.states.clear()
@@ -164,6 +176,7 @@ pub struct ModuleList {
 }
 
 ///|
+/// Create an indexed list of modules from an array of layers.
 pub fn ModuleList::new(items : Array[Layer]) -> ModuleList {
   { items, }
 }
@@ -210,6 +223,7 @@ pub struct ModuleDict {
 }
 
 ///|
+/// Create a name-indexed dictionary of modules.
 pub fn ModuleDict::new(items : Map[String, Layer]) -> ModuleDict {
   { items, }
 }
@@ -261,6 +275,7 @@ pub struct Residual {
 }
 
 ///|
+/// Wrap a layer as a residual branch with a skip connection.
 pub fn Residual::new(inner : Layer) -> Residual {
   { inner, }
 }
@@ -292,6 +307,7 @@ pub struct RematLayer {
 }
 
 ///|
+/// Wrap a layer for gradient checkpointing (rematerialisation).
 pub fn RematLayer::new(inner : Layer) -> RematLayer {
   { inner, }
 }
@@ -327,6 +343,7 @@ pub struct DeqLayer {
 }
 
 ///|
+/// Wrap a module as a deep equilibrium layer solver.
 pub fn DeqLayer::new(
   dim : Int32,
   alpha~ : Double = 0.5,
@@ -438,6 +455,7 @@ pub fn[M : Module] to_static(
 }
 
 ///|
+/// Run the captured static computation on an input tensor.
 pub fn StaticModel::forward(
   self : StaticModel,
   x : @jax_spec.Tensor,

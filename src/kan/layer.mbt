@@ -8,6 +8,7 @@ pub struct KanLinear {
 }
 
 ///|
+/// Create a KAN layer with Chebyshev polynomial edges of the given `degree`.
 pub fn KanLinear::new(
   in_features : Int32,
   out_features : Int32,
@@ -42,23 +43,35 @@ pub impl @dl_mod.Module for KanLinear with fn forward(self, x) {
     t_prev = t_curr
     t_curr = t_next
   }
-  let mut acc = @jax_spec.Tensor::zeros([n, self.out_features])
-  let cw = self.coeffs.to_doubles()
-  let d_step = self.in_features.to_int()
-  let out_f = self.out_features.to_int()
+  // Build the full basis matrix with tensor operations so gradients flow into
+  // both the input and the coefficients without materialising traced values.
+  let total = self.in_features * (self.degree + 1)
+  let shape3 : Array[Int32] = [n, self.degree + 1, self.in_features]
+  let mut phi = @jax_spec.Tensor::zeros([n, total])
+  let in_f = self.in_features.to_int()
+  let basis_count = self.degree.to_int() + 1
   for k = 0; k < bases.length(); k = k + 1 {
-    let slice_vals : Array[Double] = []
-    let base_off = k * d_step * out_f
-    for i = 0; i < d_step * out_f; i = i + 1 {
-      slice_vals.push(cw[base_off + i])
-    }
-    let w_k = @jax_spec.Tensor::from_array(slice_vals, shape=[
+    // The mask spans [1, basis, in] so only the batch axis is broadcast; this
+    // keeps the reverse pass well-formed for both input and coefficient grads.
+    let mask_vals : Array[Double] = Array::makei(basis_count * in_f, idx => {
+      if idx / in_f == k {
+        1.0
+      } else {
+        0.0
+      }
+    })
+    let mask = @jax_spec.Tensor::from_array(mask_vals, shape=[
+      1,
+      self.degree + 1,
       self.in_features,
-      self.out_features,
     ])
-    acc = acc + bases[k].matmul(w_k)
+    let expanded = bases[k]
+      .reshape([n, 1, self.in_features])
+      .broadcast_to(shape3) *
+      mask
+    phi = phi + expanded.reshape([n, total])
   }
-  acc
+  phi.matmul(self.coeffs)
 }
 
 ///|
@@ -98,6 +111,7 @@ pub struct BSplineKanLinear {
 }
 
 ///|
+/// Create a B-spline KAN layer with the given grid range and size.
 pub fn BSplineKanLinear::new(
   in_features : Int32,
   out_features : Int32,

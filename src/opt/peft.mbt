@@ -132,6 +132,7 @@ pub struct LoraLinear {
 }
 
 ///|
+/// Create a LoRA-adapted linear layer with the given rank and scaling.
 pub fn LoraLinear::new(
   base_w : @jax_spec.Tensor,
   rank~ : Int32 = 4,
@@ -146,6 +147,7 @@ pub fn LoraLinear::new(
 }
 
 ///|
+/// Run the linear layer plus its low-rank LoRA update.
 pub fn LoraLinear::forward(
   self : LoraLinear,
   x : @jax_spec.Tensor,
@@ -173,6 +175,7 @@ let nf4_lut : Array[Double] = [
 ]
 
 ///|
+/// Build a quantised LoRA linear layer from a base weight tensor.
 pub fn QloraLinear::from_weight(
   base_w : @jax_spec.Tensor,
   rank~ : Int32 = 4,
@@ -215,6 +218,7 @@ pub fn QloraLinear::from_weight(
 }
 
 ///|
+/// Run the quantised LoRA linear layer.
 pub fn QloraLinear::forward(
   self : QloraLinear,
   x : @jax_spec.Tensor,
@@ -236,6 +240,7 @@ pub struct DoraLinear {
 }
 
 ///|
+/// Create a DoRA-adapted linear layer with magnitude and direction decomposition.
 pub fn DoraLinear::new(
   base_w : @jax_spec.Tensor,
   rank~ : Int32 = 4,
@@ -248,6 +253,7 @@ pub fn DoraLinear::new(
 }
 
 ///|
+/// Run the DoRA-adapted linear layer.
 pub fn DoraLinear::forward(
   self : DoraLinear,
   x : @jax_spec.Tensor,

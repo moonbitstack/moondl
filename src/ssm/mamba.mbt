@@ -10,6 +10,7 @@ pub struct MambaBlock {
 }
 
 ///|
+/// Create a selective state-space block over `dim` features with state width `state_dim`.
 pub fn MambaBlock::new(
   dim : Int32,
   state_dim~ : Int32 = 4,
@@ -31,6 +32,7 @@ pub fn MambaBlock::new(
 }
 
 ///|
+/// Run the recurrence over a sequence of step tensors and return outputs.
 pub fn MambaBlock::forward_seq(
   self : MambaBlock,
   seq_xs : Array[@jax_spec.Tensor],
@@ -96,6 +98,7 @@ pub struct SelectiveSsm {
 }
 
 ///|
+/// Create a selective state-space model over `dim` features with state width `state_dim`.
 pub fn SelectiveSsm::new(dim : Int32) -> SelectiveSsm raise @jax_spec.Refused {
   if dim <= 0 {
     raise @jax_spec.InvalidArgument("SelectiveSsm: dim must be > 0")
@@ -119,6 +122,7 @@ pub fn SelectiveSsm::new(dim : Int32) -> SelectiveSsm raise @jax_spec.Refused {
 }
 
 ///|
+/// Run the selective recurrence over a sequence of step tensors.
 pub fn SelectiveSsm::forward_seq(
   self : SelectiveSsm,
   seq_xs : Array[@jax_spec.Tensor],

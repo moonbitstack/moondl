@@ -1,4 +1,5 @@
 ///|
+/// Role of a state slot: trainable `Param`, mutable `State` or random-number `Rng`.
 #derive(Eq, @debug.Debug)
 pub(all) enum Role {
   Param
@@ -8,6 +9,7 @@ pub(all) enum Role {
 }
 
 ///|
+/// A named tensor entry with its role and path in a module state dictionary.
 pub(all) struct Slot {
   path : String
   role : Role
@@ -15,21 +17,25 @@ pub(all) struct Slot {
 }
 
 ///|
+/// Create a state slot at `path` with a role and tensor value.
 pub fn Slot::new(path : String, role : Role, value : @jax_spec.Tensor) -> Slot {
   { path, role, value, }
 }
 
 ///|
+/// Ordered map from stable parameter paths to `Slot` values.
 pub struct StateDict {
   entries : Map[String, Slot]
 }
 
 ///|
+/// Create an empty state dictionary.
 pub fn StateDict::empty() -> StateDict {
   { entries: Map([]), }
 }
 
 ///|
+/// Insert or replace a slot at `path` with `role` and `value`.
 pub fn StateDict::insert(
   self : StateDict,
   path : String,
@@ -40,6 +46,7 @@ pub fn StateDict::insert(
 }
 
 ///|
+/// Look up the tensor stored at `path`, if present.
 #alias("_[_]")
 pub fn StateDict::get(self : StateDict, path : String) -> @jax_spec.Tensor? {
   match self.entries.get(path) {
@@ -49,6 +56,7 @@ pub fn StateDict::get(self : StateDict, path : String) -> @jax_spec.Tensor? {
 }
 
 ///|
+/// Return all `Param` entries sorted by path.
 pub fn StateDict::params(self : StateDict) -> Array[(String, @jax_spec.Tensor)] {
   let out : Array[(String, @jax_spec.Tensor)] = []
   for k, s in self.entries {
@@ -61,6 +69,7 @@ pub fn StateDict::params(self : StateDict) -> Array[(String, @jax_spec.Tensor)] 
 }
 
 ///|
+/// Return the total number of elements across all `Param` tensors.
 pub fn StateDict::param_count(self : StateDict) -> Int32 {
   let mut tot : Int32 = 0
   for _, s in self.entries {
@@ -90,6 +99,7 @@ struct Layer {
 }
 
 ///|
+/// Erase any `Module` implementation into a type-erased `Layer` for heterogeneous stacks.
 pub fn[M : Module] layer(m : M) -> Layer {
   {
     fwd_fn: x => Module::forward(m, x),
@@ -126,11 +136,13 @@ pub struct Sequential {
 }
 
 ///|
+/// Create a sequential stack from an ordered array of layers.
 pub fn Sequential::new(layers : Array[Layer]) -> Sequential {
   { layers, }
 }
 
 ///|
+/// Render a layer-by-layer summary and resolved shapes for an optional input shape.
 pub fn Sequential::summary(
   self : Sequential,
   in_shape? : Array[Int32],
@@ -216,6 +228,7 @@ pub struct FunctionalNode {
 }
 
 ///|
+/// Symbolic directed acyclic graph of named layers with lazy shape inference.
 pub struct Functional {
   nodes : Array[FunctionalNode]
   mut built : Bool
@@ -223,11 +236,13 @@ pub struct Functional {
 }
 
 ///|
+/// Create an empty functional graph.
 pub fn Functional::new() -> Functional {
   { nodes: [], built: false, last_shape: [], }
 }
 
 ///|
+/// Append a named node taking the current value or given node indices as inputs; return its id.
 pub fn Functional::add_node(
   self : Functional,
   name : String,
@@ -240,6 +255,7 @@ pub fn Functional::add_node(
 }
 
 ///|
+/// Infer shapes by walking the graph once with symbolic tensors from `in_shape` and return the output shape.
 pub fn Functional::build(
   self : Functional,
   in_shape : Array[Int32],
@@ -366,6 +382,7 @@ pub struct DlModuleGenerator {
 }
 
 ///|
+/// Create the `#dl.module` AST generator that emits slot metadata helpers.
 pub fn DlModuleGenerator::new() -> DlModuleGenerator {
   { _unit: (), }
 }

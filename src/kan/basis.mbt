@@ -18,6 +18,7 @@ pub struct BasisKanLinear {
 }
 
 ///|
+/// Create a KAN layer using the given basis family and grid settings.
 pub fn BasisKanLinear::new(
   in_features : Int32,
   out_features : Int32,
@@ -63,6 +64,7 @@ fn eval_basis(kind : BasisKind, x : Double, k : Int32) -> Double {
 }
 
 ///|
+/// Evaluate the layer output for an input batch.
 pub fn BasisKanLinear::eval(
   self : BasisKanLinear,
   x : @jax_spec.Tensor,

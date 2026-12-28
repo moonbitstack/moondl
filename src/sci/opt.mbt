@@ -6,11 +6,13 @@ pub struct Fno1d {
 }
 
 ///|
+/// Create a 1D Fourier neural operator with the given widths and modes.
 pub fn Fno1d::new(modes~ : Int32 = 4, scale~ : Double = 1.0) -> Fno1d {
   { modes, scale, }
 }
 
 ///|
+/// Forward a 1D field batch through the Fourier neural operator.
 pub fn Fno1d::forward(
   self : Fno1d,
   x : @jax_spec.Tensor,

@@ -193,6 +193,7 @@ pub struct SelfAttn {
 }
 
 ///|
+/// Create a self-attention block over `dim` features.
 pub fn SelfAttn::new(
   dim : Int32,
   causal~ : Bool = false,
@@ -257,6 +258,7 @@ pub struct CrossAttn {
 }
 
 ///|
+/// Create a cross-attention block with separate query and key/value widths.
 pub fn CrossAttn::new(
   dim : Int32,
   seed~ : UInt64 = 100UL,
@@ -270,6 +272,7 @@ pub fn CrossAttn::new(
 }
 
 ///|
+/// Attend from query features to key/value context features.
 pub fn CrossAttn::forward_cross(
   self : CrossAttn,
   q_in : @jax_spec.Tensor,
@@ -293,6 +296,7 @@ pub struct MultiHeadLatentAttn {
 }
 
 ///|
+/// Create a multi-head latent attention block with compressed projections.
 pub fn MultiHeadLatentAttn::new(
   dim : Int32,
   latent_dim~ : Int32,
@@ -308,6 +312,7 @@ pub fn MultiHeadLatentAttn::new(
 }
 
 ///|
+/// Run multi-head latent attention on query and latent inputs.
 pub fn MultiHeadLatentAttn::forward_mla(
   self : MultiHeadLatentAttn,
   x : @jax_spec.Tensor,
@@ -380,6 +385,7 @@ pub struct TransformerEncoderLayer {
 }
 
 ///|
+/// Create a post-norm Transformer encoder layer.
 pub fn TransformerEncoderLayer::new(
   dim : Int32,
   ff_dim~ : Int32,

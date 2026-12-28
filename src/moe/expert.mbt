@@ -58,6 +58,7 @@ pub struct MoeContainer {
 }
 
 ///|
+/// Create a mixture-of-experts container with the chosen routing and combine modes.
 pub fn MoeContainer::new(
   in_dim : Int32,
   experts : Array[@dl_mod.Layer],

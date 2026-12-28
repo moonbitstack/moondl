@@ -51,6 +51,7 @@ pub struct ControlNetZeroConv {
 }
 
 ///|
+/// Create a zero-initialised ControlNet conditioning convolution.
 pub fn ControlNetZeroConv::new(
   dim : Int32,
 ) -> ControlNetZeroConv raise @jax_spec.Refused {
@@ -88,6 +89,7 @@ pub struct SpacetimeDiTBlock {
 }
 
 ///|
+/// Create a spatio-temporal diffusion Transformer block.
 pub fn SpacetimeDiTBlock::new(
   dim : Int32,
   seed~ : UInt64 = 123UL,

@@ -150,26 +150,31 @@ pub fn ShardedTensorDataset::at(
 }
 
 ///|
+/// Total number of rows across all dataset shards.
 pub fn ShardedTensorDataset::length(self : ShardedTensorDataset) -> Int32 {
   self.inner.length()
 }
 
 ///|
+/// Number of shards loaded into the cache so far.
 pub fn ShardedTensorDataset::load_count(self : ShardedTensorDataset) -> Int32 {
   self.inner.load_count()
 }
 
 ///|
+/// Number of shards currently held in the cache.
 pub fn ShardedTensorDataset::cached_count(self : ShardedTensorDataset) -> Int32 {
   self.inner.cached_count()
 }
 
 ///|
+/// Drop cached shards to release memory.
 pub fn ShardedTensorDataset::evict_cache(self : ShardedTensorDataset) -> Unit {
   self.inner.evict_cache()
 }
 
 ///|
+/// Number of raw rows exposed by a shard source.
 pub fn ShardedTensorDataset::source_length(
   self : ShardedTensorDataset,
 ) -> Int64 {

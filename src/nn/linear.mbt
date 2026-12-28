@@ -1,4 +1,5 @@
 ///|
+/// Return a Xavier-uniform weight tensor of shape `[rows, cols]`.
 pub fn xavier_uniform(
   rows : Int32,
   cols : Int32,
@@ -16,6 +17,7 @@ pub fn xavier_uniform(
 }
 
 ///|
+/// Return a Kaiming-normal weight tensor of shape `[rows, cols]`.
 pub fn kaiming_normal(
   rows : Int32,
   cols : Int32,
@@ -32,11 +34,13 @@ pub fn kaiming_normal(
 }
 
 ///|
+/// Element-wise rectified linear unit.
 pub fn relu(x : @jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused {
   x.relu()
 }
 
 ///|
+/// Element-wise Gaussian error linear unit.
 pub fn gelu(x : @jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused {
   let c = @jax_spec.Tensor::scalar(0.044715)
   let k = @jax_spec.Tensor::scalar((2.0 / @math.PI).sqrt())
@@ -48,11 +52,13 @@ pub fn gelu(x : @jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused {
 }
 
 ///|
+/// Element-wise sigmoid linear unit (`x * sigmoid(x)`).
 pub fn silu(x : @jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused {
   x * x.sigmoid()
 }
 
 ///|
+/// Numerically stable log-softmax over the last dimension.
 pub fn log_softmax(
   x : @jax_spec.Tensor,
 ) -> @jax_spec.Tensor raise @jax_spec.Refused {
@@ -70,6 +76,7 @@ pub fn log_softmax(
 }
 
 ///|
+/// Softmax over the last dimension.
 pub fn softmax(
   x : @jax_spec.Tensor,
 ) -> @jax_spec.Tensor raise @jax_spec.Refused {
@@ -77,6 +84,7 @@ pub fn softmax(
 }
 
 ///|
+/// Affine layer `x * weight + bias` with optional bias.
 pub struct Linear {
   in_features : Int32
   out_features : Int32
@@ -85,6 +93,7 @@ pub struct Linear {
 }
 
 ///|
+/// Create a linear layer with Xavier-initialised weights and optional zero bias.
 pub fn Linear::new(
   in_features : Int32,
   out_features : Int32,
@@ -101,6 +110,7 @@ pub fn Linear::new(
 }
 
 ///|
+/// Build a linear layer from explicit weight and optional bias tensors.
 pub fn Linear::from_weights(
   weight : @jax_spec.Tensor,
   bias? : @jax_spec.Tensor,
@@ -158,6 +168,7 @@ pub impl @dl_mod.Module for Linear with fn summary_name(self) {
 }
 
 ///|
+/// Layer normalisation with learnable scale and shift.
 pub struct LayerNorm {
   dim : Int32
   eps : Double
@@ -166,6 +177,7 @@ pub struct LayerNorm {
 }
 
 ///|
+/// Create a layer norm over `dim` features.
 pub fn LayerNorm::new(
   dim : Int32,
   eps~ : Double = 1.0e-5,
@@ -224,6 +236,7 @@ pub impl @dl_mod.Module for LayerNorm with fn summary_name(self) {
 }
 
 ///|
+/// Root-mean-square normalisation with a learnable scale.
 pub struct RmsNorm {
   dim : Int32
   eps : Double
@@ -231,6 +244,7 @@ pub struct RmsNorm {
 }
 
 ///|
+/// Create an RMS norm over `dim` features.
 pub fn RmsNorm::new(
   dim : Int32,
   eps~ : Double = 1.0e-6,
@@ -272,6 +286,7 @@ pub impl @dl_mod.Module for RmsNorm with fn summary_name(self) {
 }
 
 ///|
+/// 2D convolution layer with square kernels, stride and padding.
 pub struct Conv2d {
   in_ch : Int32
   out_ch : Int32
@@ -283,6 +298,7 @@ pub struct Conv2d {
 }
 
 ///|
+/// Build a 2D convolution from a `[out_ch, in_ch, kh, kw]` kernel tensor.
 pub fn Conv2d::from_weight(
   weight : @jax_spec.Tensor,
   stride~ : Int32 = 1,
@@ -293,6 +309,7 @@ pub fn Conv2d::from_weight(
 }
 
 ///|
+/// Convolve a `[batch, in_ch, height, width]` tensor.
 pub fn Conv2d::forward_4d(
   self : Conv2d,
   x : @jax_spec.Tensor,
@@ -341,12 +358,14 @@ pub fn Conv2d::forward_4d(
 }
 
 ///|
+/// Inverted-scale dropout layer; identity when `training` is false.
 pub struct Dropout {
   rate : Double
   training : Bool
 }
 
 ///|
+/// Create dropout with rate and training flag.
 pub fn Dropout::new(rate~ : Double = 0.1, training~ : Bool = false) -> Dropout {
   { rate, training, }
 }
@@ -378,6 +397,7 @@ pub impl @dl_mod.Module for Dropout with fn summary_name(self) {
 }
 
 ///|
+/// Embedding lookup table mapping integer token ids to dense vectors.
 pub struct Embedding {
   num_embeddings : Int32
   dim : Int32
@@ -385,6 +405,7 @@ pub struct Embedding {
 }
 
 ///|
+/// Create an embedding table with `num_embeddings` rows of width `dim`.
 pub fn Embedding::new(
   num_embeddings : Int32,
   dim : Int32,
@@ -394,6 +415,7 @@ pub fn Embedding::new(
 }
 
 ///|
+/// Look up a batch of token ids returning `[len(ids), dim]`.
 pub fn Embedding::lookup(
   self : Embedding,
   ids : Array[Int32],
@@ -411,6 +433,7 @@ pub fn Embedding::lookup(
 }
 
 ///|
+/// Multi-head self-attention with query, key, value and output projections.
 pub struct MultiHeadAttn {
   dim : Int32
   num_heads : Int32
@@ -421,6 +444,7 @@ pub struct MultiHeadAttn {
 }
 
 ///|
+/// Create multi-head self-attention over `dim` features.
 pub fn MultiHeadAttn::new(
   dim : Int32,
   num_heads~ : Int32 = 4,
@@ -484,6 +508,7 @@ pub impl @dl_mod.Module for MultiHeadAttn with fn summary_name(self) {
 }
 
 ///|
+/// Pre-norm Transformer block: attention, residual, feed-forward and residual.
 pub struct TransformerBlock {
   ln1 : LayerNorm
   attn : MultiHeadAttn
@@ -493,6 +518,7 @@ pub struct TransformerBlock {
 }
 
 ///|
+/// Create a Transformer block over `dim` features.
 pub fn TransformerBlock::new(
   dim : Int32,
   num_heads~ : Int32 = 4,
@@ -560,12 +586,14 @@ pub impl @dl_mod.Module for TransformerBlock with fn summary_name(_self) {
 }
 
 ///|
+/// Sparse mixture-of-experts block with a gate and parallel expert projections.
 pub struct SparseMoE {
   gate : Linear
   experts : Array[Linear]
 }
 
 ///|
+/// Create a sparse MoE block with `num_experts` experts.
 pub fn SparseMoE::new(
   dim : Int32,
   num_experts~ : Int32 = 4,

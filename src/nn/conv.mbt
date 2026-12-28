@@ -1,4 +1,5 @@
 ///|
+/// Element-wise leaky ReLU with the given negative slope.
 pub fn leaky_relu(
   x : @jax_spec.Tensor,
   negative_slope~ : Double = 0.01,
@@ -9,6 +10,7 @@ pub fn leaky_relu(
 }
 
 ///|
+/// Element-wise exponential linear unit.
 pub fn elu(
   x : @jax_spec.Tensor,
   alpha~ : Double = 1.0,
@@ -26,6 +28,7 @@ pub fn elu(
 }
 
 ///|
+/// Element-wise numerically stable softplus.
 pub fn softplus(
   x : @jax_spec.Tensor,
   beta~ : Double = 1.0,
@@ -44,6 +47,7 @@ pub fn softplus(
 }
 
 ///|
+/// Create a 2D convolution with the given kernel size, stride and padding.
 pub fn Conv2d::new(
   in_ch : Int32,
   out_ch : Int32,
@@ -81,6 +85,7 @@ pub struct Conv1d {
 }
 
 ///|
+/// Create a 1D convolution with the given kernel size, stride and padding.
 pub fn Conv1d::new(
   in_ch : Int32,
   out_ch : Int32,
@@ -113,6 +118,7 @@ pub fn Conv1d::new(
 }
 
 ///|
+/// Build a 1D convolution from an explicit `[out_ch, in_ch, kernel]` weight tensor.
 pub fn Conv1d::from_weight(
   weight : @jax_spec.Tensor,
   bias? : @jax_spec.Tensor,
@@ -135,6 +141,7 @@ pub fn Conv1d::from_weight(
 }
 
 ///|
+/// Convolve a `[batch, in_ch, length]` tensor.
 pub fn Conv1d::forward_3d(
   self : Conv1d,
   x : @jax_spec.Tensor,
@@ -203,6 +210,7 @@ pub struct BatchNorm1d {
 }
 
 ///|
+/// Create a 1D batch normalisation layer over `dim` features.
 pub fn BatchNorm1d::new(
   num_features : Int32,
   eps~ : Double = 1.0e-5,
@@ -318,6 +326,7 @@ pub struct GroupNorm {
 }
 
 ///|
+/// Create a group normalisation layer with the given group count.
 pub fn GroupNorm::new(
   num_groups : Int32,
   num_channels : Int32,

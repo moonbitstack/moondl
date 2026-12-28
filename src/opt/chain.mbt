@@ -5,6 +5,7 @@ pub struct Chain {
 }
 
 ///|
+/// Compose two gradient transforms into a single sequential transform.
 pub fn chain(steps : Array[&GradTransform]) -> Chain {
   { steps, }
 }
@@ -25,6 +26,7 @@ pub struct FreezeMask {
 }
 
 ///|
+/// Create a transform that zeroes updates for parameters matching the given path prefixes.
 pub fn freeze_prefixes(prefixes : Array[String]) -> FreezeMask {
   { prefixes, }
 }
@@ -63,6 +65,7 @@ pub struct Lion {
 }
 
 ///|
+/// Create a Lion optimizer transform with the given learning rate and weight decay.
 pub fn lion(
   lr~ : Double = 0.001,
   beta1~ : Double = 0.9,
@@ -171,6 +174,7 @@ pub struct Muon {
 }
 
 ///|
+/// Create a Muon optimizer transform for matrix-shaped parameters.
 pub fn muon(
   lr~ : Double = 0.02,
   momentum~ : Double = 0.95,

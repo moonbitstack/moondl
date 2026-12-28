@@ -7,6 +7,7 @@ pub struct OptState {
 }
 
 ///|
+/// Create empty optimizer state for momentum and Adam accumulators.
 pub fn OptState::new() -> OptState {
   { step: 0, m: Map([]), v: Map([]), }
 }
@@ -23,12 +24,14 @@ pub(open) trait GradTransform {
 }
 
 ///|
+/// SGD gradient transform with optional momentum.
 pub struct Sgd {
   lr : Double
   momentum : Double
 }
 
 ///|
+/// Create an SGD transform with learning rate and momentum.
 pub fn sgd(lr~ : Double = 0.01, momentum~ : Double = 0.0) -> Sgd {
   { lr, momentum, }
 }
@@ -52,6 +55,7 @@ pub impl GradTransform for Sgd with fn update(self, grads, _params, state) {
 }
 
 ///|
+/// Decoupled-weight-decay Adam transform with bias-corrected moments.
 pub struct AdamW {
   lr : Double
   beta1 : Double
@@ -61,6 +65,7 @@ pub struct AdamW {
 }
 
 ///|
+/// Create an AdamW transform with learning rate, betas, epsilon and weight decay.
 pub fn adamw(
   lr~ : Double = 0.001,
   beta1~ : Double = 0.9,
@@ -109,11 +114,13 @@ pub impl GradTransform for AdamW with fn update(self, grads, params, state) {
 }
 
 ///|
+/// Gradient transform that rescales updates whose global L2 norm exceeds `max_norm`.
 pub struct ClipByGlobalNorm {
   max_norm : Double
 }
 
 ///|
+/// Create a global-norm gradient clipping transform.
 pub fn clip_by_global_norm(max_norm~ : Double = 1.0) -> ClipByGlobalNorm {
   { max_norm, }
 }
@@ -144,6 +151,7 @@ pub impl GradTransform for ClipByGlobalNorm with fn update(
 }
 
 ///|
+/// Linear warmup followed by cosine decay to zero at `total_steps`.
 pub fn warmup_cosine_schedule(
   step : Int32,
   warmup_steps : Int32,
@@ -191,11 +199,13 @@ pub struct AmpScaler {
 }
 
 ///|
+/// Create a dynamic loss scaler with an initial scale and growth/backoff factors.
 pub fn AmpScaler::new(init_scale~ : Double = 65536.0) -> AmpScaler {
   { scale: init_scale, growth_factor: 2.0, backoff_factor: 0.5, }
 }
 
 ///|
+/// Grow the scale after a finite step and back off when non-finite values are found.
 pub fn AmpScaler::update(self : AmpScaler, found_inf : Bool) -> Unit {
   if found_inf {
     self.scale = self.scale * self.backoff_factor
