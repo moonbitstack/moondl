@@ -1,0 +1,10 @@
+pkgtype(kind: "foreign_library")
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondl",
+  "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonjson",
+}

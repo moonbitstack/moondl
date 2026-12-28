@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide — moondl</title>
+<meta name="description" content="A progressive guide to moondl: install, first training run, three isomorphic views, layer families, manual loops, optimizer transforms, checkpoints and export, distributed helpers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cpath%20d='M31%207.5c-10.8%200-19%207.9-19%2018.2%200%209.9%207.7%2017.6%2017.8%2017.6%209.3%200%2016.4-6.5%2016.4-15.4%200-7.3-4.9-12.4-11.6-12.4-6.1%200-10.4%204.1-10.4%209.4%200%204.7%203.5%207.9%207.9%207.9%203.8%200%206.6-2.4%206.6-5.8%200-2.9-2-4.8-4.8-4.8'%20fill='none'%20stroke='%23131313'%20stroke-width='4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='45.3'%20cy='29.3'%20r='4.6'%20fill='%232b4ed6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header wrap">
+  <a class="brand" href="index.html" aria-label="moondl home">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M31 7.5c-10.8 0-19 7.9-19 18.2 0 9.9 7.7 17.6 17.8 17.6 9.3 0 16.4-6.5 16.4-15.4 0-7.3-4.9-12.4-11.6-12.4-6.1 0-10.4 4.1-10.4 9.4 0 4.7 3.5 7.9 7.9 7.9 3.8 0 6.6-2.4 6.6-5.8 0-2.9-2-4.8-4.8-4.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="45.3" cy="29.3" r="3.1" fill="var(--accent)"/>
+    </svg>
+    <span class="word">moondl</span>
+  </a>
+  <nav class="mainnav" aria-label="Primary">
+    <a href="index.html">Overview</a>
+    <a href="guide.html" aria-current="page">Guide</a>
+    <a href="api.html">API</a>
+    <a href="showcase.html">Workbench</a>
+    <a href="https://github.com/moonbitstack/moondl" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+  <div class="tools">
+    <button class="tool theme-btn" id="theme-btn" type="button" aria-label="Toggle light and dark theme" aria-pressed="false"><span class="theme-dot"></span><span id="theme-name">Light</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero wrap">
+    <span class="tag">Guide · a run through the whole library</span>
+    <h1>From the first line<br><b>to export.</b></h1>
+    <p class="lede">
+      Start with installation and a smallest training loop, then walk through the three isomorphic views, layer families, the two training tracks, optimizer helpers, checkpoints and export, and distributed helpers. Every block compiles and every output is taken from a real run.
+    </p>
+  </section>
+
+  <section class="wrap guide-layout">
+    <nav class="guide-toc" aria-label="Guide contents">
+      <div class="toc-title">Contents</div>
+      <a href="#install">01 Install and import</a>
+      <a href="#quick-start">02 Quick start</a>
+      <a href="#three-views">03 Three views</a>
+      <a href="#layers">04 Layer families</a>
+      <a href="#manual-loop">05 Two training tracks</a>
+      <a href="#optimizers">06 Optimizers and schedules</a>
+      <a href="#export">07 Checkpoints and export</a>
+      <a href="#distributed">08 Distributed helpers</a>
+      <a href="#science">09 Generative and scientific blocks</a>
+    </nav>
+
+    <div class="guide-body">
+      <section class="guide-section" id="install">
+        <div class="sec-no">01</div>
+        <h2>Install and import</h2>
+        <p>Add moondl to a MoonBit project and import it from the packages that use it.</p>
+        <div class="code-wrap">
+          <div class="code-label"><span>shell</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="sh" data-nocheck><code>moon add moonbitstack/moondl</code></pre></div>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label"><span>moon.pkg</span></div>
+          <div class="code-block"><pre data-lang="moonbit"><code>import {
+  "moonbitstack/moondl",
+  "moonbitstack/moondl/export" @dl_export,
+  "moonbitstack/moondl/opt" @dl_opt,
+  "moonbitstack/moonjax/spec" @jax_spec,
+}</code></pre></div>
+        </div>
+        <p>
+          Every public type is available from the root package <code>moonbitstack/moondl</code>; the Safetensors reader and writer used by checkpoints live in <code>moonbitstack/moondl/export</code>.
+        </p>
+      </section>
+
+      <section class="guide-section" id="quick-start">
+        <div class="sec-no">02</div>
+        <h2>Quick start</h2>
+        <p>
+          Build a Sequential module, load a tiny dataset through <code>TensorDataset</code> and <code>DataLoader</code>, and hand it to <code>Trainer::fit</code>.
+        </p>
+        <div class="code-wrap">
+          <div class="code-label"><span>quick_start.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="mbt"><code>test "guide quick start" {
+  let model = @moondl.Sequential::new([
+    @moondl.layer(@moondl.Linear::new(2, 4, seed=7UL)),
+    @moondl.layer(@moondl.Linear::new(4, 2, seed=8UL)),
+  ])
+  let ds = @moondl.TensorDataset::new(
+    [[0.0, 0.0], [0.25, 0.1], [0.8, 0.9], [1.0, 1.0]],
+    [0.0, 0.0, 1.0, 1.0],
+  )
+  let loader = @moondl.DataLoader::new(ds, batch_size=4)
+  let trainer = @moondl.Trainer::new(model, @moondl.adamw(lr=0.1))
+  let hist = trainer.fit(loader, epochs=25)
+  println("epochs=\{hist.length()} first=\{hist[0]} last=\{hist[24]}")
+  let x = @jax_spec.Tensor::from_array([
+    0.0, 0.0, 0.25, 0.1, 0.8, 0.9, 1.0, 1.0,
+  ], shape=[4, 2])
+  let preds = trainer.predict(x)
+  let acc = @moondl.accuracy(preds, [0, 0, 1, 1])
+  println("accuracy=\{acc}")
+}</code></pre></div>
+          <pre class="output" data-lang="text">epochs=25 first=1.4794025213129711 last=0.0034641622215917153
+accuracy=1</pre>
+        </div>
+        <p>
+          Each epoch is one update over the whole dataset (all four points in a single batch here). The loss history records cross-entropy before each update; the final predictions classify all four points correctly.
+        </p>
+      </section>
+
+      <section class="guide-section" id="three-views">
+        <div class="sec-no">03</div>
+        <h2>Three views</h2>
+        <p>
+          The same module can be used three ways: call <code>forward</code> directly; split it into a <code>StateDict</code> and evaluate with <code>apply_pure</code>, or change the weights and <code>merge</code> them back; or record symbolic nodes on a <code>Functional</code> graph and let <code>build(in_shape)</code> infer shapes.
+        </p>
+        <div class="code-wrap">
+          <div class="code-label"><span>three_views.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="mbt"><code>test "guide three views" {
+  let seq = @moondl.Sequential::new([
+    @moondl.layer(@moondl.Linear::new(2, 3, seed=7UL)),
+    @moondl.layer(@moondl.Linear::new(3, 2, seed=8UL)),
+  ])
+  let x = @jax_spec.Tensor::from_array([1.0, 2.0, -1.0, 0.5], shape=[2, 2])
+  let a = @moondl.Module::forward(seq, x)
+  let sd = @moondl.Module::split(seq, prefix="")
+  let b = @moondl.apply_pure(seq, sd, x)
+  let merged = @moondl.Module::merge(seq, sd, prefix="")
+  let c = @moondl.Module::forward(merged, x)
+  let graph = @moondl.Functional::new()
+  let _ = graph.add_node("fc1", @moondl.layer(@moondl.Linear::new(2, 3, seed=7UL)))
+  let _ = graph.add_node("fc2", @moondl.layer(@moondl.Linear::new(3, 2, seed=8UL)))
+  let out_shape = graph.build([2, 2])
+  println("params=\{sd.param_count()} out_shape_ok=\{out_shape == [2, 2]} pure_equal=\{a.to_doubles() == b.to_doubles()} merged_equal=\{a.to_doubles() == c.to_doubles()}")
+}</code></pre></div>
+          <pre class="output" data-lang="text">params=17 out_shape_ok=true pure_equal=true merged_equal=true</pre>
+        </div>
+        <figure class="guide-fig">
+          <svg viewBox="0 0 760 200" fill="none" aria-label="Lazy build schematic">
+            <text class="art-strong" x="0" y="14">lazy build</text>
+            <g class="s-ink" stroke-width="1.1">
+              <rect x="0" y="42" width="150" height="46" class="f-bg"/>
+              <rect x="206" y="42" width="150" height="46" class="f-bg"/>
+              <rect x="412" y="42" width="150" height="46" class="f-bg"/>
+              <rect x="618" y="42" width="142" height="46" class="f-bg" stroke="var(--accent)"/>
+            </g>
+            <g class="s-muted" stroke-width="1.1">
+              <path d="M150 65h50M356 65h50M562 65h50"/>
+              <path d="M190 61l6 4-6 4M396 61l6 4-6 4M602 61l6 4-6 4"/>
+            </g>
+            <text class="art-strong" x="12" y="61">in_shape [B, 2]</text>
+            <text class="art-text" x="12" y="77">symbolic tensor</text>
+            <text class="art-strong" x="218" y="61">Linear 2→3</text>
+            <text class="art-text" x="218" y="77">shape → [B, 3]</text>
+            <text class="art-strong" x="424" y="61">Linear 3→2</text>
+            <text class="art-text" x="424" y="77">shape → [B, 2]</text>
+            <text class="art-strong" x="630" y="61">output [B, 2]</text>
+            <text class="art-text" x="630" y="77">no memory allocated</text>
+            <path d="M0 128H760" class="s-line"/>
+            <text class="art-text" x="0" y="152">nodes record layers before shapes exist · build walks once · parameter layout matches split()</text>
+            <g class="s-ink" stroke-width="1.1">
+              <circle cx="14" cy="178" r="3.5" class="f-bg"/><circle cx="34" cy="178" r="3.5" class="f-bg"/><circle cx="54" cy="178" r="3.5" class="f-accent"/>
+            </g>
+            <text class="art-text" x="72" y="182">Param · State · Rng slots carry stable paths such as 0.weight and 0.bias</text>
+          </svg>
+          <figcaption class="fig-cap"><span>Fig. A — build resolves shapes on symbolic tensors only</span><span>Functional::build</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="guide-section" id="layers">
+        <div class="sec-no">04</div>
+        <h2>Layer families</h2>
+        <p>
+          Dense, state-space and KAN layers implement the same module contract; they can be placed in a module or called on their own.
+        </p>
+        <div class="code-wrap">
+          <div class="code-label"><span>layers.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="mbt"><code>test "guide layer families" {
+  let linear = @moondl.Linear::new(2, 4, seed=7UL)
+  let h = @moondl.Module::forward(linear, @jax_spec.Tensor::ones([3, 2]))
+  let mamba = @moondl.MambaBlock::new(4, state_dim=4)
+  let ys = mamba.forward_seq([
+    @jax_spec.Tensor::ones([1, 4]),
+    @jax_spec.Tensor::ones([1, 4]),
+  ])
+  let kan = @moondl.KanLinear::new(2, 3, degree=3)
+  let k = @moondl.Module::forward(kan, @jax_spec.Tensor::ones([2, 2]))
+  println("linear_ok=\{h.shape() == [3, 4]} mamba_seq=\{ys.length()} kan_ok=\{k.shape() == [2, 3]}")
+}</code></pre></div>
+          <pre class="output" data-lang="text">linear_ok=true mamba_seq=2 kan_ok=true</pre>
+        </div>
+        <div class="hint">
+          <b>KAN edges are differentiable:</b> <code>KanLinear</code> assembles the full Chebyshev basis matrix with tensor operations, so gradients flow into both the input and the coefficients, and the layer trains with <code>Trainer::fit</code> or <code>train_step</code> directly.
+        </div>
+      </section>
+
+      <section class="guide-section" id="manual-loop">
+        <div class="sec-no">05</div>
+        <h2>Two training tracks</h2>
+        <p>
+          For a hand-written loop use <code>train_step</code>: pass the module, optimizer, <code>OptState</code>, one batch and targets; it returns the updated module and the current loss. With the same seed and batch it matches <code>Trainer::fit</code> exactly.
+        </p>
+        <div class="code-wrap">
+          <div class="code-label"><span>manual_loop.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="mbt"><code>test "guide manual loop" {
+  let model = @moondl.Sequential::new([
+    @moondl.layer(@moondl.Linear::new(2, 4, seed=7UL)),
+    @moondl.layer(@moondl.Linear::new(4, 2, seed=8UL)),
+  ])
+  let x = @jax_spec.Tensor::from_array([
+    0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0,
+  ], shape=[4, 2])
+  let targets : Array[Int32] = [0, 1, 1, 0]
+  let opt = @moondl.adamw(lr=0.05)
+  let state = @moondl.OptState::new()
+  let (_, step_loss) = @moondl.train_step(model, opt, state, x, targets)
+  let trainer = @moondl.Trainer::new(model, @moondl.adamw(lr=0.05))
+  let ds = @moondl.TensorDataset::new(
+    [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]],
+    [0.0, 1.0, 1.0, 0.0],
+  )
+  let hist = trainer.fit(@moondl.DataLoader::new(ds, batch_size=4), epochs=1)
+  println("manual=\{step_loss} trainer=\{hist[0]} diff=\{step_loss - hist[0]}")
+}</code></pre></div>
+          <pre class="output" data-lang="text">manual=0.9348820110926092 trainer=0.9348820110926092 diff=0</pre>
+        </div>
+        <figure class="guide-fig">
+          <svg viewBox="0 0 760 170" fill="none" aria-label="Two training tracks schematic">
+            <text class="art-strong" x="0" y="14">manual loop</text>
+            <text class="art-strong" x="0" y="100">Trainer::fit</text>
+            <g class="s-ink" stroke-width="1.1">
+              <rect x="128" y="0" width="128" height="26" class="f-bg"/>
+              <rect x="128" y="86" width="128" height="26" class="f-bg"/>
+            </g>
+            <text class="art-text" x="138" y="17">train_step(model, …)</text>
+            <text class="art-text" x="138" y="103">fit(loader, …)</text>
+            <g class="s-muted" stroke-width="1.1">
+              <path d="M256 13H372C402 13 408 56 438 56"/>
+              <path d="M256 99H372C402 99 408 56 438 56"/>
+              <path d="M428 52l8 4-8 4"/>
+            </g>
+            <g class="s-ink" stroke-width="1.1">
+              <circle cx="452" cy="56" r="16" class="f-bg"/>
+              <circle cx="560" cy="56" r="16" class="f-bg"/>
+              <circle cx="668" cy="56" r="16" class="f-bg" stroke="var(--accent)"/>
+            </g>
+            <text class="art-text" x="444" y="60">step</text>
+            <text class="art-text" x="546" y="60">update</text>
+            <text class="art-text" x="660" y="60" style="fill:var(--accent)">merge</text>
+            <g class="s-muted" stroke-width="1.1">
+              <path d="M468 56h76M576 56h76M468 56h212M576 56h124" class="dash"/>
+            </g>
+            <path d="M0 138H760" class="s-line"/>
+            <text class="art-text" x="0" y="160">both tracks call split → grad → GradTransform::update → apply_updates → merge</text>
+          </svg>
+          <figcaption class="fig-cap"><span>Fig. B — manual loop and Trainer share one update path</span><span>train_step ≡ Trainer::fit</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="guide-section" id="optimizers">
+        <div class="sec-no">06</div>
+        <h2>Optimizers and schedules</h2>
+        <p>
+          Optimizers are stateless <code>GradTransform</code> values: <code>sgd</code>, <code>adamw</code>, <code>clip_by_global_norm</code>, <code>warmup_cosine_schedule</code> and friends compose as needed.
+        </p>
+        <div class="code-wrap">
+          <div class="code-label"><span>optimizers.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="mbt"><code>test "guide optimizer helpers" {
+  let sched0 = @moondl.warmup_cosine_schedule(0, 10, 100, 0.01)
+  let sched5 = @moondl.warmup_cosine_schedule(5, 10, 100, 0.01)
+  let sched10 = @moondl.warmup_cosine_schedule(10, 10, 100, 0.01)
+  let sched100 = @moondl.warmup_cosine_schedule(100, 10, 100, 0.01)
+  let clip = @moondl.clip_by_global_norm(max_norm=1.0)
+  let grads : Map[String, @jax_spec.Tensor] = {
+    "w": @jax_spec.Tensor::from_array([3.0, 4.0], shape=[2]),
+  }
+  let updates = @dl_opt.GradTransform::update(
+    clip,
+    grads,
+    @moondl.StateDict::empty(),
+    @moondl.OptState::new(),
+  )
+  let vals = updates.get("w").unwrap().to_doubles()
+  println("lr0=\{sched0} lr5=\{sched5} lr10=\{sched10} lr100=\{sched100} clipped_ok=\{(vals[0] - 0.6).abs() &lt; 1.0e-12 &amp;&amp; (vals[1] - 0.8).abs() &lt; 1.0e-12}")
+}</code></pre></div>
+          <pre class="output" data-lang="text">lr0=0 lr5=0.005 lr10=0.01 lr100=0 clipped_ok=true</pre>
+        </div>
+        <p>
+          <code>warmup_cosine_schedule</code> warms up linearly to 0.01 over the first ten steps, then follows a cosine to zero at the total step count; global-norm clipping scales [3, 4] to the unit-length [0.6, 0.8].
+        </p>
+      </section>
+
+      <section class="guide-section" id="export">
+        <div class="sec-no">07</div>
+        <h2>Checkpoints and export</h2>
+        <p>
+          <code>split</code> turns a module into named tensors that can be saved into a Safetensors container and loaded back by name. ONNX, GGUF and GGML exports are also available in memory, with no file conversion step.
+        </p>
+        <div class="code-wrap">
+          <div class="code-label"><span>export.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="mbt"><code>test "guide checkpoint and export" {
+  let model = @moondl.Linear::new(2, 2, seed=7UL)
+  let sd = @moondl.Module::split(model, prefix="")
+  let entries = sd.params()
+  let bytes = @dl_export.save_safetensors(
+    entries,
+    metadata=Map([("framework", "moondl")]),
+  )
+  let (loaded, meta) = @dl_export.load_safetensors(bytes[:])
+  let lw = loaded.get("weight").unwrap()
+  let t = @jax_spec.Tensor::from_array([1.0, 2.0, 3.0, 4.0], shape=[2, 2])
+  let ggml = @moondl.to_ggml_tensor(t, name="weight")
+  let onnx = @moondl.export_linear_onnx(name="linear", in_dim=2L, out_dim=2L)
+  let _gguf = @moondl.build_gguf_file()
+  println("meta_ok=\{meta.get("framework") == Some("moondl")} loaded_ok=\{lw.shape() == [2, 2]} bytes=\{bytes.length()} ggml=\{ggml.n_elements()} onnx_nodes=\{onnx.graph.unwrap().node.length()}")
+}</code></pre></div>
+          <pre class="output" data-lang="text">meta_ok=true loaded_ok=true bytes=216 ggml=4 onnx_nodes=1</pre>
+        </div>
+        <figure class="guide-fig">
+          <svg viewBox="0 0 760 190" fill="none" aria-label="Checkpoint and export schematic">
+            <g class="s-ink" stroke-width="1.1">
+              <rect x="0" y="42" width="120" height="44" class="f-bg"/>
+              <rect x="190" y="42" width="150" height="44" class="f-bg"/>
+              <rect x="410" y="42" width="150" height="44" class="f-bg"/>
+              <rect x="630" y="42" width="130" height="44" class="f-bg" stroke="var(--accent)"/>
+            </g>
+            <g class="s-muted" stroke-width="1.1">
+              <path d="M120 64h64M340 64h64M560 64h64"/>
+              <path d="M178 60l6 4-6 4M398 60l6 4-6 4M618 60l6 4-6 4"/>
+              <path d="M265 86V126H620"/>
+              <path d="M614 122l6 4-6 4"/>
+            </g>
+            <text class="art-strong" x="10" y="60">StateDict</text>
+            <text class="art-text" x="10" y="76">0.weight · 0.bias</text>
+            <text class="art-strong" x="202" y="60">safe tensors</text>
+            <text class="art-text" x="202" y="76">F64 bytes + metadata</text>
+            <text class="art-strong" x="422" y="60">load</text>
+            <text class="art-text" x="422" y="76">named tensors</text>
+            <text class="art-strong" x="642" y="60">merge(model)</text>
+            <text class="art-text" x="642" y="76">structure restored</text>
+            <path d="M0 106H760" class="s-line"/>
+            <text class="art-text" x="0" y="130">side exits</text>
+            <g class="s-ink" stroke-width="1.1">
+              <rect x="90" y="116" width="152" height="24" class="f-bg"/>
+              <rect x="270" y="116" width="132" height="24" class="f-bg"/>
+              <rect x="430" y="116" width="152" height="24" class="f-bg"/>
+            </g>
+            <text class="art-text" x="100" y="132">to_ggml_tensor → GGML</text>
+            <text class="art-text" x="280" y="132">build_gguf_file → GGUF</text>
+            <text class="art-text" x="440" y="132">export_linear_onnx → ONNX</text>
+            <text class="art-text" x="0" y="172">the same split() bookkeeping is used by checkpoints and export</text>
+          </svg>
+          <figcaption class="fig-cap"><span>Fig. C — checkpoints and export share the split paths</span><span>safetensors · ONNX · GGUF · GGML</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="guide-section" id="distributed">
+        <div class="sec-no">08</div>
+        <h2>Distributed helpers</h2>
+        <p>
+          <code>MeshSpec</code> describes data, tensor, pipeline and expert parallel axes; helpers cover gradient averaging, parameter sharding and the 1F1B event sequence.
+        </p>
+        <div class="code-wrap">
+          <div class="code-label"><span>distributed.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="mbt"><code>test "guide distributed helpers" {
+  let mesh = @moondl.MeshSpec::new(dp=2, tp=2, pp=1, ep=1)
+  let mean = @moondl.all_reduce_mean([
+    @jax_spec.Tensor::scalar(2.0),
+    @jax_spec.Tensor::scalar(4.0),
+  ])
+  let plan = @moondl.pp_1f1b_schedule(2, 2)
+  let shards = @moondl.zero_shard_params([1.0, 2.0, 3.0, 4.0], 2)
+  println("world=\{mesh.world_size()} mean=\{mean.item()} events=\{plan.length()} shards_ok=\{shards.length() == 2}")
+}</code></pre></div>
+          <pre class="output" data-lang="text">world=4 mean=3 events=8 shards_ok=true</pre>
+        </div>
+      </section>
+
+      <section class="guide-section" id="science">
+        <div class="sec-no">09</div>
+        <h2>Generative and scientific blocks</h2>
+        <p>
+          Generative models, liquid networks, spiking neurons and scientific operators are equally reachable as a module or a single function call.
+        </p>
+        <div class="code-wrap">
+          <div class="code-label"><span>science.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+          <div class="code-block"><pre data-lang="mbt"><code>test "guide generative and scientific blocks" {
+  let scheduler = @moondl.DdpmScheduler::new(num_steps=10)
+  let noisy = scheduler.add_noise(
+    @jax_spec.Tensor::ones([1, 2]),
+    @jax_spec.Tensor::zeros([1, 2]),
+    2,
+  )
+  let cfc = @moondl.CfcCell::new(2, 3)
+  let _ = @moondl.Module::forward(cfc, @jax_spec.Tensor::ones([1, 2]))
+  let lif = @moondl.LifNeuron::new()
+  let (_, spikes) = lif.step(
+    @jax_spec.Tensor::zeros([1, 2]),
+    @jax_spec.Tensor::ones([1, 2]),
+  )
+  let spectral = @moondl.SpectralConv1d::new(modes=2)
+  let fno = spectral.forward(@jax_spec.Tensor::ones([1, 4]))
+  println("ddpm_ok=\{noisy.shape() == [1, 2]} lif_ok=\{spikes.shape() == [1, 2]} fno_ok=\{fno.shape() == [1, 4]}")
+}</code></pre></div>
+          <pre class="output" data-lang="text">ddpm_ok=true lif_ok=true fno_ok=true</pre>
+        </div>
+        <div class="links" style="margin-top:30px">
+          <a class="tlink" href="showcase.html">Train a network in the workbench <span>→</span></a>
+          <a class="tlink quiet" href="api.html">Browse the full API reference</a>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer wrap">
+  <span><b>moondl</b> — moonbitstack</span>
+  <span class="f-links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="showcase.html">Workbench</a>
+    <a href="https://github.com/moonbitstack/moondl" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://mooncakes.io/docs/moonbitstack/moondl" target="_blank" rel="noopener">mooncakes ↗</a>
+  </span>
+  <span>Apache-2.0 · Instrument Sans · IBM Plex Mono</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench — moondl</title>
+<meta name="description" content="Assemble a moondl network layer by layer, switch between Sequential and Functional views, train it in the browser and watch the real cross-entropy loss curve.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cpath%20d='M31%207.5c-10.8%200-19%207.9-19%2018.2%200%209.9%207.7%2017.6%2017.8%2017.6%209.3%200%2016.4-6.5%2016.4-15.4%200-7.3-4.9-12.4-11.6-12.4-6.1%200-10.4%204.1-10.4%209.4%200%204.7%203.5%207.9%207.9%207.9%203.8%200%206.6-2.4%206.6-5.8%200-2.9-2-4.8-4.8-4.8'%20fill='none'%20stroke='%23131313'%20stroke-width='4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='45.3'%20cy='29.3'%20r='4.6'%20fill='%232b4ed6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+<script type="module" src="assets/workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header wrap">
+  <a class="brand" href="index.html" aria-label="moondl home">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M31 7.5c-10.8 0-19 7.9-19 18.2 0 9.9 7.7 17.6 17.8 17.6 9.3 0 16.4-6.5 16.4-15.4 0-7.3-4.9-12.4-11.6-12.4-6.1 0-10.4 4.1-10.4 9.4 0 4.7 3.5 7.9 7.9 7.9 3.8 0 6.6-2.4 6.6-5.8 0-2.9-2-4.8-4.8-4.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="45.3" cy="29.3" r="3.1" fill="var(--accent)"/>
+    </svg>
+    <span class="word">moondl</span>
+  </a>
+  <nav class="mainnav" aria-label="Primary">
+    <a href="index.html">Overview</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="showcase.html" aria-current="page">Workbench</a>
+    <a href="https://github.com/moonbitstack/moondl" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+  <div class="tools">
+    <button class="tool theme-btn" id="theme-btn" type="button" aria-label="Toggle light and dark theme" aria-pressed="false"><span class="theme-dot"></span><span id="theme-name">Light</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero wrap">
+    <span class="tag">Workbench · compiled to the browser</span>
+    <h1>Stack a layer,<br><b>run a step.</b></h1>
+    <p class="lede">
+      Start from a preset, add or remove layers, switch between the Sequential and Functional views, tune the optimizer and learning rate, then train. The schematic, loss curve and summary are all returned live by the MoonBit bundle.
+    </p>
+    <p class="lede" style="margin-top:14px">
+      The engine on this page comes from <code>src/examples/browser/</code>, compiled by the Docs workflow to <code>docs/engine/moondl.js</code>; no library logic is re-implemented in JavaScript and no curve data is hard-coded.
+    </p>
+  </section>
+
+  <section class="section wrap" style="padding-top:0;border-top:0">
+    <div class="workbench" data-workbench="full">
+      <div class="builder">
+        <div class="ctl-group">
+          <div class="ctl-label"><span>Preset</span><b data-family-label>MLP</b></div>
+          <div class="seg" data-presets role="tablist" aria-label="Presets"></div>
+        </div>
+        <div class="ctl-group">
+          <div class="ctl-label"><span>Representation</span></div>
+          <div class="seg" data-modes role="tablist" aria-label="Representation">
+            <button class="on" type="button" data-mode="sequential" role="tab" aria-selected="true">Sequential</button>
+            <button type="button" data-mode="functional" role="tab" aria-selected="false">Functional</button>
+          </div>
+        </div>
+        <div class="ctl-group">
+          <div class="ctl-label"><span>Optimizer</span></div>
+          <div class="seg" data-opts role="tablist" aria-label="Optimizer">
+            <button class="on" type="button" data-opt="adamw" role="tab" aria-selected="true">AdamW</button>
+            <button type="button" data-opt="sgd" role="tab" aria-selected="false">SGD · momentum 0.9</button>
+          </div>
+        </div>
+        <div class="ctl-group">
+          <div class="ctl-label"><span>Learning rate</span><b data-lr-out>0.050</b></div>
+          <div class="range-row">
+            <input type="range" data-lr min="0.001" max="0.5" step="0.001" value="0.05" aria-label="Learning rate">
+            <div class="range-val"><input type="number" data-lr-num min="0.001" max="0.5" step="0.001" value="0.05" aria-label="Learning rate value"></div>
+          </div>
+        </div>
+        <div class="ctl-group">
+          <div class="ctl-label"><span>Steps</span><b data-steps-out>48</b></div>
+          <div class="range-row">
+            <input type="range" data-steps min="4" max="120" step="1" value="48" aria-label="Training steps">
+            <div class="range-val"><input type="number" data-steps-num min="4" max="120" step="1" value="48" aria-label="Training steps value"></div>
+          </div>
+        </div>
+        <div class="ctl-group">
+          <div class="ctl-label"><span>Layer stack</span><span data-width>width 2</span></div>
+          <div class="stack-list" data-stack></div>
+          <div class="palette" data-palette aria-label="Add layer"></div>
+          <div class="param-row" aria-label="Layer parameters">
+            <label><span>out</span><input type="number" data-p-out value="8" min="1" max="64" aria-label="Linear width"></label>
+            <label><span>degree</span><input type="number" data-p-degree value="4" min="1" max="8" aria-label="KAN degree"></label>
+            <label><span>state</span><input type="number" data-p-state value="4" min="1" max="16" aria-label="Mamba state"></label>
+            <label><span>rate</span><input type="number" data-p-rate value="0.1" min="0" max="0.85" step="0.05" aria-label="Dropout rate"></label>
+          </div>
+        </div>
+        <div class="stage-actions" style="margin-top:26px">
+          <button class="step-btn" type="button" data-run><span>Train</span> <span>→</span></button>
+          <button class="step-btn" type="button" data-parity style="border-color:var(--line)"><span>Compare views</span></button>
+          <span class="status-line" data-status></span>
+        </div>
+        <noscript><p class="hint">Enable JavaScript to build and train models in this workbench.</p></noscript>
+      </div>
+
+      <div class="stage">
+        <div class="viz-wrap">
+          <div class="b-cap" data-viz-cap>Sequential — 3 layers</div>
+          <svg class="viz-svg" data-viz viewBox="0 0 560 150" aria-label="Model schematic"></svg>
+        </div>
+        <div class="plot-head">
+          <span class="big" data-loss>—</span>
+          <span class="meta" data-meta>Cross-entropy<br>steps 0 / 48</span>
+        </div>
+        <svg class="plot-main" data-plot viewBox="0 0 560 206" aria-label="Training loss curve"></svg>
+        <div class="summary-box">
+          <div class="b-cap">Model summary</div>
+          <pre data-summary></pre>
+        </div>
+        <div class="parity" data-parity-out role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <div>
+        <span class="tag">What happens when you press Train</span>
+        <h2>A real path,<br><b>from config to curve.</b></h2>
+      </div>
+      <p>The workbench only collects control state and draws. Model construction, forward pass, backward pass, updates and loss computation all happen inside the compiled MoonBit engine.</p>
+    </div>
+    <figure class="fig" style="margin-top:0;border-top:0;padding-top:0">
+      <svg viewBox="0 0 1120 190" fill="none" aria-label="Engine pipeline schematic">
+        <g class="s-ink" stroke-width="1.1">
+          <rect x="0" y="42" width="170" height="62" class="f-bg"/>
+          <rect x="242" y="42" width="190" height="62" class="f-bg"/>
+          <rect x="504" y="42" width="210" height="62" class="f-bg"/>
+          <rect x="786" y="42" width="170" height="62" class="f-bg"/>
+          <rect x="1028" y="60" width="88" height="26" class="f-bg" stroke="var(--accent)"/>
+        </g>
+        <g class="s-muted" stroke-width="1.1">
+          <path d="M170 73h64M432 73h64M714 73h64M956 73h64"/>
+          <path d="M228 69l6 4-6 4M492 69l6 4-6 4M774 69l6 4-6 4M1016 69l6 4-6 4"/>
+        </g>
+        <text class="art-strong" x="14" y="68">config JSON</text>
+        <text class="art-text" x="14" y="86">mode · layers · lr · steps</text>
+        <text class="art-strong" x="256" y="68">build model</text>
+        <text class="art-text" x="256" y="86">Linear · GELU · Mamba · KAN</text>
+        <text class="art-strong" x="518" y="68">Trainer::fit</text>
+        <text class="art-text" x="518" y="86">forward → grad → AdamW</text>
+        <text class="art-strong" x="800" y="68">result JSON</text>
+        <text class="art-text" x="800" y="86">losses · accuracy · summary</text>
+        <text class="art-text" x="1042" y="77" style="fill:var(--accent)">SVG plot</text>
+        <text class="art-text" x="0" y="150">src/examples/browser/engine.mbt</text>
+        <text class="art-text" x="1120" y="150" text-anchor="end">moon build --target js --release → docs/engine/moondl.js</text>
+      </svg>
+      <figcaption class="fig-cap"><span>Fig. 05 — workbench pipeline</span><span>engine_run · engine_compare · engine_catalog</span></figcaption>
+    </figure>
+  </section>
+</main>
+
+<footer class="site-footer wrap">
+  <span><b>moondl</b> — moonbitstack</span>
+  <span class="f-links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="showcase.html">Workbench</a>
+    <a href="https://github.com/moonbitstack/moondl" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://mooncakes.io/docs/moonbitstack/moondl" target="_blank" rel="noopener">mooncakes ↗</a>
+  </span>
+  <span>Apache-2.0 · Instrument Sans · IBM Plex Mono</span>
+</footer>
+</body>
+</html>

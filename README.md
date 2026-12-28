@@ -1,6 +1,28 @@
-# moondl
+<p align="center">
+  <a href="https://moonbitstack.github.io/moondl/">
+    <img src="docs/assets/logo.svg" width="72" height="72" alt="moondl logo">
+  </a>
+</p>
 
-Isomorphic deep learning framework in MoonBit built over `moonjax` and `moonggml` (OOP `Module`, pure `split`/`merge`, `Functional` DAG with lazy `build`, `nn`/`ssm`/`kan`/`gen`/`lnn`/`snn`/`sci` layers, composable `opt` transforms, `Trainer`, 6D `dist` helpers, and `moononnx`/`moongguf`/`moonsft`/`moonggml` export).
+<h1 align="center">moondl</h1>
+
+<p align="center">Isomorphic deep learning framework in MoonBit: one module, three views, a full spectrum of layers, stateless optimizers, hybrid parallelism and deployment export.</p>
+
+<p align="center">
+  <a href="https://moonbitstack.github.io/moondl/"><b>Home</b></a> ·
+  <a href="https://moonbitstack.github.io/moondl/guide.html"><b>Guide</b></a> ·
+  <a href="https://moonbitstack.github.io/moondl/api.html"><b>API</b></a> ·
+  <a href="https://moonbitstack.github.io/moondl/showcase.html"><b>Workbench</b></a> ·
+  <a href="https://mooncakes.io/docs/moonbitstack/moondl"><b>mooncakes</b></a>
+</p>
+
+## What it does
+
+- **Isomorphic modules.** A network built as stateful OOP, as pure `split`/`merge` functions over a `StateDict` of `Param` / `State` / `Rng` slots, or as a `Functional` symbolic DAG with lazy `build(in_shape)` shares the same parameters and produces bit-identical results.
+- **Layer families.** Dense, convolutional, attention, mixture-of-experts, state-space, Kolmogorov–Arnold, generative, liquid, spiking, scientific and vision/language architecture blocks implement one module contract.
+- **Stateless training.** `GradTransform` values (`sgd`, `adamw`, `lion`, `muon`, `clip_by_global_norm`, `warmup_cosine_schedule`, PEFT adapters) compose freely; a hand-written `train_step` matches `Trainer::fit` exactly.
+- **Data, distribution and export.** `TensorDataset` / `DataLoader` batching and mixing, six-axis distributed helpers, quantisation/compression utilities and in-memory Safetensors, ONNX, GGUF and GGML bridges.
+- **Four targets.** `wasm`, `wasm-gc`, `js` and `native` are all supported.
 
 ## Packages
 
@@ -28,6 +50,33 @@ test "readme quick start" {
 }
 ```
 
+## Three views of one module
+
+```moonbit
+import {
+  "moonbitstack/moondl",
+  "moonbitstack/moonjax/spec" @jax_spec,
+}
+```
+
+```mbt
+test "readme three views" {
+  let seq = @moondl.Sequential::new([
+    @moondl.layer(@moondl.Linear::new(2, 3, seed=7UL)),
+    @moondl.layer(@moondl.Linear::new(3, 2, seed=8UL)),
+  ])
+  let x = @jax_spec.Tensor::from_array([1.0, 2.0, -1.0, 0.5], shape=[2, 2])
+  let a = @moondl.Module::forward(seq, x)
+  let sd = @moondl.Module::split(seq, prefix="")
+  let b = @moondl.apply_pure(seq, sd, x)
+  assert_eq(a.to_doubles(), b.to_doubles())
+  let graph = @moondl.Functional::new()
+  let _ = graph.add_node("fc1", @moondl.layer(@moondl.Linear::new(2, 3, seed=7UL)))
+  let _ = graph.add_node("fc2", @moondl.layer(@moondl.Linear::new(3, 2, seed=8UL)))
+  assert_eq(graph.build([2, 2]), [2, 2])
+}
+```
+
 ## Consistency
 
 | Operator / Loop | Reference | Max Error |
@@ -42,7 +91,7 @@ test "readme quick start" {
 
 ## Conformance
 
-- Automated verification runs on `ubuntu-26.04`, `macos-26`, and `windows-2025` for `wasm`, `wasm-gc`, `js`, and `native` (51 tests across all 4 targets), with `src/laws` formally proved by `moon prove src/laws` and cross-checked against PyTorch 2.11.0 (`scripts/verify_dl_ref.py`).
+- Automated verification runs on `ubuntu-26.04`, `macos-26`, and `windows-2025` for `wasm`, `wasm-gc`, `js`, and `native` (60 tests across all 4 targets), with `src/laws` formally proved by `moon prove src/laws` and cross-checked against PyTorch 2.11.0 (`scripts/verify_dl_ref.py`).
 
 ## Licence
 

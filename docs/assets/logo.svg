@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="t">
+  <title id="t">moondl</title>
+  <style>
+    .ribbon { stroke: #131313; }
+    .node { fill: #2b4ed6; }
+    @media (prefers-color-scheme: dark) {
+      .ribbon { stroke: #ebebe6; }
+      .node { fill: #8aa0ff; }
+    }
+  </style>
+  <!-- One continuous silky stroke: a coiled shell of three turns, negative space in
+       the counter, and a single signal node where the curve meets its outer orbit. -->
+  <path class="ribbon" d="M31 7.5c-10.8 0-19 7.9-19 18.2 0 9.9 7.7 17.6 17.8 17.6 9.3 0 16.4-6.5 16.4-15.4 0-7.3-4.9-12.4-11.6-12.4-6.1 0-10.4 4.1-10.4 9.4 0 4.7 3.5 7.9 7.9 7.9 3.8 0 6.6-2.4 6.6-5.8 0-2.9-2-4.8-4.8-4.8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="node" cx="45.3" cy="29.3" r="3.1"/>
+</svg>
