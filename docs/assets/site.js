@@ -107,7 +107,7 @@
     var resolved = resolveTheme();
     root.dataset.theme = resolved;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", resolved === "dark" ? "#0d0d0e" : "#fcfcfa");
+    if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b0d12" : "#f8faff");
     if (themeName) themeName.textContent = resolved === "dark" ? "Dark" : "Light";
     if (themeBtn) {
       themeBtn.setAttribute(
@@ -222,13 +222,13 @@
         pkgTargets[j].link.classList.toggle("active", on);
         if (on) {
           pkgTargets[j].link.setAttribute("aria-current", "true");
-          // Keep the current package in view inside the tall sidebar, unless
-          // the reader is browsing the list themselves.
-          if (nav && !navHovered && window.innerWidth > 980) {
+          // Keep the current package pill in view inside the horizontal bar,
+          // unless the reader is scrolling the bar themselves.
+          if (nav && !navHovered) {
             var nr = nav.getBoundingClientRect();
             var lr = pkgTargets[j].link.getBoundingClientRect();
-            if (lr.top < nr.top + 12 || lr.bottom > nr.bottom - 12) {
-              nav.scrollTop += lr.top - nr.top - nr.height / 2 + lr.height / 2;
+            if (lr.left < nr.left + 12 || lr.right > nr.right - 12) {
+              nav.scrollLeft += lr.left - nr.left - nr.width / 2 + lr.width / 2;
             }
           }
         } else {

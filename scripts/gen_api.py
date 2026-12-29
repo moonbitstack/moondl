@@ -402,8 +402,8 @@ def render_item(item: dict, docs: dict[str, str], anchor: str, label: str | None
     name_attr = html.escape(item["name"], quote=True)
     return (
         f'<article class="api-item" id="{anchor}">\n'
-        f'<div class="sig">{kw_html(sig)}<a class="anchor" href="#{anchor}" aria-label="Link to {name_attr}">#</a></div>\n'
-        f"{doc_html}\n"
+        f'<div class="api-ledger-sig"><div class="sig">{kw_html(sig)}<a class="anchor" href="#{anchor}" aria-label="Link to {name_attr}">#</a></div></div>\n'
+        f'<div class="api-ledger-desc">{doc_html}</div>\n'
         f"</article>"
     )
 
@@ -444,14 +444,23 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
             if not doc:
                 missing.append(f"{model['package']}::{tname}")
             out.append(f'<section class="api-type" id="type-{pkg_slug}-{slug(tname)}">')
+            out.append('<div class="api-ledger">')
+            out.append('<div class="api-ledger-sig">')
             out.append(
                 f'<div class="type-head"><h3>{esc(tname)}</h3><span class="kind">{esc(t["kind"])}</span>'
                 f'<a class="anchor" href="#type-{pkg_slug}-{slug(tname)}" aria-label="Link to {esc(tname)}">#</a></div>'
             )
             out.append(f'<div class="sig">{kw_html(t["first"].strip())}</div>')
+            out.append(render_members(t["body"]))
+            out.append("</div>")
+            out.append('<div class="api-ledger-desc">')
             if doc:
                 out.append(f'<div class="doc">{md_to_html(doc)}</div>')
-            out.append(render_members(t["body"]))
+            impls = [im for im in model["impls"] if re.search(rf"\bfor\s+{re.escape(tname)}\b", im["text"])]
+            if impls:
+                out.append('<div class="impl-list">' + "".join(f"<span>{kw_html(im['text'])}</span>" for im in impls) + "</div>")
+            out.append("</div>")
+            out.append("</div>")
             for m in t.get("methods", []):
                 mdoc = doc_of(m, docs)
                 if not mdoc:
@@ -459,9 +468,6 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
                 out.append('<div class="method-list"><div class="mlabel">Methods</div>')
                 out.append(render_item(m, docs, f'm-{pkg_slug}-{slug(m["name"])}'))
                 out.append("</div>")
-            impls = [im for im in model["impls"] if re.search(rf"\bfor\s+{re.escape(tname)}\b", im["text"])]
-            if impls:
-                out.append('<div class="impl-list">' + "".join(f"<span>{kw_html(im['text'])}</span>" for im in impls) + "</div>")
             out.append("</section>")
 
     if model["errors"]:
@@ -472,14 +478,20 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
             if not doc:
                 missing.append(f"{model['package']}::{ename}")
             out.append(f'<section class="api-type" id="err-{pkg_slug}-{slug(ename)}">')
+            out.append('<div class="api-ledger">')
+            out.append('<div class="api-ledger-sig">')
             out.append(
                 f'<div class="type-head"><h3>{esc(ename)}</h3><span class="kind">suberror</span>'
                 f'<a class="anchor" href="#err-{pkg_slug}-{slug(ename)}" aria-label="Link to {esc(ename)}">#</a></div>'
             )
             out.append(f'<div class="sig">{kw_html(e["first"].strip())}</div>')
+            out.append(render_members(e["body"]))
+            out.append("</div>")
+            out.append('<div class="api-ledger-desc">')
             if doc:
                 out.append(f'<div class="doc">{md_to_html(doc)}</div>')
-            out.append(render_members(e["body"]))
+            out.append("</div>")
+            out.append("</div>")
             for m in e.get("methods", []):
                 out.append('<div class="method-list"><div class="mlabel">Methods</div>')
                 out.append(render_item(m, docs, f'm-{pkg_slug}-{slug(m["name"])}'))
@@ -500,16 +512,22 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
             if not doc:
                 missing.append(f"{model['package']}::{tr['name']}")
             out.append(f'<section class="api-type" id="trait-{pkg_slug}-{slug(tr["name"])}">')
+            out.append('<div class="api-ledger">')
+            out.append('<div class="api-ledger-sig">')
             out.append(
                 f'<div class="type-head"><h3>{esc(tr["name"])}</h3><span class="kind">trait</span>'
                 f'<a class="anchor" href="#trait-{pkg_slug}-{slug(tr["name"])}" aria-label="Link to {esc(tr["name"])}">#</a></div>'
             )
             out.append(f'<div class="sig">{kw_html(tr["first"].strip())}</div>')
-            if doc:
-                out.append(f'<div class="doc">{md_to_html(doc)}</div>')
             if tr["body"]:
                 sigs = "".join(f"<div>{kw_html(ln.strip())}</div>" for ln in tr["body"] if ln.strip() and not ln.strip().startswith("//"))
                 out.append(f'<div class="trait-sigs">{sigs}</div>')
+            out.append("</div>")
+            out.append('<div class="api-ledger-desc">')
+            if doc:
+                out.append(f'<div class="doc">{md_to_html(doc)}</div>')
+            out.append("</div>")
+            out.append("</div>")
             out.append("</section>")
 
     if model["usings"]:
@@ -521,22 +539,11 @@ def render_package(pkg_slug: str, model: dict, docs: dict[str, str], missing: li
 
 
 def render_sidebar(packages: list[tuple[str, dict]]) -> str:
-    out = ['<nav class="api-nav" aria-label="API contents">']
+    out = ['<nav class="api-nav" aria-label="Packages">']
     for pkg_slug, model in packages:
         alias = model["package"].split("/")[-1]
-        out.append('<div class="group">')
-        out.append(f'<a class="pkg" href="#pkg-{pkg_slug}">{"moondl" if alias == "moondl" else "@" + esc(alias)}</a>')
-        for tname in sorted(model["types"]):
-            out.append(f'<a href="#type-{pkg_slug}-{slug(tname)}">{esc(tname)}</a>')
-        for ename in sorted(model["errors"]):
-            out.append(f'<a href="#err-{pkg_slug}-{slug(ename)}">{esc(ename)}</a>')
-        for tr in model["traits"]:
-            out.append(f'<a href="#trait-{pkg_slug}-{slug(tr["name"])}">{esc(tr["name"])}</a>')
-        if model["functions"]:
-            out.append(f'<a href="#fn-{pkg_slug}">Functions</a>')
-        if model["usings"]:
-            out.append(f'<a href="#using-{pkg_slug}">Re-exports</a>')
-        out.append("</div>")
+        label = "moondl" if alias == "moondl" else "@" + esc(alias)
+        out.append(f'<a class="pkg" href="#pkg-{pkg_slug}">{label}</a>')
     out.append("</nav>")
     return "\n".join(out)
 
@@ -577,7 +584,7 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fcfcfa">
+<meta name="theme-color" content="#f8faff">
 <script>
 /* Resolve the initial theme before first paint: stored choice, else the system
    scheme. site.js keeps the toggle and label in sync afterwards. */
@@ -591,7 +598,7 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
     if (meta) {{
       meta.setAttribute(
         "content",
-        document.documentElement.dataset.theme === "dark" ? "#0d0d0e" : "#fcfcfa",
+        document.documentElement.dataset.theme === "dark" ? "#0b0d12" : "#f8faff",
       );
     }}
   }} catch (e) {{}}
@@ -617,12 +624,14 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
     <p class="lede">Generated from each package's <code>pkg.generated.mbti</code> and the source's own <code>///</code> documentation comments. Grouped by package: types with their methods, errors, functions, traits and re-exports.</p>
   </section>
   <section class="wrap api-layout">
-    {sidebar}
-    <div class="api-body">
+    <div class="api-controls">
+      {sidebar}
       <div class="api-search-row">
         <input class="api-search" id="api-search" type="search" placeholder="Filter types, functions and traits…" aria-label="Filter the API reference" autocomplete="off">
         <kbd class="api-kbd" aria-hidden="true">/</kbd>
       </div>
+    </div>
+    <div class="api-body">
       <p class="api-empty" id="api-empty" hidden>No public item matches that filter.</p>
 {body}
     </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fcfcfa">
+<meta name="theme-color" content="#f8faff">
 <script>
 /* Resolve the initial theme before first paint: stored choice, else the system
    scheme. site.js keeps the toggle and label in sync afterwards. */
@@ -17,7 +17,7 @@
     if (meta) {
       meta.setAttribute(
         "content",
-        document.documentElement.dataset.theme === "dark" ? "#0d0d0e" : "#fcfcfa",
+        document.documentElement.dataset.theme === "dark" ? "#0b0d12" : "#f8faff",
       );
     }
   } catch (e) {}
@@ -87,38 +87,48 @@
         <text class="art-text" x="16" y="408">0</text>
         <text class="art-text" x="424" y="408" text-anchor="end">forward / split / merge / build</text>
         <!-- one sweeping line through three forms -->
-        <path d="M42 342 C104 330 142 268 184 200 C224 134 268 78 340 60 C366 54 390 56 410 68" class="s-ink" stroke-width="1.3" stroke-linecap="round" data-draw/>
+        <path d="M42 342 C108 326 138 268 176 206 C212 146 258 106 332 96 C362 92 388 100 408 116" class="s-ink" stroke-width="1.3" stroke-linecap="round" data-draw/>
         <!-- node 1: stateful stack -->
         <g class="s-ink" stroke-width="1.1">
-          <rect x="26" y="318" width="34" height="12"/>
-          <rect x="26" y="336" width="34" height="12"/>
-          <rect x="26" y="354" width="34" height="12"/>
+          <rect x="26" y="318" width="34" height="12" class="f-bg"/>
+          <rect x="26" y="336" width="34" height="12" class="f-bg"/>
+          <rect x="26" y="354" width="34" height="12" class="f-bg"/>
         </g>
         <circle cx="42" cy="342" r="3.6" class="f-accent"/>
         <!-- node 2: split / merge -->
         <g class="s-ink" stroke-width="1.1">
-          <circle cx="184" cy="200" r="16" class="f-bg"/>
-          <path d="M176 200h16M184 192v16" class="s-muted"/>
+          <circle cx="176" cy="206" r="16" class="f-bg"/>
+          <path d="M168 206h16M176 198v16" class="s-muted"/>
         </g>
-        <circle cx="184" cy="200" r="2.6" class="f-muted"/>
+        <circle cx="176" cy="206" r="2.6" class="f-muted"/>
         <!-- node 3: symbolic graph -->
         <g class="s-ink" stroke-width="1.1">
-          <circle cx="340" cy="60" r="11" class="f-bg"/>
-          <circle cx="388" cy="88" r="11" class="f-bg"/>
-          <path d="M350 64l26 17" class="s-muted"/>
+          <circle cx="332" cy="96" r="11" class="f-bg"/>
+          <circle cx="384" cy="128" r="11" class="f-bg"/>
+          <path d="M342 102l32 20" class="s-muted"/>
         </g>
-        <circle cx="410" cy="68" r="3.8" class="f-accent"/>
+        <circle cx="408" cy="116" r="3.8" class="f-accent"/>
         <!-- annotations -->
-        <text class="art-strong" x="24" y="44">01 — STATEFUL</text>
-        <text class="art-text" x="24" y="60">modules hold tensors</text>
-        <text class="art-strong" x="150" y="258">02 — PURE</text>
-        <text class="art-text" x="150" y="274">split → StateDict → merge</text>
-        <text class="art-strong" x="306" y="44">03 — SYMBOLIC</text>
-        <text class="art-text" x="282" y="128">build(in_shape)</text>
+        <text class="art-strong" x="24" y="42">01 — STATEFUL</text>
+        <text class="art-text" x="24" y="58">modules hold tensors</text>
+        <text class="art-strong" x="212" y="218">02 — PURE</text>
+        <text class="art-text" x="212" y="234">split → StateDict → merge</text>
+        <text class="art-strong" x="292" y="42">03 — SYMBOLIC</text>
+        <text class="art-text" x="292" y="58">build(in_shape)</text>
       </svg>
       <div class="fig-cap"><span>Fig. 01 — one module, three views</span><span>same seed · same weights</span></div>
     </div>
   </section>
+
+  <div class="wrap">
+    <div class="colophon-strip" aria-label="Core architecture summary">
+      <span class="c-item"><b>3</b> representations — stateful · split/merge · symbolic</span>
+      <span class="c-sep" aria-hidden="true">|</span>
+      <span class="c-item"><b>4</b> targets — wasm · wasm-gc · js · native</span>
+      <span class="c-sep" aria-hidden="true">|</span>
+      <span class="c-item"><b>0</b> lines rewritten in JS</span>
+    </div>
+  </div>
 
   <section class="section wrap" id="views">
     <div class="section-head">
@@ -150,71 +160,74 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       </div>
     </div>
     <figure class="fig">
-      <svg viewBox="0 0 1120 240" fill="none" aria-label="Isomorphism schematic between OOP, StateDict and Functional views">
+      <svg viewBox="0 0 1120 236" fill="none" aria-label="Isomorphism schematic between OOP, StateDict and Functional views">
         <!-- panel 1: OOP -->
-        <text class="art-strong" x="0" y="16">01 · OOP</text>
-        <text class="art-text" x="0" y="32">model.forward(x)</text>
+        <text class="art-strong" x="0" y="18">01 · OOP</text>
+        <text class="art-text" x="0" y="34">model.forward(x)</text>
         <g class="s-ink" stroke-width="1.1">
-          <rect x="14" y="60" width="98" height="24" class="f-bg"/>
-          <rect x="30" y="78" width="98" height="24" class="f-bg"/>
-          <rect x="46" y="96" width="98" height="24" class="f-bg"/>
+          <rect x="8" y="56" width="132" height="28" rx="2" class="f-bg"/>
+          <rect x="26" y="88" width="132" height="28" rx="2" class="f-bg"/>
+          <rect x="44" y="120" width="132" height="28" rx="2" class="f-bg"/>
         </g>
-        <text class="art-text" x="24" y="76">Linear 2→8</text>
-        <text class="art-text" x="40" y="94">Dropout</text>
-        <text class="art-text" x="56" y="112">Linear 8→2</text>
-        <path d="M158 132 V72" class="s-accent" stroke-width="1.1"/>
-        <path d="M154 77l4-6 4 6" class="s-accent" stroke-width="1.1"/>
-        <text class="art-strong" x="170" y="96">forward</text>
-        <text class="art-text" x="170" y="112">Sequential</text>
+        <text class="art-text" x="20" y="74">Linear 2→8</text>
+        <text class="art-text" x="38" y="106">Dropout</text>
+        <text class="art-text" x="56" y="138">Linear 8→2</text>
+        <path d="M196 144 V66" class="s-accent" stroke-width="1.1"/>
+        <path d="M192 71l4-6 4 6" class="s-accent" stroke-width="1.1"/>
+        <text class="art-strong" x="210" y="100">forward</text>
+        <text class="art-text" x="210" y="116">Sequential</text>
         <!-- arrows between panels -->
         <g class="s-line-strong" stroke-width="1.1">
-          <path d="M300 96 H352"/>
-          <path d="M346 92l6 4-6 4"/>
-          <path d="M352 120 H300"/>
-          <path d="M306 116l-6 4 6 4"/>
+          <path d="M312 96 H364"/>
+          <path d="M358 92l6 4-6 4"/>
+          <path d="M364 122 H312"/>
+          <path d="M318 118l-6 4 6 4"/>
         </g>
-        <text class="art-strong" x="326" y="86" text-anchor="middle">split</text>
-        <text class="art-strong" x="326" y="142" text-anchor="middle">merge</text>
+        <text class="art-strong" x="338" y="84" text-anchor="middle">split</text>
+        <text class="art-strong" x="338" y="144" text-anchor="middle">merge</text>
         <!-- panel 2: StateDict -->
-        <text class="art-strong" x="404" y="16">02 · StateDict</text>
-        <text class="art-text" x="404" y="32">Param · State · Rng slots</text>
+        <text class="art-strong" x="408" y="18">02 · StateDict</text>
+        <text class="art-text" x="408" y="34">Param · State · Rng slots</text>
         <g class="s-ink" stroke-width="1.1">
-          <rect x="404" y="56" width="252" height="26" class="f-bg"/>
-          <rect x="404" y="86" width="252" height="26" class="f-bg"/>
-          <rect x="404" y="116" width="252" height="26" class="f-bg"/>
+          <rect x="408" y="56" width="252" height="28" rx="2" class="f-bg"/>
+          <rect x="408" y="88" width="252" height="28" rx="2" class="f-bg"/>
+          <rect x="408" y="120" width="252" height="28" rx="2" class="f-bg"/>
         </g>
-        <text class="art-text" x="416" y="73">0.weight</text>
-        <text class="art-text" x="644" y="73" text-anchor="end">[2, 8]</text>
-        <text class="art-text" x="416" y="103">0.bias</text>
-        <text class="art-text" x="644" y="103" text-anchor="end">[1, 8]</text>
-        <text class="art-text" x="416" y="133">2.weight</text>
-        <text class="art-text" x="644" y="133" text-anchor="end">[8, 2]</text>
+        <text class="art-text" x="422" y="74">0.weight</text>
+        <text class="art-text" x="646" y="74" text-anchor="end">[2, 8]</text>
+        <text class="art-text" x="422" y="106">0.bias</text>
+        <text class="art-text" x="646" y="106" text-anchor="end">[1, 8]</text>
+        <text class="art-text" x="422" y="138">2.weight</text>
+        <text class="art-text" x="646" y="138" text-anchor="end">[8, 2]</text>
         <!-- arrow 2 -->
         <g class="s-line-strong" stroke-width="1.1">
-          <path d="M712 96 H764"/>
-          <path d="M758 92l6 4-6 4"/>
+          <path d="M708 102 H766"/>
+          <path d="M760 98l6 4-6 4"/>
         </g>
-        <text class="art-strong" x="738" y="86" text-anchor="middle">apply_pure</text>
+        <text class="art-strong" x="737" y="88" text-anchor="middle">apply_pure</text>
         <!-- panel 3: Functional -->
-        <text class="art-strong" x="810" y="16">03 · Functional</text>
-        <text class="art-text" x="810" y="32">build([B, 2]) → [B, 2]</text>
+        <text class="art-strong" x="812" y="18">03 · Functional</text>
+        <text class="art-text" x="812" y="34">build([B, 2]) → [B, 2]</text>
+        <g class="s-muted" stroke-width="1.1">
+          <path d="M857 98 L924 77"/>
+          <path d="M962 77 L1035 98"/>
+          <path d="M857 108 L924 129"/>
+          <path d="M962 129 L1035 108"/>
+        </g>
         <g class="s-ink" stroke-width="1.1">
-          <circle cx="836" cy="98" r="15" class="f-bg"/>
-          <circle cx="936" cy="72" r="15" class="f-bg"/>
-          <circle cx="936" cy="124" r="15" class="f-bg"/>
-          <circle cx="1044" cy="98" r="15" class="f-bg"/>
+          <circle cx="840" cy="103" r="17" class="f-bg"/>
+          <circle cx="943" cy="72" r="18" class="f-bg"/>
+          <circle cx="943" cy="134" r="18" class="f-bg"/>
+          <circle cx="1052" cy="103" r="17" class="f-bg" stroke="var(--accent)"/>
         </g>
         <g class="art-text" text-anchor="middle">
-          <text x="836" y="102">x</text>
-          <text x="936" y="76">fc1</text>
-          <text x="936" y="128">act</text>
-          <text x="1044" y="102" style="fill:var(--accent)">y</text>
+          <text x="840" y="107">x</text>
+          <text x="943" y="76">fc1</text>
+          <text x="943" y="138">act</text>
+          <text x="1052" y="107" style="fill:var(--accent)">y</text>
         </g>
-        <g class="s-muted" stroke-width="1.1">
-          <path d="M851 92l70-16M951 78l78 16M951 118l78-16"/>
-        </g>
-        <text class="art-text" x="810" y="176">symbolic tensors · lazy shapes</text>
-        <text class="art-text" x="0" y="176">one parameter layout across all three views</text>
+        <text class="art-text" x="812" y="192">symbolic tensors · lazy shapes</text>
+        <text class="art-text" x="0" y="192">one parameter layout across all three views</text>
       </svg>
       <div class="fig-mobile">
         <div class="mfig-block">
@@ -258,7 +271,7 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       <p>Load, forward, loss, backward, a stateless chain of gradient transforms, and the merge back into the module. Every block has a name and can be replaced on its own.</p>
     </div>
     <figure class="fig flush">
-      <svg viewBox="0 0 1120 250" fill="none" aria-label="Training step schematic from data to export">
+      <svg viewBox="0 0 1120 278" fill="none" aria-label="Training step schematic from data to export">
         <defs>
           <marker id="arr" viewBox="0 0 9 9" refX="7" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
             <path d="M0 0 9 4.5 0 9z" fill="var(--muted)"/>
@@ -267,66 +280,64 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
             <path d="M0 0 9 4.5 0 9z" fill="var(--accent)"/>
           </marker>
         </defs>
+        <!-- dashed blue arc peaking well above GradTransform -->
+        <path d="M708 92 Q772 22 836 92" class="s-accent" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>
+        <text class="art-strong" x="772" y="24" text-anchor="middle" style="fill:var(--accent)">stateless chain</text>
+        <text class="art-text" x="772" y="42" text-anchor="middle">schedule → clip → transform</text>
         <!-- connectors between the nodes -->
         <g class="s-line-strong" stroke-width="1.1">
-          <path d="M106 120H218" marker-end="url(#arr)"/>
-          <path d="M280 120H392" marker-end="url(#arr)"/>
-          <path d="M454 120H566" marker-end="url(#arr)"/>
-          <path d="M628 120H740" marker-end="url(#arr)"/>
+          <path d="M106 148H218" marker-end="url(#arr)"/>
+          <path d="M280 148H392" marker-end="url(#arr)"/>
+          <path d="M454 148H566" marker-end="url(#arr)"/>
+          <path d="M628 148H740" marker-end="url(#arr)"/>
         </g>
-        <path d="M802 120H914" class="s-accent" stroke-width="1.2" marker-end="url(#arr-b)"/>
-        <path d="M976 120H1054" class="s-line-strong" stroke-width="1.1" marker-end="url(#arr)"/>
+        <path d="M802 148H914" class="s-accent" stroke-width="1.2" marker-end="url(#arr-b)"/>
+        <path d="M976 148H1054" class="s-line-strong" stroke-width="1.1" marker-end="url(#arr)"/>
         <!-- nodes -->
         <g class="s-ink" stroke-width="1.2">
-          <circle cx="76" cy="120" r="24" class="f-bg"/>
-          <circle cx="250" cy="120" r="24" class="f-bg"/>
-          <circle cx="424" cy="120" r="24" class="f-bg"/>
-          <circle cx="598" cy="120" r="24" class="f-bg"/>
-          <circle cx="772" cy="120" r="24" class="f-bg"/>
-          <circle cx="946" cy="120" r="24" class="f-bg"/>
-          <circle cx="1078" cy="120" r="13" class="f-bg" stroke="var(--accent)"/>
+          <circle cx="76" cy="148" r="24" class="f-bg"/>
+          <circle cx="250" cy="148" r="24" class="f-bg"/>
+          <circle cx="424" cy="148" r="24" class="f-bg"/>
+          <circle cx="598" cy="148" r="24" class="f-bg"/>
+          <circle cx="772" cy="148" r="24" class="f-bg"/>
+          <circle cx="946" cy="148" r="24" class="f-bg"/>
+          <circle cx="1078" cy="148" r="14" class="f-bg" stroke="var(--accent)"/>
         </g>
         <!-- node labels -->
         <g class="art-strong" text-anchor="middle">
-          <text x="76" y="124">data</text>
-          <text x="250" y="124">fwd</text>
-          <text x="424" y="124">loss</text>
-          <text x="598" y="124">grad</text>
-          <text x="772" y="124">opt</text>
-          <text x="946" y="124">merge</text>
-          <text x="1078" y="124" style="fill:var(--accent)">out</text>
+          <text x="76" y="152">data</text>
+          <text x="250" y="152">fwd</text>
+          <text x="424" y="152">loss</text>
+          <text x="598" y="152">grad</text>
+          <text x="772" y="152">opt</text>
+          <text x="946" y="152">merge</text>
+          <text x="1078" y="152" style="fill:var(--accent)">out</text>
         </g>
-        <!-- labels above -->
+        <!-- labels above circles with clean clearance -->
         <g class="art-strong" text-anchor="middle">
-          <text x="76" y="78">DataLoader</text>
-          <text x="250" y="78">Module</text>
-          <text x="424" y="78">cross_entropy</text>
-          <text x="598" y="78">moonjax.grad</text>
-          <text x="772" y="78">GradTransform</text>
-          <text x="946" y="78">StateDict</text>
+          <text x="76" y="104">DataLoader</text>
+          <text x="250" y="104">Module</text>
+          <text x="424" y="104">cross_entropy</text>
+          <text x="598" y="104">moonjax.grad</text>
+          <text x="772" y="104">GradTransform</text>
+          <text x="946" y="104">StateDict</text>
         </g>
         <!-- labels below -->
         <g class="art-text" text-anchor="middle">
-          <text x="76" y="166">batch · prefetch</text>
-          <text x="250" y="166">Sequential / DAG</text>
-          <text x="424" y="166">logits · targets</text>
-          <text x="598" y="166">pytree gradient</text>
-          <text x="772" y="166">adamw · sgd · clip</text>
-          <text x="946" y="166">apply_updates</text>
-          <text x="1078" y="166">ONNX · GGUF</text>
+          <text x="76" y="198">batch · prefetch</text>
+          <text x="250" y="198">Sequential / DAG</text>
+          <text x="424" y="198">logits · targets</text>
+          <text x="598" y="198">pytree gradient</text>
+          <text x="772" y="198">adamw · sgd · clip</text>
+          <text x="946" y="198">apply_updates</text>
+          <text x="1078" y="198">ONNX · GGUF</text>
         </g>
-        <!-- bracket: stateless chain around the transform -->
-        <g class="s-line-strong" stroke-width="1">
-          <path d="M722 48V70H822V48"/>
-        </g>
-        <text class="art-strong" x="622" y="36">stateless chain</text>
-        <text class="art-text" x="842" y="36">schedule → clip → transform</text>
         <!-- bottom annotations -->
         <g class="s-line" stroke-width="1">
-          <path d="M40 212H1100"/>
+          <path d="M40 232H1100"/>
         </g>
-        <text class="art-text" x="40" y="234">manual loop ≡ Trainer::fit · same seed, same weights</text>
-        <text class="art-text" x="1100" y="234" text-anchor="end">four targets: wasm · wasm-gc · js · native</text>
+        <text class="art-text" x="40" y="256">manual loop ≡ Trainer::fit · same seed, same weights</text>
+        <text class="art-text" x="1100" y="256" text-anchor="end">four targets: wasm · wasm-gc · js · native</text>
       </svg>
       <div class="fig-mobile">
         <ol class="mflow">
@@ -353,87 +364,89 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       <p>Every family implements the same module contract: forward, split, merge and summarize.</p>
     </div>
     <figure class="fig flush">
-      <svg viewBox="0 0 1120 330" fill="none" aria-label="Layer family schematics">
-        <!-- cell 1: nn dense -->
+      <svg viewBox="0 0 1120 390" fill="none" aria-label="Layer family schematics">
+        <!-- cell 1: nn dense (two-zone: diagram top, labels bottom) -->
         <g>
-          <text class="art-strong" x="0" y="12">01 · nn</text>
-          <text class="art-text" x="0" y="74">Linear · Conv2d · LayerNorm</text>
-          <text class="art-text" x="0" y="90">MultiHeadAttn · TransformerBlock</text>
-          <text class="art-text" x="0" y="106">SparseMoE · Dropout · Embedding</text>
+          <text class="art-strong" x="0" y="16">01 · nn</text>
           <g class="s-ink" stroke-width="1.1">
-            <circle cx="30" cy="36" r="6" class="f-bg"/>
-            <circle cx="130" cy="22" r="6" class="f-bg"/>
-            <circle cx="130" cy="50" r="6" class="f-bg"/>
-            <circle cx="226" cy="36" r="6" class="f-bg"/>
-            <path d="M37 34l86-11M37 38l86 11M137 23l82 11M137 49l82-11" class="s-muted"/>
+            <path d="M36 62l88-16M36 66l88 16M136 48l84 14M136 80l84-14" class="s-muted"/>
+            <circle cx="30" cy="64" r="6" class="f-bg"/>
+            <circle cx="130" cy="46" r="6" class="f-bg"/>
+            <circle cx="130" cy="82" r="6" class="f-bg"/>
+            <circle cx="226" cy="64" r="6" class="f-bg"/>
           </g>
-          <circle cx="226" cy="36" r="3" class="f-accent"/>
+          <circle cx="226" cy="64" r="2.8" class="f-accent"/>
+          <text class="art-text" x="0" y="124">Linear · Conv2d · LayerNorm</text>
+          <text class="art-text" x="0" y="142">MultiHeadAttn · TransformerBlock</text>
+          <text class="art-text" x="0" y="160">SparseMoE · Dropout · Embedding</text>
         </g>
-        <!-- cell 2: ssm scan -->
+        <!-- cell 2: ssm scan (two-zone: diagram top, formula + labels bottom) -->
         <g transform="translate(380,0)">
-          <text class="art-strong" x="0" y="12">02 · ssm</text>
-          <text class="art-text" x="0" y="74">MambaBlock</text>
-          <text class="art-text" x="0" y="90">selective scan · state h</text>
+          <text class="art-strong" x="0" y="16">02 · ssm</text>
+          <path d="M72 57c0-18 70-18 70 0M142 57c0-18 70-18 70 0" class="s-accent" stroke-width="1.1" stroke-dasharray="3 3"/>
           <g class="s-ink" stroke-width="1.1">
-            <path d="M8 36h54M78 36h54M148 36h54M218 36h22"/>
-            <circle cx="72" cy="36" r="7" class="f-bg"/>
-            <circle cx="142" cy="36" r="7" class="f-bg"/>
-            <circle cx="212" cy="36" r="7" class="f-bg"/>
+            <path d="M8 64h57M79 64h56M149 64h56M219 64h26"/>
+            <circle cx="72" cy="64" r="7" class="f-bg"/>
+            <circle cx="142" cy="64" r="7" class="f-bg"/>
+            <circle cx="212" cy="64" r="7" class="f-bg"/>
           </g>
-          <path d="M72 29c0-14 70-14 70 0M142 29c0-14 70-14 70 0" class="s-accent" stroke-width="1" stroke-dasharray="2 3"/>
-          <text class="art-text" x="94" y="54">hₜ = a·hₜ₋₁ + b·xₜ</text>
+          <text class="art-strong" x="142" y="106" text-anchor="middle">hₜ = a · hₜ₋₁ + B · xₜ</text>
+          <text class="art-text" x="0" y="132">MambaBlock</text>
+          <text class="art-text" x="0" y="150">selective scan · hidden state h</text>
         </g>
-        <!-- cell 3: kan -->
+        <!-- cell 3: kan (two-zone: diagram top, formula + labels bottom) -->
         <g transform="translate(760,0)">
-          <text class="art-strong" x="0" y="12">03 · kan</text>
-          <text class="art-text" x="0" y="74">KanLinear</text>
-          <text class="art-text" x="0" y="90">Chebyshev basis T₀ … Tₖ</text>
+          <text class="art-strong" x="0" y="16">03 · kan</text>
           <g class="s-ink" stroke-width="1.1">
-            <path d="M0 44H60M150 44h60"/>
-            <circle cx="30" cy="44" r="6" class="f-bg"/>
-            <circle cx="180" cy="44" r="6" class="f-bg"/>
+            <path d="M8 64H62M162 64H224"/>
+            <circle cx="34" cy="64" r="6" class="f-bg"/>
+            <circle cx="192" cy="64" r="6" class="f-bg"/>
           </g>
-          <path d="M60 44C78 12 92 12 105 44S132 76 150 44" class="s-accent" stroke-width="1.2"/>
+          <path d="M62 64C82 36 96 36 112 64S142 92 162 64" class="s-accent" stroke-width="1.3"/>
+          <text class="art-strong" x="112" y="106" text-anchor="middle">ϕ(x) = Σ cₖ · Tₖ(x)</text>
+          <text class="art-text" x="0" y="132">KanLinear</text>
+          <text class="art-text" x="0" y="150">Chebyshev basis T₀ … Tₖ</text>
         </g>
         <!-- row 2: gen / lnn & snn / sci -->
-        <g transform="translate(0,182)">
-          <text class="art-strong" x="0" y="12">04 · gen</text>
-          <text class="art-text" x="0" y="74">Vae · DdpmScheduler</text>
-          <text class="art-text" x="0" y="90">flow_matching_loss · reparameterize</text>
+        <g transform="translate(0,208)">
+          <text class="art-strong" x="0" y="16">04 · gen</text>
           <g class="s-ink" stroke-width="1.1">
-            <path d="M10 44H60"/>
-            <circle cx="72" cy="44" r="6" class="f-bg"/>
-            <circle cx="104" cy="44" r="6" class="f-bg" stroke="var(--accent)"/>
-            <circle cx="150" cy="44" r="6" class="f-bg"/>
-            <circle cx="196" cy="44" r="6" class="f-bg"/>
-            <path d="M78 44h20M110 44h34" class="s-muted"/>
-            <path d="M160 38c10-8 20-8 26 0M160 50c10 8 20 8 26 0" class="s-muted"/>
+            <path d="M10 64H62"/>
+            <path d="M76 64h22M112 64h32" class="s-muted"/>
+            <path d="M158 58c12-10 24-10 34 0M158 70c12 10 24 10 34 0" class="s-muted"/>
+            <circle cx="69" cy="64" r="7" class="f-bg"/>
+            <circle cx="105" cy="64" r="7" class="f-bg" stroke="var(--accent)"/>
+            <circle cx="151" cy="64" r="7" class="f-bg"/>
+            <circle cx="199" cy="64" r="7" class="f-bg"/>
           </g>
+          <text class="art-strong" x="112" y="106" text-anchor="middle">z = μ + σ ⊙ ε</text>
+          <text class="art-text" x="0" y="132">Vae · DdpmScheduler</text>
+          <text class="art-text" x="0" y="150">flow_matching_loss · reparameterize</text>
         </g>
-        <g transform="translate(380,182)">
-          <text class="art-strong" x="0" y="12">05 · lnn / snn</text>
-          <text class="art-text" x="0" y="74">CfcCell · LifNeuron</text>
-          <text class="art-text" x="0" y="90">liquid time constants · spikes · STDP</text>
-          <path d="M0 46H48" class="s-ink" stroke-width="1.1"/>
-          <path d="M48 46c0-18 40-18 40 0s40 18 40 0" class="s-accent" stroke-width="1.1"/>
-          <path d="M128 46H182L188 30L194 54L200 46H232" class="s-accent" stroke-width="1.2"/>
-          <circle cx="242" cy="46" r="6" class="s-ink f-bg" stroke-width="1.1"/>
+        <g transform="translate(380,208)">
+          <text class="art-strong" x="0" y="16">05 · lnn / snn</text>
+          <path d="M8 64H48" class="s-ink" stroke-width="1.1"/>
+          <path d="M48 64c0-18 40-18 40 0s40 18 40 0" class="s-accent" stroke-width="1.1"/>
+          <path d="M128 64H180L186 44L192 78L198 64H232" class="s-accent" stroke-width="1.2"/>
+          <circle cx="239" cy="64" r="7" class="s-ink f-bg" stroke-width="1.1"/>
+          <text class="art-text" x="0" y="132">CfcCell · LifNeuron</text>
+          <text class="art-text" x="0" y="150">liquid time constants · spikes · STDP</text>
         </g>
-        <g transform="translate(760,182)">
-          <text class="art-strong" x="0" y="12">06 · sci</text>
-          <text class="art-text" x="0" y="74">pinn_residual · neural_ode_rk4</text>
-          <text class="art-text" x="0" y="90">SpectralConv1d · differentiable convex layers</text>
+        <g transform="translate(760,208)">
+          <text class="art-strong" x="0" y="16">06 · sci</text>
           <g class="s-ink" stroke-width="1.1">
-            <path d="M0 44H70M150 44h70"/>
-            <circle cx="110" cy="44" r="6" class="f-bg"/>
+            <path d="M8 64H72M152 64H224"/>
+            <circle cx="112" cy="64" r="7" class="f-bg"/>
           </g>
-          <path d="M70 44h40" class="s-accent" stroke-width="1.1"/>
-          <path d="M82 54c8-12 16-12 24 0M114 54c8-12 16-12 24 0" class="s-line-strong" stroke-width="1" stroke-dasharray="2 3"/>
+          <path d="M72 64h33M119 64h33" class="s-accent" stroke-width="1.1"/>
+          <path d="M80 78c10-14 20-14 28 0M116 78c10-14 20-14 28 0" class="s-line-strong" stroke-width="1" stroke-dasharray="2 3"/>
+          <text class="art-text" x="0" y="132">pinn_residual · neural_ode_rk4</text>
+          <text class="art-text" x="0" y="150">SpectralConv1d · differentiable convex</text>
         </g>
         <!-- separators -->
         <g class="s-line" stroke-width="1">
-          <path d="M347 24V312M727 24V312"/>
-          <path d="M0 158H1120"/>
+          <path d="M347 16V374M727 16V374"/>
+          <path d="M0 186H1120"/>
         </g>
       </svg>
       <div class="fig-mobile">
@@ -486,13 +499,7 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       <article class="cap">
         <div class="cap-top">
           <span class="idx">01</span>
-          <svg viewBox="0 0 40 28" fill="none" aria-hidden="true">
-            <circle cx="7" cy="14" r="4.5" class="s-ink f-bg" stroke-width="1.1"/>
-            <circle cx="20" cy="14" r="4.5" class="s-ink f-bg" stroke-width="1.1"/>
-            <circle cx="33" cy="14" r="4.5" class="s-accent f-bg" stroke-width="1.1"/>
-            <path d="M11.5 14h4M24.5 14h4" class="s-muted" stroke-width="1.1"/>
-            <circle cx="33" cy="14" r="1.5" class="f-accent"/>
-          </svg>
+          <span class="cap-badge">[B,T,D]</span>
         </div>
         <h3>Isomorphic modules</h3>
         <p>Stateful objects, pure split/merge functions and a symbolic DAG share one weight layout and one seed. Move between the three without retraining or copying.</p>
@@ -501,19 +508,7 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       <article class="cap">
         <div class="cap-top">
           <span class="idx">02</span>
-          <svg viewBox="0 0 40 28" fill="none" aria-hidden="true">
-            <g class="s-ink" stroke-width="1.1">
-              <circle cx="6" cy="6" r="2.2" class="f-bg"/>
-              <circle cx="6" cy="14" r="2.2" class="f-bg"/>
-              <circle cx="6" cy="22" r="2.2" class="f-bg"/>
-              <circle cx="33" cy="10" r="2.2" class="f-bg"/>
-              <circle cx="33" cy="18" r="2.2" class="f-bg"/>
-            </g>
-            <g class="s-muted" stroke-width="1">
-              <path d="M8.4 6l22 4M8.4 6l22 12M8.4 14l22-4M8.4 14l22 4M8.4 22l22-4M8.4 22l22-12"/>
-            </g>
-            <circle cx="33" cy="18" r="1.1" class="f-accent"/>
-          </svg>
+          <span class="cap-badge">SSM/KAN</span>
         </div>
         <h3>Full-spectrum layers</h3>
         <p>Dense, convolutional, attention, mixture-of-experts, state space, Kolmogorov–Arnold, generative, liquid, spiking and scientific blocks under one interface.</p>
@@ -522,12 +517,7 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       <article class="cap">
         <div class="cap-top">
           <span class="idx">03</span>
-          <svg viewBox="0 0 40 28" fill="none" aria-hidden="true">
-            <path d="M2 6C12 6 10 19 20 19S30 22 36 22" class="s-ink" stroke-width="1.1"/>
-            <circle cx="2" cy="6" r="2" class="f-muted"/>
-            <circle cx="20" cy="19" r="2" class="s-muted f-bg" stroke-width="1.1"/>
-            <circle cx="36" cy="22" r="2.4" class="f-accent"/>
-          </svg>
+          <span class="cap-badge">∇θ</span>
         </div>
         <h3>Stateless optimizers</h3>
         <p>Gradient transforms compose freely: SGD, AdamW, Lion, Muon, global-norm clipping, warmup-cosine schedules, frozen prefixes and mixed precision.</p>
@@ -536,13 +526,7 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       <article class="cap">
         <div class="cap-top">
           <span class="idx">04</span>
-          <svg viewBox="0 0 40 28" fill="none" aria-hidden="true">
-            <path d="M2 7H13C20 7 20 14 26 14M2 21H13C20 21 20 14 26 14" class="s-ink" stroke-width="1.1"/>
-            <circle cx="2" cy="7" r="1.8" class="f-muted"/>
-            <circle cx="2" cy="21" r="1.8" class="f-muted"/>
-            <circle cx="27" cy="14" r="2.2" class="f-accent"/>
-            <path d="M31 14h7M34 10l4 4-4 4" class="s-accent" stroke-width="1.1"/>
-          </svg>
+          <span class="cap-badge">STEP</span>
         </div>
         <h3>Two training tracks</h3>
         <p>Write the step yourself with train_step or declare Trainer::fit with callbacks. Same seed, same optimizer and the same update path, weight for weight.</p>
@@ -551,19 +535,7 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       <article class="cap">
         <div class="cap-top">
           <span class="idx">05</span>
-          <svg viewBox="0 0 40 28" fill="none" aria-hidden="true">
-            <g class="s-line-strong" stroke-width="1">
-              <path d="M6 7H34M6 21H34M6 7V21M20 7V21M34 7V21"/>
-            </g>
-            <g class="s-ink" stroke-width="1.1">
-              <circle cx="6" cy="7" r="2.4" class="f-bg"/>
-              <circle cx="20" cy="7" r="2.4" class="f-bg"/>
-              <circle cx="34" cy="7" r="2.4" class="f-bg"/>
-              <circle cx="6" cy="21" r="2.4" class="f-bg"/>
-              <circle cx="20" cy="21" r="2.4" class="f-bg"/>
-            </g>
-            <circle cx="34" cy="21" r="2.6" class="f-accent"/>
-          </svg>
+          <span class="cap-badge">6D-MESH</span>
         </div>
         <h3>Hybrid parallelism</h3>
         <p>Six axes of distribution over one DeviceMesh: data, ZeRO, tensor, sequence, pipeline and expert parallel, with the collectives and schedules that go with them.</p>
@@ -572,36 +544,12 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
       <article class="cap">
         <div class="cap-top">
           <span class="idx">06</span>
-          <svg viewBox="0 0 40 28" fill="none" aria-hidden="true">
-            <rect x="4" y="5" width="13" height="18" class="s-ink f-bg" stroke-width="1.1"/>
-            <path d="M8 11h5M8 15h5M8 19h3" class="s-muted" stroke-width="1.1"/>
-            <path d="M19 14h16M30 9l5 5-5 5" class="s-accent" stroke-width="1.1"/>
-          </svg>
+          <span class="cap-badge">GGUF/SFT</span>
         </div>
         <h3>Zero-conversion export</h3>
         <p>Safetensors checkpoints, ONNX graphs, GGUF containers and GGML tensors straight from memory, with quantisation and pruning utilities beside them.</p>
         <div class="cap-tags">export · compress</div>
       </article>
-    </div>
-  </section>
-
-  <section class="wrap">
-    <div class="stats">
-      <div class="stat">
-        <div class="n">3</div>
-        <div class="t">Representations of one module</div>
-        <div class="s">stateful · split/merge · symbolic</div>
-      </div>
-      <div class="stat">
-        <div class="n">4</div>
-        <div class="t">Build targets, one contract</div>
-        <div class="s">wasm · wasm-gc · js · native</div>
-      </div>
-      <div class="stat">
-        <div class="n">0</div>
-        <div class="t">Lines of library logic rewritten in JS</div>
-        <div class="s">the workbench runs the compiled bundle</div>
-      </div>
     </div>
   </section>
 

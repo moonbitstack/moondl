@@ -209,20 +209,33 @@ function initCompact(root, engine, catalog) {
       (second || "8 POINTS · 2 CLASSES");
   }
 
-  function preview() {
+  function renderLive(stepsToRun) {
     if (busy) return;
-    const r = JSON.parse(engine.engine_run(JSON.stringify(config(1))));
+    const r = JSON.parse(engine.engine_run(JSON.stringify(config(stepsToRun))));
     if (!r.ok) {
       note.textContent = r.error;
       return;
     }
+    const series = r.losses.concat([r.final_loss]);
     renderChain(r.layers);
-    note.textContent = familyNote(catalog, state.family);
     arch.textContent = (r.mode === "functional" ? "Functional" : "Sequential") + " · " + r.layers.length + " " + "layers";
-    cap.textContent = "Cross-entropy · AdamW · lr " + state.lr;
-    lossEl.textContent = fmtLoss(r.initial_loss);
-    showMeta(0, state.steps);
-    drawLossPlot(plot, [r.initial_loss], state.steps, 1, {
+    cap.textContent =
+      "Cross-entropy · AdamW · lr " +
+      r.lr +
+      " · " +
+      r.params +
+      " params";
+    lossEl.textContent = fmtLoss(r.final_loss);
+    showMeta(
+      r.steps,
+      r.steps,
+      "ACCURACY " + Math.round(r.accuracy * 100) + "% · " + r.params + " PARAMS",
+    );
+    note.textContent =
+      familyNote(catalog, state.family) +
+      " " +
+      "Final loss " + fmtLoss(r.final_loss) + " on 8 synthetic points.";
+    drawLossPlot(plot, series, r.steps, 1, {
       width: 420,
       height: 180,
       label: "L(step)",
@@ -287,11 +300,14 @@ function initCompact(root, engine, catalog) {
       state.family = btn.dataset.family;
       const fam = catalog.families.find((f) => f.id === state.family);
       state.layers = cloneLayers(fam.layers);
-      preview();
+      previewLive();
     });
   });
+  function previewLive() {
+    renderLive(Math.min(state.steps, 24));
+  }
   runBtn.addEventListener("click", run);
-  preview();
+  previewLive();
 
 }
 
@@ -552,11 +568,12 @@ function initFull(root, engine, catalog) {
       (extra || "CROSS-ENTROPY · ADAMW");
   }
 
-  function preview() {
+  function preview(stepsOverride) {
     if (busy) return;
     parityOut.textContent = "";
     parityOut.className = "parity";
-    const r = JSON.parse(engine.engine_run(JSON.stringify(config(1))));
+    const stepsToRun = stepsOverride || Math.min(state.steps, 24);
+    const r = JSON.parse(engine.engine_run(JSON.stringify(config(stepsToRun))));
     if (!r.ok) {
       lastResult = null;
       setStatus(r.error, true);
@@ -567,7 +584,12 @@ function initFull(root, engine, catalog) {
       return;
     }
     lastResult = r;
-    setStatus("Ready · " + r.params + " params", false);
+    const series = r.losses.concat([r.final_loss]);
+    const worker = workerName(r.optimizer);
+    setStatus(
+      "Live pass · loss " + fmtLoss(r.final_loss) + " · accuracy " + Math.round(r.accuracy * 100) + "%",
+      false,
+    );
     renderStack();
     drawViz(viz, r.layers, r.ops);
     vizCap.textContent =
@@ -578,9 +600,20 @@ function initFull(root, engine, catalog) {
       " · " +
       r.params +
       " params";
-    lossEl.textContent = fmtLoss(r.initial_loss);
-    renderMeta(0, state.steps, "CROSS-ENTROPY · " + workerName(state.optimizer).toUpperCase());
-    drawLossPlot(plot, [r.initial_loss], state.steps, 1, {
+    lossEl.textContent = fmtLoss(r.final_loss);
+    renderMeta(
+      r.steps,
+      r.steps,
+      "CROSS-ENTROPY · " +
+        worker.toUpperCase() +
+        "<br>" +
+        "ACCURACY " +
+        Math.round(r.accuracy * 100) +
+        "% · " +
+        r.params +
+        " PARAMS",
+    );
+    drawLossPlot(plot, series, r.steps, 1, {
       width: 560,
       height: 206,
       label: "L(step)",

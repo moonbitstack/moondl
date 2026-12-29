@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fcfcfa">
+<meta name="theme-color" content="#f8faff">
 <script>
 /* Resolve the initial theme before first paint: stored choice, else the system
    scheme. site.js keeps the toggle and label in sync afterwards. */
@@ -17,7 +17,7 @@
     if (meta) {
       meta.setAttribute(
         "content",
-        document.documentElement.dataset.theme === "dark" ? "#0d0d0e" : "#fcfcfa",
+        document.documentElement.dataset.theme === "dark" ? "#0b0d12" : "#f8faff",
       );
     }
   } catch (e) {}
@@ -66,7 +66,7 @@
       Start from a preset, add or remove layers, switch between the Sequential and Functional views, tune the optimizer and learning rate, then train. The schematic, loss curve and summary are all returned live by the MoonBit bundle.
     </p>
     <p class="lede lede-sub">
-      The engine on this page comes from <code>src/examples/browser/</code>, compiled by the Docs workflow to <code>docs/engine/moondl.js</code>; no library logic is re-implemented in JavaScript and no curve data is hard-coded.
+      The engine on this page comes from <code>src/examples/browser/</code>, compiled to <code>docs/engine/moondl.js</code>; no library logic is re-implemented in JavaScript and no curve data is hard-coded.
     </p>
   </section>
 
