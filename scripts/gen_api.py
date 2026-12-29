@@ -605,7 +605,7 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
 }})();
 </script>
 <title>API reference — moondl</title>
-<meta name="description" content="Every public type, function, method and trait in moondl, grouped by package and generated from pkg.generated.mbti and the source documentation comments.">
+<meta name="description" content="Every public type, function, method and trait across all {package_count} packages in moondl.">
 <link rel="icon" href="{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -621,7 +621,7 @@ def page_shell(body: str, sidebar: str, package_count: int) -> str:
   <section class="api-hero wrap">
     <span class="tag">API reference · {package_count} packages</span>
     <h1>Every public <b>item.</b></h1>
-    <p class="lede">Generated from each package's <code>pkg.generated.mbti</code> and the source's own <code>///</code> documentation comments. Grouped by package: types with their methods, errors, functions, traits and re-exports.</p>
+    <p class="lede">Every public type, function, method and trait across all {package_count} packages. Grouped by package: types with their methods, errors, functions, traits and re-exports.</p>
   </section>
   <section class="wrap api-layout">
     <div class="api-controls">

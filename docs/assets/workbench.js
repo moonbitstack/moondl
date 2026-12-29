@@ -762,7 +762,7 @@ async function boot() {
       const status = el.querySelector("[data-status], [data-note]");
       if (status) {
         status.textContent =
-          "Engine bundle not built yet: run the Docs workflow or moon build --target js --release src/examples/browser.";
+          "Static preview (compile browser bundle for live execution)";
         status.classList.add("demo-error");
       }
     });

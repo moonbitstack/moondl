@@ -367,7 +367,7 @@ html[data-theme="dark"] .theme-dot {
   gap: 20px 30px;
   flex-wrap: wrap;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--faint);
@@ -587,7 +587,7 @@ td code,
   gap: 4px 14px;
   margin-top: 18px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--faint);
@@ -746,7 +746,7 @@ pre.output {
   gap: 12px;
   margin-bottom: 8px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--faint);
@@ -754,7 +754,7 @@ pre.output {
 
 .copy-btn {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--faint);
@@ -836,7 +836,7 @@ pre.output {
 }
 
 .fig text.small {
-  font-size: 9px;
+  font-size: 10px;
   fill: var(--faint);
   letter-spacing: 0.1em;
 }
@@ -887,7 +887,7 @@ pre.output {
 
 .stat .s {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--faint);
@@ -916,7 +916,7 @@ pre.output {
 
 .b-cap {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--faint);
@@ -978,7 +978,7 @@ pre.output {
 
 .loss-row .st {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--faint);
@@ -1122,7 +1122,7 @@ pre.output {
 
 .demo-meta {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--faint);
@@ -1217,7 +1217,7 @@ pre.output {
   justify-content: space-between;
   align-items: baseline;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--faint);
@@ -1279,42 +1279,88 @@ pre.output {
   align-items: center;
 }
 
+html[data-theme="dark"] .fig .s-accent {
+  stroke: #a3b6ff;
+  stroke-width: 1.5;
+}
+
+html[data-theme="dark"] .fig .s-muted {
+  stroke: #b2bfd4;
+}
+
+html[data-theme="dark"] .fig .s-line-strong {
+  stroke: rgba(237, 241, 247, 0.34);
+}
+
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 18px;
+  height: 20px;
   background: transparent;
   cursor: pointer;
   margin: 0;
 }
 
 input[type="range"]::-webkit-slider-runnable-track {
-  height: 1px;
+  height: 2px;
+  border-radius: 999px;
   background: var(--line-strong);
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  background: var(--ink);
-  border: 0;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent);
   margin-top: -5.5px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+input[type="range"]:focus-visible {
+  outline: none;
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
 }
 
 input[type="range"]::-moz-range-track {
-  height: 1px;
+  height: 2px;
+  border-radius: 999px;
   background: var(--line-strong);
 }
 
 input[type="range"]::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  background: var(--ink);
-  border: 0;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 .range-val {
@@ -1352,7 +1398,7 @@ input[type="range"]::-moz-range-thumb {
 
 .layer-row .idx {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   color: var(--faint);
   width: 26px;
   flex: none;
@@ -1481,14 +1527,14 @@ input[type="range"]::-moz-range-thumb {
 
 .viz-svg text {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   fill: var(--ink);
   letter-spacing: 0.04em;
 }
 
 .viz-svg text.small {
   fill: var(--faint);
-  font-size: 8.5px;
+  font-size: 10px;
   letter-spacing: 0.09em;
 }
 
@@ -1509,7 +1555,7 @@ input[type="range"]::-moz-range-thumb {
 
 .plot-head .meta {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--faint);
@@ -1551,7 +1597,7 @@ input[type="range"]::-moz-range-thumb {
 
 .plot-main text {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   fill: var(--faint);
 }
 
@@ -1623,7 +1669,7 @@ input[type="range"]::-moz-range-thumb {
 
 .guide-toc .toc-title {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--faint);
@@ -1783,11 +1829,10 @@ input[type="range"]::-moz-range-thumb {
 
 .api-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  overflow-x: auto;
   padding: 2px 0 8px;
-  scrollbar-gutter: stable;
 }
 
 .api-nav .group {
@@ -1868,26 +1913,11 @@ input[type="range"]::-moz-range-thumb {
   flex: none;
 }
 
-.api-search::-webkit-search-cancel-button {
+.api-search::-webkit-search-cancel-button,
+.api-search::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
-  width: 9px;
-  height: 9px;
-  background: linear-gradient(
-      45deg,
-      transparent 44%,
-      var(--faint) 44%,
-      var(--faint) 56%,
-      transparent 56%
-    ),
-    linear-gradient(
-      -45deg,
-      transparent 44%,
-      var(--faint) 44%,
-      var(--faint) 56%,
-      transparent 56%
-    );
-  cursor: pointer;
+  display: none;
 }
 
 .api-search::placeholder {
@@ -1930,7 +1960,7 @@ input[type="range"]::-moz-range-thumb {
 
 .api-cat h3 {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--faint);
@@ -1975,7 +2005,7 @@ input[type="range"]::-moz-range-thumb {
 
 .type-head .kind {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--faint);
@@ -2107,7 +2137,7 @@ input[type="range"]::-moz-range-thumb {
 
 .mlabel {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--faint);
@@ -2236,14 +2266,14 @@ input[type="range"]::-moz-range-thumb {
   .header-inner {
     flex-wrap: wrap;
     gap: 8px 14px;
-    padding: 10px 14px;
+    padding: 10px 18px;
   }
   .mainnav {
     order: 3;
     width: 100%;
     gap: 8px 16px;
     flex-wrap: wrap;
-    padding-top: 4px;
+    padding: 6px 4px 2px;
     border-top: 1px solid var(--line);
   }
   .tools {
@@ -2405,7 +2435,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .cap .idx {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.15em;
   color: var(--faint);
   transition: color 0.2s ease;
@@ -2415,7 +2445,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .cap-badge {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--accent);
@@ -2441,7 +2471,7 @@ input[type="range"]::-moz-range-thumb {
 .cap-tags {
   margin-top: 16px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--faint);
@@ -2485,7 +2515,7 @@ input[type="range"]::-moz-range-thumb {
   justify-content: space-between;
   gap: 10px;
   align-items: baseline;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--faint);
@@ -2529,7 +2559,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .mfig-note {
   margin: 12px 0 0;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--faint);
@@ -2614,7 +2644,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .mgrid .k {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--faint);
@@ -2723,6 +2753,44 @@ input[type="range"]::-moz-range-thumb {
   font-size: 12.5px;
   line-height: 1.7;
   max-width: 48ch;
+}
+.shape-ledger {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.shape-ledger .b-cap {
+  margin-bottom: 10px;
+}
+.ledger-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.lf-shape {
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--bg-soft);
+  font-variant-numeric: tabular-nums;
+}
+.lf-op {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+}
+.lf-op em {
+  font-style: normal;
+  color: var(--accent);
+}
+.lf-arr {
+  color: var(--faint);
 }
 .demo-bar-link {
   margin-top: 0;
@@ -2847,7 +2915,7 @@ input[type="range"]::-moz-range-thumb {
     padding: 4px 0;
   }
   .tool {
-    padding: 6px 0;
+    padding: 5px 11px;
   }
 }
 
@@ -3004,7 +3072,7 @@ html[data-theme="dark"] ::selection {
 
 .out-label {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--faint);

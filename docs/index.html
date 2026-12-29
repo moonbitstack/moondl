@@ -84,7 +84,7 @@
         <g class="s-line-strong">
           <path d="M16 390v-5M118 390v-5M220 390v-5M322 390v-5M424 390v-5"/>
         </g>
-        <text class="art-text" x="16" y="408">0</text>
+        <text class="art-text" x="16" y="408">θ₀ · seed 7</text>
         <text class="art-text" x="424" y="408" text-anchor="end">forward / split / merge / build</text>
         <!-- one sweeping line through three forms -->
         <path d="M42 342 C108 326 138 268 176 206 C212 146 258 106 332 96 C362 92 388 100 408 116" class="s-ink" stroke-width="1.3" stroke-linecap="round" data-draw/>
@@ -577,6 +577,20 @@ let logits = @moondl.Module::forward(model, x)</code></pre>
           <div class="b-cap" data-arch>Sequential · 3 layers</div>
           <div class="chain" data-chain></div>
           <p class="demo-note" data-note></p>
+          <div class="shape-ledger" aria-label="Tensor shape and parameter ledger">
+            <div class="b-cap">Tensor shape &amp; parameter ledger</div>
+            <div class="ledger-flow">
+              <span class="lf-shape">[8, 2]</span>
+              <span class="lf-arr">→</span>
+              <span class="lf-op">Linear(2→8) <em>[24p]</em></span>
+              <span class="lf-arr">→</span>
+              <span class="lf-op">GELU</span>
+              <span class="lf-arr">→</span>
+              <span class="lf-op">Linear(8→2) <em>[18p]</em></span>
+              <span class="lf-arr">→</span>
+              <span class="lf-shape">[8, 2]</span>
+            </div>
+          </div>
         </div>
         <div class="demo-cell right">
           <div class="b-cap" data-cap>Cross-entropy · AdamW · lr 0.05</div>

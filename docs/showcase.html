@@ -66,7 +66,7 @@
       Start from a preset, add or remove layers, switch between the Sequential and Functional views, tune the optimizer and learning rate, then train. The schematic, loss curve and summary are all returned live by the MoonBit bundle.
     </p>
     <p class="lede lede-sub">
-      The engine on this page comes from <code>src/examples/browser/</code>, compiled to <code>docs/engine/moondl.js</code>; no library logic is re-implemented in JavaScript and no curve data is hard-coded.
+      Runs live in your browser via MoonBit compiled to JavaScript.
     </p>
   </section>
 
@@ -173,8 +173,8 @@
         <text class="art-strong" x="800" y="68">result JSON</text>
         <text class="art-text" x="800" y="86">losses · accuracy · summary</text>
         <text class="art-text" x="1083" y="77" text-anchor="middle" style="fill:var(--accent)">SVG plot</text>
-        <text class="art-text" x="0" y="150">src/examples/browser/engine.mbt</text>
-        <text class="art-text" x="1120" y="150" text-anchor="end">moon build --target js --release → docs/engine/moondl.js</text>
+        <text class="art-text" x="0" y="150">moondl engine</text>
+        <text class="art-text" x="1120" y="150" text-anchor="end">MoonBit compiled to JavaScript</text>
       </svg>
       <div class="fig-mobile">
         <ol class="mflow">
@@ -182,9 +182,9 @@
           <li><span class="dot"></span><div><b>build model</b><span>Sequential stack or Functional DAG from Linear, GELU, MambaBlock and KanLinear</span></div></li>
           <li><span class="dot"></span><div><b>Trainer::fit</b><span>forward → grad → AdamW update, returned by the compiled engine</span></div></li>
           <li><span class="dot"></span><div><b>result JSON</b><span>loss series, accuracy, parameters and model summary</span></div></li>
-          <li class="acc"><span class="dot"></span><div><b>SVG plot</b><span>the page draws the returned series; no curve data is hard-coded</span></div></li>
+          <li class="acc"><span class="dot"></span><div><b>SVG plot</b><span>draws the returned loss series live</span></div></li>
         </ol>
-        <p class="mfig-note">src/examples/browser/engine.mbt → moon build --target js --release → docs/engine/moondl.js</p>
+        <p class="mfig-note">Runs live in your browser via MoonBit compiled to JavaScript.</p>
       </div>
       <figcaption class="fig-cap"><span>Fig. 05 — workbench pipeline</span><span>engine_run · engine_compare · engine_catalog</span></figcaption>
     </figure>
