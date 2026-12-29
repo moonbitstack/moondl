@@ -2253,6 +2253,11 @@ input[type="range"]::-moz-range-thumb {
     justify-content: flex-start;
     gap: 8px 16px;
   }
+  .colophon-strip .c-item {
+    white-space: normal;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
   .colophon-strip .c-sep {
     display: none;
   }
