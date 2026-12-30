@@ -213,40 +213,6 @@ pub fn GptLM::forward(
 }
 
 ///|
-/// CLIP dual-encoder projecting image and text embeddings into a shared normalized space.
-pub struct ClipDualEncoder {
-  img_proj : @nn.Linear
-  txt_proj : @nn.Linear
-}
-
-///|
-/// Create the paired image and text encoders used for contrastive alignment.
-pub fn ClipDualEncoder::new(
-  img_dim : Int32,
-  txt_dim : Int32,
-  embed_dim~ : Int32,
-  seed~ : UInt64 = 99UL,
-) -> ClipDualEncoder raise @jax_spec.Refused {
-  {
-    img_proj: @nn.Linear::new(img_dim, embed_dim, bias=false, seed=seed + 1UL),
-    txt_proj: @nn.Linear::new(txt_dim, embed_dim, bias=false, seed=seed + 2UL),
-  }
-}
-
-///|
-/// Compute image-text similarity logits for a batch.
-pub fn ClipDualEncoder::similarity_logits(
-  self : ClipDualEncoder,
-  img : @jax_spec.Tensor,
-  txt : @jax_spec.Tensor,
-  logit_scale~ : Double = 1.0,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let ei = @dl_mod.Module::forward(self.img_proj, img)
-  let et = @dl_mod.Module::forward(self.txt_proj, txt)
-  ei.matmul(et.transpose()) * @jax_spec.Tensor::scalar(logit_scale)
-}
-
-///|
 /// DETR bipartite Hungarian minimum-cost assignment reusing `@moongraph/matching.kuhn_munkres`.
 /// Given `cost[i][j]` (`N x N` or rectangular), returns matched `(pred_idx, target_idx)` pairs.
 pub fn detr_bipartite_match(

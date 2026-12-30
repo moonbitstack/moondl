@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/math",
   "moonbitstack/moondl/attn",
   "moonbitstack/moondl/module" @dl_mod,
   "moonbitstack/moondl/nn",

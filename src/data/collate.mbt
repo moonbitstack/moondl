@@ -320,3 +320,46 @@ pub fn SequencePacker::pack(seqs : ArrayView[Array[Double]]) -> SequencePacker {
 pub fn SequencePacker::total_len(self : SequencePacker) -> Int32 {
   self.tokens.length()
 }
+
+///|
+/// Per-segment lengths derived from `cu_seqlens`.
+pub fn SequencePacker::segment_lengths(self : SequencePacker) -> Array[Int32] {
+  let out : Array[Int32] = []
+  for i = 1; i < self.cu_seqlens.length(); i = i + 1 {
+    out.push(self.cu_seqlens[i] - self.cu_seqlens[i - 1])
+  }
+  out
+}
+
+///|
+/// Pairwise preference sample for DPO/IPO/ORPO/SimPO alignment training.
+pub struct PrefSample {
+  chosen : Array[Double]
+  rejected : Array[Double]
+}
+
+///|
+/// Construct a pairwise preference sample.
+pub fn PrefSample::new(
+  chosen : Array[Double],
+  rejected : Array[Double],
+) -> PrefSample {
+  { chosen, rejected, }
+}
+
+///|
+/// Collate a batch of `PrefSample` rows into padded `(chosen, rejected)` tensors and their masks.
+pub fn pref_collate(
+  samples : ArrayView[PrefSample],
+  pad_value~ : Double = 0.0,
+) -> (@jax_spec.Tensor, @jax_spec.Tensor, @jax_spec.Tensor, @jax_spec.Tensor) raise @jax_spec.Refused {
+  let chosen_seqs : Array[Array[Double]] = []
+  let rejected_seqs : Array[Array[Double]] = []
+  for s in samples {
+    chosen_seqs.push(s.chosen)
+    rejected_seqs.push(s.rejected)
+  }
+  let (c_t, c_m) = pad_seq_collate(chosen_seqs, pad_value~)
+  let (r_t, r_m) = pad_seq_collate(rejected_seqs, pad_value~)
+  (c_t, c_m, r_t, r_m)
+}

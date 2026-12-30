@@ -22,6 +22,8 @@ pub fn mosaic_batch(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor) -> @
 
 pub fn pad_seq_collate(Array[Array[Double]], pad_value? : Double) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 
+pub fn pref_collate(ArrayView[PrefSample], pad_value? : Double) -> (@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor) raise @spec.Refused
+
 pub fn read_shard_bytes(&@slice.ByteSource, Int64, Int32) -> Bytes raise @spec.Refused
 
 pub fn spec_augment(@spec.Tensor, mask_start~ : Int32, mask_len~ : Int32) -> @spec.Tensor raise @spec.Refused
@@ -49,12 +51,19 @@ pub fn PipeLoader::reset_epoch(Self, Int32) -> Unit raise @spec.Refused
 pub fn PipeLoader::resume_from(Self, @pipe.LoaderState) -> Unit raise @spec.Refused
 pub fn PipeLoader::state(Self) -> @pipe.LoaderState
 
+pub struct PrefSample {
+  chosen : Array[Double]
+  rejected : Array[Double]
+}
+pub fn PrefSample::new(Array[Double], Array[Double]) -> Self
+
 pub struct SequencePacker {
   tokens : Array[Double]
   cu_seqlens : Array[Int32]
   position_ids : Array[Int32]
 }
 pub fn SequencePacker::pack(ArrayView[Array[Double]]) -> Self
+pub fn SequencePacker::segment_lengths(Self) -> Array[Int32]
 pub fn SequencePacker::total_len(Self) -> Int32
 
 pub struct ShardedTensorDataset {

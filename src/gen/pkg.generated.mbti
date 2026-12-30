@@ -14,7 +14,13 @@ pub fn euler_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -> @spec.Te
 
 pub fn flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn gan_discriminator_loss(@spec.Tensor, @spec.Tensor, objective? : GanObjective) -> Double raise @spec.Refused
+
+pub fn gan_generator_loss(@spec.Tensor, objective? : GanObjective) -> Double raise @spec.Refused
+
 pub fn gan_loss(@spec.Tensor, @spec.Tensor, objective? : GanObjective) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+
+pub fn gradient_penalty(ArrayView[Double], lambda? : Double) -> Double
 
 pub fn heun_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -> @spec.Tensor raise @spec.Refused) -> @spec.Tensor raise @spec.Refused
 
@@ -27,11 +33,26 @@ pub fn vae_elbo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, bet
 // Errors
 
 // Types and methods
+pub struct CondGan {
+  gen_proj : @nn.Linear
+  disc_proj : @nn.Linear
+}
+pub fn CondGan::discriminate(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn CondGan::generate(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn CondGan::new(Int32, Int32, z_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct ControlNetZeroConv {
   layer : @nn.Linear
 }
 pub fn ControlNetZeroConv::new(Int32) -> Self raise @spec.Refused
 pub impl @module.Module for ControlNetZeroConv
+
+pub struct DcganGenerator {
+  fc1 : @nn.Linear
+  fc2 : @nn.Linear
+}
+pub fn DcganGenerator::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn DcganGenerator::new(Int32, hidden_dim? : Int32, out_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct DdpmScheduler {
   num_steps : Int32
@@ -47,7 +68,15 @@ pub(all) enum GanObjective {
   Hinge
   WganGp
   R1Penalty
+  Custom((Array[Double], Array[Double]) -> Double)
 }
+
+pub struct PatchGan {
+  fc1 : @nn.Linear
+  score : @nn.Linear
+}
+pub fn PatchGan::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn PatchGan::new(Int32, hidden_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct RvqCodec {
   codebooks : Array[Array[Array[Double]]]

@@ -440,16 +440,40 @@
 <div class="api-ledger-sig">
 <div class="type-head"><h3>ClipDualEncoder</h3><span class="kind">struct</span><a class="anchor" href="#type-arch-ClipDualEncoder" aria-label="Link to ClipDualEncoder">#</a></div>
 <div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> ClipDualEncoder {</div>
-<ul class="members"><li><b>img_proj</b> : <span class="pt">@nn.Linear</span></li><li><b>txt_proj</b> : <span class="pt">@nn.Linear</span></li></ul>
+<ul class="members"><li><b>img_proj</b> : <span class="pt">@nn.Linear</span></li><li><b>txt_proj</b> : <span class="pt">@nn.Linear</span></li><li><b>log_temp</b> : <span class="pt">Double</span></li></ul>
 </div>
 <div class="api-ledger-desc">
-<div class="doc"><p>CLIP dual-encoder projecting image and text embeddings into a shared normalized space.</p></div>
+<div class="doc"><p>CLIP / SigLIP dual-encoder projecting image and text embeddings into a shared normalized space.</p></div>
 </div>
 </div>
 <div class="method-list"><div class="mlabel">Methods</div>
 <article class="api-item" id="m-arch-ClipDualEncoder-new">
-<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ClipDualEncoder::new(Int32, Int32, embed_dim~ : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-ClipDualEncoder-new" aria-label="Link to ClipDualEncoder::new">#</a></div></div>
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ClipDualEncoder::new(Int32, Int32, embed_dim~ : Int32, log_temp? : Double, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-ClipDualEncoder-new" aria-label="Link to ClipDualEncoder::new">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Create the paired image and text encoders used for contrastive alignment.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-ClipDualEncoder-encode-image">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ClipDualEncoder::encode_image(Self, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-ClipDualEncoder-encode-image" aria-label="Link to ClipDualEncoder::encode_image">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Project and L2-normalize image feature vectors.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-ClipDualEncoder-encode-text">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ClipDualEncoder::encode_text(Self, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-ClipDualEncoder-encode-text" aria-label="Link to ClipDualEncoder::encode_text">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Project and L2-normalize text feature vectors.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-ClipDualEncoder-info-nce-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ClipDualEncoder::info_nce_loss(Self, @spec.Tensor, @spec.Tensor) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-ClipDualEncoder-info-nce-loss" aria-label="Link to ClipDualEncoder::info_nce_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Compute symmetric InfoNCE contrastive loss over paired <code>(img, txt)</code> batches using <code>exp(log_temp)</code>.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-ClipDualEncoder-siglip-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ClipDualEncoder::siglip_loss(Self, @spec.Tensor, @spec.Tensor, bias? : Double) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-ClipDualEncoder-siglip-loss" aria-label="Link to ClipDualEncoder::siglip_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Compute pairwise sigmoid contrastive (<code>SigLIP</code>) loss over paired <code>(img, txt)</code> batches.</p></div></div>
 </article>
 </div>
 <div class="method-list"><div class="mlabel">Methods</div>
@@ -504,6 +528,60 @@
 <article class="api-item" id="m-arch-ConvNeXtV2-forward">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ConvNeXtV2::forward(Self, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-ConvNeXtV2-forward" aria-label="Link to ConvNeXtV2::forward">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Runs <code>ConvNeXtV2</code> block with <code>GRN</code> feature calibration.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-arch-Detr">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>Detr</h3><span class="kind">struct</span><a class="anchor" href="#type-arch-Detr" aria-label="Link to Detr">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> Detr {</div>
+<ul class="members"><li><b>query_proj</b> : <span class="pt">@nn.Linear</span></li><li><b>det</b> : <span class="pt">YoloDet</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>End-to-end set-prediction <code>Detr</code> head with query projection and Hungarian bipartite matching.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-Detr-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Detr::new(Int32, Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-Detr-new" aria-label="Link to Detr::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a <code>Detr</code> head mapping query embeddings of width <code>in_dim</code> to <code>num_classes</code> and 4 box coordinates.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-Detr-forward">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Detr::forward(Self, @spec.Tensor) -&gt; (@spec.Tensor, @spec.Tensor) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-Detr-forward" aria-label="Link to Detr::forward">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Predict <code>(cls_logits, box_preds)</code> for a batch of object queries.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-Detr-match-targets">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Detr::match_targets(Self, Array[Array[Double]]) -&gt; Array[(Int32, Int32)] <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-Detr-match-targets" aria-label="Link to Detr::match_targets">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Compute optimal minimum-cost assignment between predicted queries and ground-truth targets.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-arch-FasterRcnn">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>FasterRcnn</h3><span class="kind">struct</span><a class="anchor" href="#type-arch-FasterRcnn" aria-label="Link to FasterRcnn">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> FasterRcnn {</div>
+<ul class="members"><li><b>rpn_cls</b> : <span class="pt">@nn.Linear</span></li><li><b>rpn_reg</b> : <span class="pt">@nn.Linear</span></li><li><b>roi_cls</b> : <span class="pt">@nn.Linear</span></li><li><b>roi_reg</b> : <span class="pt">@nn.Linear</span></li><li><b>pool_h</b> : <span class="pt">Int32</span></li><li><b>pool_w</b> : <span class="pt">Int32</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Two-stage <code>FasterRcnn</code> detector combining RPN proposals, <code>@nn.roi_align</code> pooling, and box/class heads.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-FasterRcnn-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> FasterRcnn::new(Int32, Int32, pool_h? : Int32, pool_w? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-FasterRcnn-new" aria-label="Link to FasterRcnn::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a <code>FasterRcnn</code> detector operating on feature maps with <code>in_ch</code> channels.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-arch-FasterRcnn-forward-rois">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> FasterRcnn::forward_rois(Self, @spec.Tensor, Array[Array[Double]], spatial_scale? : Double) -&gt; (@spec.Tensor, @spec.Tensor) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-arch-FasterRcnn-forward-rois" aria-label="Link to FasterRcnn::forward_rois">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Pool candidate <code>boxes</code> (<code>[batch_idx, x1, y1, x2, y2]</code>) from <code>[N, C, H, W]</code> via <code>@nn.roi_align</code> and return <code>(cls_logits, box_deltas)</code>.</p></div></div>
 </article>
 </div>
 </section>
@@ -1196,14 +1274,64 @@
 </div>
 </div>
 </section>
+<section class="api-type" id="type-auto-MetaKind">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>MetaKind</h3><span class="kind">enum</span><a class="anchor" href="#type-auto-MetaKind" aria-label="Link to MetaKind">#</a></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> MetaKind {</div>
+<ul class="members"><li>Maml</li><li>Fomaml</li><li>Imaml</li><li>Reptile</li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Meta-learning algorithm variant for <code>MetaLearner</code>.</p></div>
+</div>
+</div>
+</section>
+<section class="api-type" id="type-auto-MetaLearner">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>MetaLearner</h3><span class="kind">struct</span><a class="anchor" href="#type-auto-MetaLearner" aria-label="Link to MetaLearner">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> MetaLearner {</div>
+<ul class="members"><li><b>kind</b> : <span class="pt">MetaKind</span></li><li><b>inner_lr</b> : <span class="pt">Double</span></li><li><b>meta_lr</b> : <span class="pt">Double</span></li><li><b>inner_steps</b> : <span class="pt">Int32</span></li><li><b>lambda_reg</b> : <span class="pt">Double</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Generic bi-level meta-learning kernel supporting <code>Maml</code>, <code>Fomaml</code>, proximal <code>Imaml</code>, and <code>Reptile</code>.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-auto-MetaLearner-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> MetaLearner::new(MetaKind, inner_lr? : Double, meta_lr? : Double, inner_steps? : Int32, lambda_reg? : Double) -&gt; Self<a class="anchor" href="#m-auto-MetaLearner-new" aria-label="Link to MetaLearner::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a <code>MetaLearner</code> with the specified algorithm variant and step sizes.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-auto-MetaLearner-adapt">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> MetaLearner::adapt(Self, (@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-auto-MetaLearner-adapt" aria-label="Link to MetaLearner::adapt">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Run inner-loop task adaptation starting from <code>params</code>. For <code>Imaml</code>, adds proximal regularization <code>0.5 * lambda_reg * ||p - params||^2</code>.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-auto-MetaLearner-meta-step">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> MetaLearner::meta_step(Self, Array[((@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused, (@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused)], @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-auto-MetaLearner-meta-step" aria-label="Link to MetaLearner::meta_step">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Perform one outer meta-update step across a batch of <code>(support_loss, query_loss)</code> task pairs.</p></div></div>
+</article>
+</div>
+</section>
 <div class="api-cat" id="fn-auto"><h3>Functions</h3></div>
 <article class="api-item" id="fn-auto-maml-adapt">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> maml_adapt((@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-auto-maml-adapt" aria-label="Link to maml_adapt">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Task-agnostic inner-loop MAML adaptation step returning fast task-adapted parameters.</p></div></div>
 </article>
+<article class="api-item" id="fn-auto-match-net-logits">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> match_net_logits(@spec.Tensor, @spec.Tensor, ArrayView[Int32], num_classes~ : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-auto-match-net-logits" aria-label="Link to match_net_logits">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Matching Network attention-weighted class logits <code>[Q, num_classes]</code> using cosine similarity.</p></div></div>
+</article>
 <article class="api-item" id="fn-auto-proto-logits">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> proto_logits(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-auto-proto-logits" aria-label="Link to proto_logits">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Prototypical Network negative squared Euclidean distance logits <code>[Q, C]</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-auto-rel-net-score">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> rel_net_score(@spec.Tensor, @spec.Tensor) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-auto-rel-net-score" aria-label="Link to rel_net_score">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Relation Network similarity score comparing query and prototype vectors via L1 distance.</p></div></div>
 </article>
 <article class="api-item" id="fn-auto-reptile-update">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> reptile_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -&gt; @spec.Tensor<a class="anchor" href="#fn-auto-reptile-update" aria-label="Link to reptile_update">#</a></div></div>
@@ -1387,6 +1515,24 @@
 </article>
 </div>
 </section>
+<section class="api-type" id="type-data-PrefSample">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>PrefSample</h3><span class="kind">struct</span><a class="anchor" href="#type-data-PrefSample" aria-label="Link to PrefSample">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> PrefSample {</div>
+<ul class="members"><li><b>chosen</b> : <span class="pt">Array[Double]</span></li><li><b>rejected</b> : <span class="pt">Array[Double]</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Pairwise preference sample for DPO/IPO/ORPO/SimPO alignment training.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-data-PrefSample-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> PrefSample::new(Array[Double], Array[Double]) -&gt; Self<a class="anchor" href="#m-data-PrefSample-new" aria-label="Link to PrefSample::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Construct a pairwise preference sample.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-data-SequencePacker">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -1402,6 +1548,12 @@
 <article class="api-item" id="m-data-SequencePacker-pack">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> SequencePacker::pack(ArrayView[Array[Double]]) -&gt; Self<a class="anchor" href="#m-data-SequencePacker-pack" aria-label="Link to SequencePacker::pack">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Pack multiple variable-length sequences into a flat stream with zero padding for block-diagonal <code>flash_attn_varlen</code>.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-data-SequencePacker-segment-lengths">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> SequencePacker::segment_lengths(Self) -&gt; Array[Int32]<a class="anchor" href="#m-data-SequencePacker-segment-lengths" aria-label="Link to SequencePacker::segment_lengths">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Per-segment lengths derived from <code>cu_seqlens</code>.</p></div></div>
 </article>
 </div>
 <div class="method-list"><div class="mlabel">Methods</div>
@@ -1543,6 +1695,10 @@
 <article class="api-item" id="fn-data-pad-seq-collate">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> pad_seq_collate(Array[Array[Double]], pad_value? : Double) -&gt; (@spec.Tensor, @spec.Tensor) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-data-pad-seq-collate" aria-label="Link to pad_seq_collate">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Right-pad variable-length token/feature sequences to the batch maximum returning <code>(padded, mask)</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-data-pref-collate">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> pref_collate(ArrayView[PrefSample], pad_value? : Double) -&gt; (@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-data-pref-collate" aria-label="Link to pref_collate">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Collate a batch of <code>PrefSample</code> rows into padded <code>(chosen, rejected)</code> tensors and their masks.</p></div></div>
 </article>
 <article class="api-item" id="fn-data-read-shard-bytes">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> read_shard_bytes(&amp;@slice.ByteSource, Int64, Int32) -&gt; Bytes <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-data-read-shard-bytes" aria-label="Link to read_shard_bytes">#</a></div></div>
@@ -1747,6 +1903,36 @@
 <div class="imp imports">imports: moonbitstack/moondl/module, moonbitstack/moondl/nn, moonbitstack/moonjax/spec</div>
 </header>
 <div class="api-cat"><h3>Types</h3></div>
+<section class="api-type" id="type-gen-CondGan">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>CondGan</h3><span class="kind">struct</span><a class="anchor" href="#type-gen-CondGan" aria-label="Link to CondGan">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> CondGan {</div>
+<ul class="members"><li><b>gen_proj</b> : <span class="pt">@nn.Linear</span></li><li><b>disc_proj</b> : <span class="pt">@nn.Linear</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Conditional GAN pairing a projection generator and discriminator over <code>(data, cond)</code>.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-gen-CondGan-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> CondGan::new(Int32, Int32, z_dim? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-gen-CondGan-new" aria-label="Link to CondGan::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Construct a <code>CondGan</code> over feature dim <code>data_dim</code> and condition dim <code>cond_dim</code>.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-gen-CondGan-discriminate">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> CondGan::discriminate(Self, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-gen-CondGan-discriminate" aria-label="Link to CondGan::discriminate">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Score <code>(x, cond)</code> pairs with the conditional discriminator.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-gen-CondGan-generate">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> CondGan::generate(Self, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-gen-CondGan-generate" aria-label="Link to CondGan::generate">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Generate conditioned samples by concatenating <code>[z, cond]</code>.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-gen-ControlNetZeroConv">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -1763,6 +1949,30 @@
 <article class="api-item" id="m-gen-ControlNetZeroConv-new">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ControlNetZeroConv::new(Int32) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-gen-ControlNetZeroConv-new" aria-label="Link to ControlNetZeroConv::new">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Create a zero-initialised ControlNet conditioning convolution.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-gen-DcganGenerator">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>DcganGenerator</h3><span class="kind">struct</span><a class="anchor" href="#type-gen-DcganGenerator" aria-label="Link to DcganGenerator">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> DcganGenerator {</div>
+<ul class="members"><li><b>fc1</b> : <span class="pt">@nn.Linear</span></li><li><b>fc2</b> : <span class="pt">@nn.Linear</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Compact DCGAN-style generator mapping latent codes <code>[N, z_dim]</code> to <code>[N, out_dim]</code>.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-gen-DcganGenerator-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> DcganGenerator::new(Int32, hidden_dim? : Int32, out_dim? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-gen-DcganGenerator-new" aria-label="Link to DcganGenerator::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Construct a <code>DcganGenerator</code>.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-gen-DcganGenerator-forward">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> DcganGenerator::forward(Self, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-gen-DcganGenerator-forward" aria-label="Link to DcganGenerator::forward">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Generate samples in <code>[-1, 1]</code> from latent tensor <code>z</code>.</p></div></div>
 </article>
 </div>
 </section>
@@ -1801,11 +2011,35 @@
 <div class="api-ledger-sig">
 <div class="type-head"><h3>GanObjective</h3><span class="kind">enum</span><a class="anchor" href="#type-gen-GanObjective" aria-label="Link to GanObjective">#</a></div>
 <div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> GanObjective {</div>
-<ul class="members"><li>Vanilla</li><li>LsGan</li><li>Hinge</li><li>WganGp</li><li>R1Penalty</li></ul>
+<ul class="members"><li>Vanilla</li><li>LsGan</li><li>Hinge</li><li>WganGp</li><li>R1Penalty</li><li>Custom((Array[Double], Array[Double]) -&gt; Double)</li></ul>
 </div>
 <div class="api-ledger-desc">
-<div class="doc"><p>GAN objective families.</p></div>
+<div class="doc"><p>Generative Adversarial Network objective selector with an open <code>Custom</code> escape hatch.</p></div>
 </div>
+</div>
+</section>
+<section class="api-type" id="type-gen-PatchGan">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>PatchGan</h3><span class="kind">struct</span><a class="anchor" href="#type-gen-PatchGan" aria-label="Link to PatchGan">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> PatchGan {</div>
+<ul class="members"><li><b>fc1</b> : <span class="pt">@nn.Linear</span></li><li><b>score</b> : <span class="pt">@nn.Linear</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Compact PatchGAN local discriminator scoring each patch/row in <code>[N, in_dim]</code>.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-gen-PatchGan-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> PatchGan::new(Int32, hidden_dim? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-gen-PatchGan-new" aria-label="Link to PatchGan::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Construct a <code>PatchGan</code> discriminator.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-gen-PatchGan-forward">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> PatchGan::forward(Self, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-gen-PatchGan-forward" aria-label="Link to PatchGan::forward">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Score input samples returning unnormalized discriminator logits <code>[N, 1]</code>.</p></div></div>
+</article>
 </div>
 </section>
 <section class="api-type" id="type-gen-RvqCodec">
@@ -1901,9 +2135,21 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-flow-matching-loss" aria-label="Link to flow_matching_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Mean squared error between predicted and target flow velocities.</p></div></div>
 </article>
+<article class="api-item" id="fn-gen-gan-discriminator-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> gan_discriminator_loss(@spec.Tensor, @spec.Tensor, objective? : GanObjective) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-gan-discriminator-loss" aria-label="Link to gan_discriminator_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Discriminator loss for <code>d_real</code> and <code>d_fake</code> logits/scores under the selected <code>GanObjective</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-gen-gan-generator-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> gan_generator_loss(@spec.Tensor, objective? : GanObjective) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-gan-generator-loss" aria-label="Link to gan_generator_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Generator adversarial loss for discriminator scores on fake samples.</p></div></div>
+</article>
 <article class="api-item" id="fn-gen-gan-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> gan_loss(@spec.Tensor, @spec.Tensor, objective? : GanObjective) -&gt; (@spec.Tensor, @spec.Tensor) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-gan-loss" aria-label="Link to gan_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Compute discriminator/generator loss term for common GAN objectives.</p></div></div>
+</article>
+<article class="api-item" id="fn-gen-gradient-penalty">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> gradient_penalty(ArrayView[Double], lambda? : Double) -&gt; Double<a class="anchor" href="#fn-gen-gradient-penalty" aria-label="Link to gradient_penalty">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>WGAN-GP gradient penalty term <code>lambda * mean((||grad||_2 - 1)^2)</code>.</p></div></div>
 </article>
 <article class="api-item" id="fn-gen-heun-flow-sample">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> heun_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-heun-flow-sample" aria-label="Link to heun_flow_sample">#</a></div></div>
@@ -2007,6 +2253,18 @@
 <article class="api-item" id="fn-kan-distill-symbolic">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> distill_symbolic(KanLinear, var_names~ : Array[String]) -&gt; (@expr.SymArena, Array[@expr.ExprId])<a class="anchor" href="#fn-kan-distill-symbolic" aria-label="Link to distill_symbolic">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Distill a trained polynomial <code>KanLinear</code> directly into <code>@moonsym/expr</code> closed-form symbolic AST nodes.</p></div></div>
+</article>
+<article class="api-item" id="fn-kan-distill-symbolic-pruned">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> distill_symbolic_pruned(KanLinear, var_names~ : Array[String], threshold? : Double) -&gt; (@expr.SymArena, Array[@expr.ExprId])<a class="anchor" href="#fn-kan-distill-symbolic-pruned" aria-label="Link to distill_symbolic_pruned">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Distill a <code>KanLinear</code> into <code>@moonsym/expr</code> symbolic trees, pruning edge coefficients with <code>|w| &lt;= threshold</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-kan-fit-r2-score">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> fit_r2_score(ArrayView[Double], ArrayView[Double]) -&gt; Double<a class="anchor" href="#fn-kan-fit-r2-score" aria-label="Link to fit_r2_score">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Compute the coefficient of determination (<code>R^2</code>) between target and predicted values.</p></div></div>
+</article>
+<article class="api-item" id="fn-kan-kan-sparsity-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> kan_sparsity_loss(KanLinear, l1_weight? : Double, entropy_weight? : Double) -&gt; Double<a class="anchor" href="#fn-kan-kan-sparsity-loss" aria-label="Link to kan_sparsity_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Compute L1 + normalized entropy sparsity penalty over <code>KanLinear</code> edge coefficients.</p></div></div>
 </article>
 </section>
 <section class="api-pkg" id="pkg-laws">
@@ -2965,6 +3223,60 @@
 </article>
 </div>
 </section>
+<section class="api-type" id="type-nn-Conv3d">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>Conv3d</h3><span class="kind">struct</span><a class="anchor" href="#type-nn-Conv3d" aria-label="Link to Conv3d">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> Conv3d {</div>
+<ul class="members"><li><b>in_ch</b> : <span class="pt">Int32</span></li><li><b>out_ch</b> : <span class="pt">Int32</span></li><li><b>kd</b> : <span class="pt">Int32</span></li><li><b>kh</b> : <span class="pt">Int32</span></li><li><b>kw</b> : <span class="pt">Int32</span></li><li><b>stride</b> : <span class="pt">Int32</span></li><li><b>pad</b> : <span class="pt">Int32</span></li><li><b>weight</b> : <span class="pt">@spec.Tensor</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>3D convolution layer operating on <code>[N, C_in, D, H, W]</code> tensors.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-nn-Conv3d-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Conv3d::new(Int32, Int32, Int32, Int32, Int32, stride? : Int32, pad? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-Conv3d-new" aria-label="Link to Conv3d::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a 3D convolution with Kaiming-normal initialized weights.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-nn-Conv3d-forward-5d">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Conv3d::forward_5d(Self, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-Conv3d-forward-5d" aria-label="Link to Conv3d::forward_5d">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Convolve a <code>[batch, in_ch, depth, height, width]</code> tensor.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-nn-Conv3d-from-weight">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Conv3d::from_weight(@spec.Tensor, stride? : Int32, pad? : Int32) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-Conv3d-from-weight" aria-label="Link to Conv3d::from_weight">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Build a 3D convolution from a <code>[out_ch, in_ch, kd, kh, kw]</code> kernel tensor.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-nn-ConvTranspose2d">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>ConvTranspose2d</h3><span class="kind">struct</span><a class="anchor" href="#type-nn-ConvTranspose2d" aria-label="Link to ConvTranspose2d">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> ConvTranspose2d {</div>
+<ul class="members"><li><b>in_ch</b> : <span class="pt">Int32</span></li><li><b>out_ch</b> : <span class="pt">Int32</span></li><li><b>kh</b> : <span class="pt">Int32</span></li><li><b>kw</b> : <span class="pt">Int32</span></li><li><b>stride</b> : <span class="pt">Int32</span></li><li><b>pad</b> : <span class="pt">Int32</span></li><li><b>output_pad</b> : <span class="pt">Int32</span></li><li><b>weight</b> : <span class="pt">@spec.Tensor</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>2D transposed convolution (fractionally-strided deconvolution) over <code>[N, C_in, H, W]</code>.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-nn-ConvTranspose2d-forward-4d">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ConvTranspose2d::forward_4d(Self, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-ConvTranspose2d-forward-4d" aria-label="Link to ConvTranspose2d::forward_4d">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Compute the 2D transposed convolution over <code>[N, C_in, H, W]</code>.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-nn-ConvTranspose2d-from-weight">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ConvTranspose2d::from_weight(@spec.Tensor, stride? : Int32, pad? : Int32, output_pad? : Int32) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-ConvTranspose2d-from-weight" aria-label="Link to ConvTranspose2d::from_weight">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Build a 2D transposed convolution from an explicit <code>[in_ch, out_ch, kh, kw]</code> kernel.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-nn-DepthwiseSeparableConv1d">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -3005,6 +3317,30 @@
 <article class="api-item" id="m-nn-Dropout-new">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Dropout::new(rate? : Double, training? : Bool) -&gt; Self<a class="anchor" href="#m-nn-Dropout-new" aria-label="Link to Dropout::new">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Create dropout with rate and training flag.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-nn-DwConv2d">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>DwConv2d</h3><span class="kind">struct</span><a class="anchor" href="#type-nn-DwConv2d" aria-label="Link to DwConv2d">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> DwConv2d {</div>
+<ul class="members"><li><b>in_ch</b> : <span class="pt">Int32</span></li><li><b>out_ch</b> : <span class="pt">Int32</span></li><li><b>kernel_size</b> : <span class="pt">Int32</span></li><li><b>stride</b> : <span class="pt">Int32</span></li><li><b>pad</b> : <span class="pt">Int32</span></li><li><b>dw_weight</b> : <span class="pt">@spec.Tensor</span></li><li><b>pw_weight</b> : <span class="pt">@spec.Tensor</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Depthwise separable 2D convolution (<code>dw</code> per-channel spatial + <code>pw</code> 1x1 pointwise).</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-nn-DwConv2d-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> DwConv2d::new(Int32, Int32, Int32, stride? : Int32, pad? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-DwConv2d-new" aria-label="Link to DwConv2d::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a depthwise separable 2D convolution layer.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-nn-DwConv2d-forward-4d">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> DwConv2d::forward_4d(Self, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-DwConv2d-forward-4d" aria-label="Link to DwConv2d::forward_4d">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Apply depthwise spatial convolution followed by 1x1 pointwise mixing on <code>[N, C, H, W]</code>.</p></div></div>
 </article>
 </div>
 </section>
@@ -3274,6 +3610,14 @@
 </div>
 </section>
 <div class="api-cat" id="fn-nn"><h3>Functions</h3></div>
+<article class="api-item" id="fn-nn-adaptive-avg-pool-1d">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> adaptive_avg_pool_1d(@spec.Tensor, Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-adaptive-avg-pool-1d" aria-label="Link to adaptive_avg_pool_1d">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Adaptive 1D average pooling reducing <code>[N, C, L]</code> to <code>[N, C, out_len]</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-nn-adaptive-avg-pool-2d">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> adaptive_avg_pool_2d(@spec.Tensor, Int32, Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-adaptive-avg-pool-2d" aria-label="Link to adaptive_avg_pool_2d">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Adaptive 2D average pooling reducing <code>[N, C, H, W]</code> to <code>[N, C, out_h, out_w]</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-nn-apply-mrope">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> apply_mrope(@spec.Tensor, ArrayView[Int32], ArrayView[Int32], ArrayView[Int32], base? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-apply-mrope" aria-label="Link to apply_mrope">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Multimodal 3D rotary position embedding (<code>M-RoPE</code>) partitioning channels across <code>(t, h, w)</code> axes. Reduces exactly to standard 1D <code>apply_rope</code> when <code>pos_t == pos_h == pos_w</code>.</p></div></div>
@@ -3289,6 +3633,10 @@
 <article class="api-item" id="fn-nn-avg-pool-1d">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> avg_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-avg-pool-1d" aria-label="Link to avg_pool_1d">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>1D average pooling over a <code>[batch, channels, length]</code> tensor.</p></div></div>
+</article>
+<article class="api-item" id="fn-nn-avg-pool-2d">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> avg_pool_2d(@spec.Tensor, kernel? : Int32, stride? : Int32, pad? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-avg-pool-2d" aria-label="Link to avg_pool_2d">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>2D average pooling over <code>[N, C, H, W]</code> tensors.</p></div></div>
 </article>
 <article class="api-item" id="fn-nn-diff-gaussian">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> diff_gaussian(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-diff-gaussian" aria-label="Link to diff_gaussian">#</a></div></div>
@@ -3338,13 +3686,29 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> max_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-max-pool-1d" aria-label="Link to max_pool_1d">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>1D max pooling over a <code>[batch, channels, length]</code> tensor.</p></div></div>
 </article>
+<article class="api-item" id="fn-nn-max-pool-2d">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> max_pool_2d(@spec.Tensor, kernel? : Int32, stride? : Int32, pad? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-max-pool-2d" aria-label="Link to max_pool_2d">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>2D max pooling over <code>[N, C, H, W]</code> tensors.</p></div></div>
+</article>
 <article class="api-item" id="fn-nn-mish">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mish(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-mish" aria-label="Link to mish">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Element-wise Mish activation <code>x * tanh(softplus(x))</code>.</p></div></div>
 </article>
+<article class="api-item" id="fn-nn-pixel-shuffle">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> pixel_shuffle(@spec.Tensor, Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-pixel-shuffle" aria-label="Link to pixel_shuffle">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Rearrange <code>[N, C*r*r, H, W]</code> into <code>[N, C, H*r, W*r]</code> (sub-pixel upsampling).</p></div></div>
+</article>
+<article class="api-item" id="fn-nn-pixel-unshuffle">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> pixel_unshuffle(@spec.Tensor, Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-pixel-unshuffle" aria-label="Link to pixel_unshuffle">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Inverse of <code>pixel_shuffle</code>: rearrange <code>[N, C, H*r, W*r]</code> into <code>[N, C*r*r, H, W]</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-nn-relu">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> relu(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-relu" aria-label="Link to relu">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Element-wise rectified linear unit.</p></div></div>
+</article>
+<article class="api-item" id="fn-nn-roi-align">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> roi_align(@spec.Tensor, Array[Array[Double]], Int32, Int32, spatial_scale? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-roi-align" aria-label="Link to roi_align">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Bilinear RoI-Align pooling extracting <code>[num_rois, C, out_h, out_w]</code> from <code>[N, C, H, W]</code>. Each box is <code>[batch_idx, x1, y1, x2, y2]</code> in input feature coordinates.</p></div></div>
 </article>
 <article class="api-item" id="fn-nn-silu">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> silu(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-silu" aria-label="Link to silu">#</a></div></div>
@@ -3369,6 +3733,10 @@
 <article class="api-item" id="fn-nn-softplus">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> softplus(@spec.Tensor, beta? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-softplus" aria-label="Link to softplus">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Element-wise numerically stable softplus.</p></div></div>
+</article>
+<article class="api-item" id="fn-nn-sppf">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> sppf(@spec.Tensor, kernel? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-sppf" aria-label="Link to sppf">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Spatial Pyramid Pooling Fast (<code>SPPF</code>): concatenates input and 3 cascaded max-pools along channels.</p></div></div>
 </article>
 <article class="api-item" id="fn-nn-warp-affine-2d">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> warp_affine_2d(@spec.Tensor, @spec.Tensor, Int32, Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-warp-affine-2d" aria-label="Link to warp_affine_2d">#</a></div></div>
@@ -3920,6 +4288,30 @@
 </article>
 </div>
 </section>
+<section class="api-type" id="type-snn-RStdpTrace">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>RStdpTrace</h3><span class="kind">struct</span><a class="anchor" href="#type-snn-RStdpTrace" aria-label="Link to RStdpTrace">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> RStdpTrace {</div>
+<ul class="members"><li><b>stdp</b> : <span class="pt">StdpTrace</span></li><li><b>decay_elig</b> : <span class="pt">Double</span></li><li><b>elig</b> : <span class="pt">Array[Double]</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Dopamine reward-modulated STDP (<code>R-STDP</code>) stepper maintaining a decaying synaptic eligibility buffer.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-snn-RStdpTrace-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> RStdpTrace::new(Int32, Int32, decay_pre? : Double, decay_post? : Double, decay_elig? : Double, a_plus? : Double, a_minus? : Double, w_min? : Double, w_max? : Double) -&gt; Self<a class="anchor" href="#m-snn-RStdpTrace-new" aria-label="Link to RStdpTrace::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create an <code>RStdpTrace</code> updater over <code>[n_pre, n_post]</code> synapses.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-snn-RStdpTrace-step">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> RStdpTrace::step(Self, Array[Double], ArrayView[Double], ArrayView[Double], Double) -&gt; Unit<a class="anchor" href="#m-snn-RStdpTrace-step" aria-label="Link to RStdpTrace::step">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Advance STDP traces, accumulate eligibility, and apply <code>reward</code>-modulated weight updates.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-snn-ResetMode">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -3930,6 +4322,36 @@
 <div class="api-ledger-desc">
 <div class="doc"><p>Membrane reset modes after spike emission.</p></div>
 </div>
+</div>
+</section>
+<section class="api-type" id="type-snn-StdpTrace">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>StdpTrace</h3><span class="kind">struct</span><a class="anchor" href="#type-snn-StdpTrace" aria-label="Link to StdpTrace">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> StdpTrace {</div>
+<ul class="members"><li><b>n_pre</b> : <span class="pt">Int32</span></li><li><b>n_post</b> : <span class="pt">Int32</span></li><li><b>decay_pre</b> : <span class="pt">Double</span></li><li><b>decay_post</b> : <span class="pt">Double</span></li><li><b>a_plus</b> : <span class="pt">Double</span></li><li><b>a_minus</b> : <span class="pt">Double</span></li><li><b>w_min</b> : <span class="pt">Double</span></li><li><b>w_max</b> : <span class="pt">Double</span></li><li><b>pre_trace</b> : <span class="pt">Array[Double]</span></li><li><b>post_trace</b> : <span class="pt">Array[Double]</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Online STDP plasticity stepper maintaining pre- and post-synaptic exponential traces.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-snn-StdpTrace-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> StdpTrace::new(Int32, Int32, decay_pre? : Double, decay_post? : Double, a_plus? : Double, a_minus? : Double, w_min? : Double, w_max? : Double) -&gt; Self<a class="anchor" href="#m-snn-StdpTrace-new" aria-label="Link to StdpTrace::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a dual-trace STDP updater for a <code>[n_pre, n_post]</code> synaptic weight matrix.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-snn-StdpTrace-reset">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> StdpTrace::reset(Self) -&gt; Unit<a class="anchor" href="#m-snn-StdpTrace-reset" aria-label="Link to StdpTrace::reset">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Zero both pre- and post-synaptic eligibility traces.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-snn-StdpTrace-step">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> StdpTrace::step(Self, Array[Double], ArrayView[Double], ArrayView[Double]) -&gt; Unit<a class="anchor" href="#m-snn-StdpTrace-step" aria-label="Link to StdpTrace::step">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Advance traces by one step and update <code>weights</code> (<code>[n_pre, n_post]</code> row-major). Pre-before-post spikes drive LTP (<code>+a_plus * pre_trace</code>), post-before-pre drive LTD (<code>-a_minus * post_trace</code>).</p></div></div>
+</article>
 </div>
 </section>
 <section class="api-type" id="type-snn-SurrogateGrad">
@@ -4455,9 +4877,17 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> charbonnier_loss(@spec.Tensor, @spec.Tensor, eps? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-charbonnier-loss" aria-label="Link to charbonnier_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Differentiable Charbonnier robust L1 loss <code>mean(sqrt((pred - target)^2 + eps^2))</code>.</p></div></div>
 </article>
+<article class="api-item" id="fn-train-ciou-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ciou_loss(@spec.Tensor, @spec.Tensor) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-ciou-loss" aria-label="Link to ciou_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Complete IoU (<code>CIoU</code>) bounding-box regression loss over <code>[N, 4]</code> boxes <code>[x1, y1, x2, y2]</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-train-cross-entropy-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> cross_entropy_loss(@spec.Tensor, Array[Int32]) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-cross-entropy-loss" aria-label="Link to cross_entropy_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Mean cross-entropy between logits and integer class targets.</p></div></div>
+</article>
+<article class="api-item" id="fn-train-ctc-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ctc_loss(@spec.Tensor, ArrayView[Int32], blank? : Int32) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-ctc-loss" aria-label="Link to ctc_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Exact Connectionist Temporal Classification (<code>CTC</code>) negative log-likelihood loss. <code>log_probs</code> has shape <code>[T, C]</code> (already log-softmaxed along axis 1).</p></div></div>
 </article>
 <article class="api-item" id="fn-train-dice-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> dice_loss(@spec.Tensor, @spec.Tensor, smooth? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-dice-loss" aria-label="Link to dice_loss">#</a></div></div>
@@ -4495,6 +4925,18 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> kto_loss(@spec.Tensor, @spec.Tensor, Bool, beta? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-kto-loss" aria-label="Link to kto_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Kahneman-Tversky Optimization (<code>KTO</code>) unpaired preference alignment loss.</p></div></div>
 </article>
+<article class="api-item" id="fn-train-l1-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> l1_loss(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-l1-loss" aria-label="Link to l1_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Mean absolute error (<code>L1</code>) loss <code>mean(|pred - target|)</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-train-label-smoothing-ce">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> label_smoothing_ce(@spec.Tensor, ArrayView[Int32], smoothing? : Double) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-label-smoothing-ce" aria-label="Link to label_smoothing_ce">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Cross-entropy loss with label smoothing over <code>[N, C]</code> logits and class indices.</p></div></div>
+</article>
+<article class="api-item" id="fn-train-lovasz-hinge-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> lovasz_hinge_loss(@spec.Tensor, @spec.Tensor) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-lovasz-hinge-loss" aria-label="Link to lovasz_hinge_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Binary Lovász-Hinge surrogate IoU loss over flattened <code>logits</code> and <code>{0, 1}</code> <code>targets</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-train-lwf-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> lwf_loss(@spec.Tensor, @spec.Tensor, temp? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-lwf-loss" aria-label="Link to lwf_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Learning without Forgetting (LwF) knowledge distillation loss preserving old-task logits.</p></div></div>
@@ -4522,6 +4964,14 @@
 <article class="api-item" id="fn-train-simpo-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> simpo_loss(@spec.Tensor, @spec.Tensor, beta? : Double, gamma? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-simpo-loss" aria-label="Link to simpo_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Reference-free SimPO margin loss.</p></div></div>
+</article>
+<article class="api-item" id="fn-train-smooth-l1-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> smooth_l1_loss(@spec.Tensor, @spec.Tensor, beta? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-smooth-l1-loss" aria-label="Link to smooth_l1_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Smooth L1 (Huber-like) loss transitioning from quadratic below <code>beta</code> to linear above <code>beta</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-train-ssim-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ssim_loss(@spec.Tensor, @spec.Tensor, c1? : Double, c2? : Double) -&gt; Double <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-ssim-loss" aria-label="Link to ssim_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Global Structural Similarity (<code>1 - SSIM</code>) perceptual loss between <code>pred</code> and <code>target</code>.</p></div></div>
 </article>
 <article class="api-item" id="fn-train-train-step">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span>[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptState, @spec.Tensor, Array[Int32]) -&gt; (M, Double) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-train-step" aria-label="Link to train_step">#</a></div></div>

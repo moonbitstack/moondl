@@ -31,24 +31,6 @@ pub fn LifNeuron::step(
 }
 
 ///|
-/// Apply a spike-timing-dependent plasticity update to a scalar weight.
-pub fn stdp_update(
-  weight : Double,
-  pre_spike : Bool,
-  post_spike : Bool,
-  a_plus~ : Double = 0.01,
-  a_minus~ : Double = 0.012,
-) -> Double {
-  if pre_spike && post_spike {
-    weight + a_plus
-  } else if pre_spike && !post_spike {
-    weight - a_minus
-  } else {
-    weight
-  }
-}
-
-///|
 /// Trainable spiking layer combining a `Linear` synaptic projection with a `LifNeuron`
 /// unrolled over `steps`, returning the mean firing rate tensor.
 pub struct LifLayer {

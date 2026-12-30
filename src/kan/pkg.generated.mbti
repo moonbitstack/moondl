@@ -10,6 +10,12 @@ import {
 // Values
 pub fn distill_symbolic(KanLinear, var_names~ : Array[String]) -> (@expr.SymArena, Array[@expr.ExprId])
 
+pub fn distill_symbolic_pruned(KanLinear, var_names~ : Array[String], threshold? : Double) -> (@expr.SymArena, Array[@expr.ExprId])
+
+pub fn fit_r2_score(ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn kan_sparsity_loss(KanLinear, l1_weight? : Double, entropy_weight? : Double) -> Double
+
 // Errors
 
 // Types and methods

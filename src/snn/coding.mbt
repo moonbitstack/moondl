@@ -100,18 +100,3 @@ pub fn tet_loss(
   }
   acc * @jax_spec.Tensor::scalar(1.0 / step_outputs.length().to_double())
 }
-
-///|
-/// Reward-modulated STDP (R-STDP) eligibility trace synaptic update.
-pub fn r_stdp_update(
-  weight : Double,
-  pre_spike : Bool,
-  post_spike : Bool,
-  reward : Double,
-  a_plus~ : Double = 0.01,
-  a_minus~ : Double = 0.01,
-) -> Double {
-  let elig = (if post_spike && pre_spike { a_plus } else { 0.0 }) -
-    (if !post_spike && pre_spike { a_minus } else { 0.0 })
-  weight + reward * elig
-}

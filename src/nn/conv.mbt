@@ -218,3 +218,109 @@ pub fn Conv1d::forward_3d(
   }
   @jax_spec.Tensor::from_array(out, shape=[n, c_out, l_out])
 }
+
+///|
+/// Depthwise separable 2D convolution (`dw` per-channel spatial + `pw` 1x1 pointwise).
+pub struct DwConv2d {
+  in_ch : Int32
+  out_ch : Int32
+  kernel_size : Int32
+  stride : Int32
+  pad : Int32
+  dw_weight : @jax_spec.Tensor
+  pw_weight : @jax_spec.Tensor
+}
+
+///|
+/// Create a depthwise separable 2D convolution layer.
+pub fn DwConv2d::new(
+  in_ch : Int32,
+  out_ch : Int32,
+  kernel_size : Int32,
+  stride~ : Int32 = 1,
+  pad~ : Int32 = 0,
+  seed~ : UInt64 = 42UL,
+) -> DwConv2d raise @jax_spec.Refused {
+  if in_ch <= 0 || out_ch <= 0 || kernel_size <= 0 || stride <= 0 || pad < 0 {
+    raise @jax_spec.InvalidArgument("DwConv2d::new: invalid dimensions")
+  }
+  let rng = @moonrand.seeded(Bytes::make(32, seed.to_byte())[:])
+  let dw_std = (2.0 / (kernel_size * kernel_size).to_double()).sqrt()
+  let dw_vals = Array::makei(in_ch * kernel_size * kernel_size, fn(_i) {
+    @moonrand.gauss(rng, mu=0.0, sigma=dw_std)
+  })
+  let pw_std = (2.0 / in_ch.to_double()).sqrt()
+  let pw_vals = Array::makei(out_ch * in_ch, fn(_i) {
+    @moonrand.gauss(rng, mu=0.0, sigma=pw_std)
+  })
+  {
+    in_ch,
+    out_ch,
+    kernel_size,
+    stride,
+    pad,
+    dw_weight: @jax_spec.Tensor::from_array(dw_vals, shape=[
+      in_ch, 1, kernel_size, kernel_size,
+    ]),
+    pw_weight: @jax_spec.Tensor::from_array(pw_vals, shape=[out_ch, in_ch, 1, 1]),
+  }
+}
+
+///|
+/// Apply depthwise spatial convolution followed by 1x1 pointwise mixing on `[N, C, H, W]`.
+pub fn DwConv2d::forward_4d(
+  self : DwConv2d,
+  x : @jax_spec.Tensor,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  let sh = x.shape()
+  if sh.length() != 4 || sh[1] != self.in_ch {
+    raise @jax_spec.ShapeMismatch(
+      "DwConv2d::forward_4d: expected [N, C_in, H, W]",
+    )
+  }
+  let (n, c_in, h, w) = (sh[0], sh[1], sh[2], sh[3])
+  let (k, st, pd) = (self.kernel_size, self.stride, self.pad)
+  let oh = (h + 2 * pd - k) / st + 1
+  let ow = (w + 2 * pd - k) / st + 1
+  let xv = x.to_doubles()
+  let dw = self.dw_weight.to_doubles()
+  let mid = Array::make(n * c_in * oh * ow, 0.0)
+  for bi = 0; bi < n; bi = bi + 1 {
+    for c = 0; c < c_in; c = c + 1 {
+      for oy = 0; oy < oh; oy = oy + 1 {
+        for ox = 0; ox < ow; ox = ox + 1 {
+          let mut acc = 0.0
+          for ky = 0; ky < k; ky = ky + 1 {
+            let iy = oy * st - pd + ky
+            if iy >= 0 && iy < h {
+              for kx = 0; kx < k; kx = kx + 1 {
+                let ix = ox * st - pd + kx
+                if ix >= 0 && ix < w {
+                  acc = acc +
+                    xv[((bi * c_in + c) * h + iy) * w + ix] *
+                    dw[(c * k + ky) * k + kx]
+                }
+              }
+            }
+          }
+          mid[((bi * c_in + c) * oh + oy) * ow + ox] = acc
+        }
+      }
+    }
+  }
+  let pw = self.pw_weight.to_doubles()
+  let c_out = self.out_ch
+  let out = Array::make(n * c_out * oh * ow, 0.0)
+  for bi = 0; bi < n; bi = bi + 1 {
+    for oc = 0; oc < c_out; oc = oc + 1 {
+      for p = 0; p < oh * ow; p = p + 1 {
+        let mut acc = 0.0
+        for ic = 0; ic < c_in; ic = ic + 1 {
+          acc = acc + mid[(bi * c_in + ic) * oh * ow + p] * pw[oc * c_in + ic]
+        }
+        out[(bi * c_out + oc) * oh * ow + p] = acc
+      }
+    }
+  }
+  @jax_spec.Tensor::from_array(out, shape=[n, c_out, oh, ow])
+}

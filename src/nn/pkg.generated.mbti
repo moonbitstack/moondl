@@ -7,6 +7,10 @@ import {
 }
 
 // Values
+pub fn adaptive_avg_pool_1d(@spec.Tensor, Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn adaptive_avg_pool_2d(@spec.Tensor, Int32, Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn apply_mrope(@spec.Tensor, ArrayView[Int32], ArrayView[Int32], ArrayView[Int32], base? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn apply_rope(@spec.Tensor, base? : Double) -> @spec.Tensor raise @spec.Refused
@@ -14,6 +18,8 @@ pub fn apply_rope(@spec.Tensor, base? : Double) -> @spec.Tensor raise @spec.Refu
 pub fn apply_yarn_rope(@spec.Tensor, scale? : Double, base? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn avg_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn avg_pool_2d(@spec.Tensor, kernel? : Int32, stride? : Int32, pad? : Int32) -> @spec.Tensor raise @spec.Refused
 
 pub fn diff_gaussian(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
@@ -39,9 +45,17 @@ pub fn log_softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn max_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -> @spec.Tensor raise @spec.Refused
 
+pub fn max_pool_2d(@spec.Tensor, kernel? : Int32, stride? : Int32, pad? : Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn mish(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn pixel_shuffle(@spec.Tensor, Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn pixel_unshuffle(@spec.Tensor, Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn relu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn roi_align(@spec.Tensor, Array[Array[Double]], Int32, Int32, spatial_scale? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn silu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
@@ -54,6 +68,8 @@ pub fn soft_dilate(@spec.Tensor, window? : Int32, stride? : Int32) -> @spec.Tens
 pub fn softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn softplus(@spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn sppf(@spec.Tensor, kernel? : Int32) -> @spec.Tensor raise @spec.Refused
 
 pub fn warp_affine_2d(@spec.Tensor, @spec.Tensor, Int32, Int32) -> @spec.Tensor raise @spec.Refused
 
@@ -117,6 +133,33 @@ pub fn Conv2d::forward_4d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refuse
 pub fn Conv2d::from_weight(@spec.Tensor, stride? : Int32, pad? : Int32) -> Self
 pub fn Conv2d::new(Int32, Int32, Int32, Int32, stride? : Int32, pad? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
+pub struct Conv3d {
+  in_ch : Int32
+  out_ch : Int32
+  kd : Int32
+  kh : Int32
+  kw : Int32
+  stride : Int32
+  pad : Int32
+  weight : @spec.Tensor
+}
+pub fn Conv3d::forward_5d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn Conv3d::from_weight(@spec.Tensor, stride? : Int32, pad? : Int32) -> Self raise @spec.Refused
+pub fn Conv3d::new(Int32, Int32, Int32, Int32, Int32, stride? : Int32, pad? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct ConvTranspose2d {
+  in_ch : Int32
+  out_ch : Int32
+  kh : Int32
+  kw : Int32
+  stride : Int32
+  pad : Int32
+  output_pad : Int32
+  weight : @spec.Tensor
+}
+pub fn ConvTranspose2d::forward_4d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn ConvTranspose2d::from_weight(@spec.Tensor, stride? : Int32, pad? : Int32, output_pad? : Int32) -> Self raise @spec.Refused
+
 pub struct DepthwiseSeparableConv1d {
   dw_w : @spec.Tensor
   pw_w : @spec.Tensor
@@ -132,6 +175,18 @@ pub struct Dropout {
 }
 pub fn Dropout::new(rate? : Double, training? : Bool) -> Self
 pub impl @module.Module for Dropout
+
+pub struct DwConv2d {
+  in_ch : Int32
+  out_ch : Int32
+  kernel_size : Int32
+  stride : Int32
+  pad : Int32
+  dw_weight : @spec.Tensor
+  pw_weight : @spec.Tensor
+}
+pub fn DwConv2d::forward_4d(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn DwConv2d::new(Int32, Int32, Int32, stride? : Int32, pad? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct Eca {
   scale : @spec.Tensor

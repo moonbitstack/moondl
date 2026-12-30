@@ -151,3 +151,204 @@ pub fn proto_logits(
   }
   @jax_spec.Tensor::from_array(out, shape=[nq, nc])
 }
+
+///|
+/// Meta-learning algorithm variant for `MetaLearner`.
+pub(all) enum MetaKind {
+  Maml
+  Fomaml
+  Imaml
+  Reptile
+}
+
+///|
+/// Generic bi-level meta-learning kernel supporting `Maml`, `Fomaml`, proximal `Imaml`, and `Reptile`.
+pub struct MetaLearner {
+  kind : MetaKind
+  inner_lr : Double
+  meta_lr : Double
+  inner_steps : Int32
+  lambda_reg : Double
+}
+
+///|
+/// Create a `MetaLearner` with the specified algorithm variant and step sizes.
+pub fn MetaLearner::new(
+  kind : MetaKind,
+  inner_lr~ : Double = 0.05,
+  meta_lr~ : Double = 0.1,
+  inner_steps~ : Int32 = 3,
+  lambda_reg~ : Double = 1.0,
+) -> MetaLearner {
+  { kind, inner_lr, meta_lr, inner_steps, lambda_reg, }
+}
+
+///|
+/// Run inner-loop task adaptation starting from `params`.
+/// For `Imaml`, adds proximal regularization `0.5 * lambda_reg * ||p - params||^2`.
+pub fn MetaLearner::adapt(
+  self : MetaLearner,
+  loss_fn : (@jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused,
+  params : @jax_spec.Tensor,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  match self.kind {
+    Imaml => {
+      let half_lam = @jax_spec.Tensor::scalar(0.5 * self.lambda_reg)
+      let reg_loss = fn(
+        p : @jax_spec.Tensor,
+      ) -> @jax_spec.Tensor raise @jax_spec.Refused {
+        let diff = p - params
+        loss_fn(p) + (diff * diff).sum() * half_lam
+      }
+      maml_adapt(
+        reg_loss,
+        params,
+        inner_lr=self.inner_lr,
+        steps=self.inner_steps,
+      )
+    }
+    Maml | Fomaml | Reptile =>
+      maml_adapt(
+        loss_fn,
+        params,
+        inner_lr=self.inner_lr,
+        steps=self.inner_steps,
+      )
+  }
+}
+
+///|
+/// Perform one outer meta-update step across a batch of `(support_loss, query_loss)` task pairs.
+pub fn MetaLearner::meta_step(
+  self : MetaLearner,
+  tasks : Array[
+    (
+      (@jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused,
+      (@jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused,
+    ),
+  ],
+  params : @jax_spec.Tensor,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  if tasks.is_empty() {
+    return params
+  }
+  let n_inv = @jax_spec.Tensor::scalar(1.0 / tasks.length().to_double())
+  match self.kind {
+    Reptile => {
+      let mut acc = @jax_spec.Tensor::zeros(params.shape())
+      for t in tasks {
+        let adapted = self.adapt(t.0, params)
+        acc = acc + (adapted - params)
+      }
+      params + acc * n_inv * @jax_spec.Tensor::scalar(self.meta_lr)
+    }
+    Fomaml | Maml | Imaml => {
+      let mut grad_acc = @jax_spec.Tensor::zeros(params.shape())
+      for t in tasks {
+        let adapted = self.adapt(t.0, params)
+        let g = match self.kind {
+          Maml => {
+            let meta_loss = fn(
+              p : @jax_spec.Tensor,
+            ) -> @jax_spec.Tensor raise @jax_spec.Refused {
+              let a = self.adapt(t.0, p)
+              (t.1)(a)
+            }
+            @jax_trace.grad(meta_loss, params)
+          }
+          Imaml => {
+            // Exact Rayleigh-quotient 1-step solver for (I + (1/lambda) H) v = g_q
+            let gq = @jax_trace.grad(t.1, adapted)
+            let eps = @jax_spec.Tensor::scalar(1.0e-3)
+            let gp = @jax_trace.grad(t.0, adapted + gq * eps)
+            let gm = @jax_trace.grad(t.0, adapted - gq * eps)
+            let hvp = (gp - gm) / (@jax_spec.Tensor::scalar(2.0) * eps)
+            let lhs = gq + hvp / @jax_spec.Tensor::scalar(self.lambda_reg)
+            let num = (gq * gq).sum().to_doubles()[0]
+            let den = (gq * lhs).sum().to_doubles()[0]
+            let alpha = if den > 1.0e-12 {
+              (num / den).max(0.0).min(1.0)
+            } else {
+              1.0
+            }
+            gq * @jax_spec.Tensor::scalar(alpha)
+          }
+          _ => @jax_trace.grad(t.1, adapted)
+        }
+        grad_acc = grad_acc + g
+      }
+      params - grad_acc * n_inv * @jax_spec.Tensor::scalar(self.meta_lr)
+    }
+  }
+}
+
+///|
+/// Matching Network attention-weighted class logits `[Q, num_classes]` using cosine similarity.
+pub fn match_net_logits(
+  queries : @jax_spec.Tensor,
+  support_x : @jax_spec.Tensor,
+  support_y : ArrayView[Int32],
+  num_classes~ : Int32,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  let (nq, d) = (queries.shape()[0], queries.shape()[1])
+  let ns = support_x.shape()[0]
+  let qd = queries.to_doubles()
+  let sd = support_x.to_doubles()
+  let out = Array::make(nq * num_classes, 0.0)
+  for q = 0; q < nq; q = q + 1 {
+    let mut qnorm = 0.0
+    for j = 0; j < d; j = j + 1 {
+      let v = qd[q * d + j]
+      qnorm = qnorm + v * v
+    }
+    qnorm = qnorm.sqrt().max(1.0e-12)
+    let sims = Array::make(ns, 0.0)
+    let mut max_s = -1.0e308
+    for s = 0; s < ns; s = s + 1 {
+      let mut dot = 0.0
+      let mut snorm = 0.0
+      for j = 0; j < d; j = j + 1 {
+        let sv = sd[s * d + j]
+        dot = dot + qd[q * d + j] * sv
+        snorm = snorm + sv * sv
+      }
+      let sim = dot / (qnorm * snorm.sqrt().max(1.0e-12))
+      sims[s] = sim
+      if sim > max_s {
+        max_s = sim
+      }
+    }
+    let mut denom = 0.0
+    for s = 0; s < ns; s = s + 1 {
+      let w = @math.exp(sims[s] - max_s)
+      sims[s] = w
+      denom = denom + w
+    }
+    for s = 0; s < ns; s = s + 1 {
+      let c = support_y[s]
+      if c >= 0 && c < num_classes {
+        out[q * num_classes + c] = out[q * num_classes + c] + sims[s] / denom
+      }
+    }
+  }
+  @jax_spec.Tensor::from_array(out, shape=[nq, num_classes])
+}
+
+///|
+/// Relation Network similarity score comparing query and prototype vectors via L1 distance.
+pub fn rel_net_score(
+  query : @jax_spec.Tensor,
+  proto : @jax_spec.Tensor,
+) -> Double raise @jax_spec.Refused {
+  let qd = query.to_doubles()
+  let pd = proto.to_doubles()
+  let n = qd.length().min(pd.length())
+  if n == 0 {
+    return 0.0
+  }
+  let mut dist = 0.0
+  for i = 0; i < n; i = i + 1 {
+    dist = dist + (qd[i] - pd[i]).abs()
+  }
+  1.0 / (1.0 + @math.exp(dist / n.to_double()))
+}

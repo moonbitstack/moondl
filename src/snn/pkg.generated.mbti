@@ -36,10 +36,34 @@ pub struct LifNeuron {
 pub fn LifNeuron::new(beta? : Double, threshold? : Double) -> Self
 pub fn LifNeuron::step(Self, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 
+pub struct RStdpTrace {
+  stdp : StdpTrace
+  decay_elig : Double
+  elig : Array[Double]
+}
+pub fn RStdpTrace::new(Int32, Int32, decay_pre? : Double, decay_post? : Double, decay_elig? : Double, a_plus? : Double, a_minus? : Double, w_min? : Double, w_max? : Double) -> Self
+pub fn RStdpTrace::step(Self, Array[Double], ArrayView[Double], ArrayView[Double], Double) -> Unit
+
 pub(all) enum ResetMode {
   SoftSubtract
   HardZero
 }
+
+pub struct StdpTrace {
+  n_pre : Int32
+  n_post : Int32
+  decay_pre : Double
+  decay_post : Double
+  a_plus : Double
+  a_minus : Double
+  w_min : Double
+  w_max : Double
+  pre_trace : Array[Double]
+  post_trace : Array[Double]
+}
+pub fn StdpTrace::new(Int32, Int32, decay_pre? : Double, decay_post? : Double, a_plus? : Double, a_minus? : Double, w_min? : Double, w_max? : Double) -> Self
+pub fn StdpTrace::reset(Self) -> Unit
+pub fn StdpTrace::step(Self, Array[Double], ArrayView[Double], ArrayView[Double]) -> Unit
 
 pub(all) enum SurrogateGrad {
   ATan

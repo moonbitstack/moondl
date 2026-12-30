@@ -45,8 +45,13 @@ pub fn Bidaf::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub struct ClipDualEncoder {
   img_proj : @nn.Linear
   txt_proj : @nn.Linear
+  log_temp : Double
 }
-pub fn ClipDualEncoder::new(Int32, Int32, embed_dim~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn ClipDualEncoder::encode_image(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn ClipDualEncoder::encode_text(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn ClipDualEncoder::info_nce_loss(Self, @spec.Tensor, @spec.Tensor) -> Double raise @spec.Refused
+pub fn ClipDualEncoder::new(Int32, Int32, embed_dim~ : Int32, log_temp? : Double, seed? : UInt64) -> Self raise @spec.Refused
+pub fn ClipDualEncoder::siglip_loss(Self, @spec.Tensor, @spec.Tensor, bias? : Double) -> Double raise @spec.Refused
 pub fn ClipDualEncoder::similarity_logits(Self, @spec.Tensor, @spec.Tensor, logit_scale? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub struct Conformer {
@@ -68,6 +73,25 @@ pub struct ConvNeXtV2 {
 }
 pub fn ConvNeXtV2::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn ConvNeXtV2::new(Int32, expand? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct Detr {
+  query_proj : @nn.Linear
+  det : YoloDet
+}
+pub fn Detr::forward(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn Detr::match_targets(Self, Array[Array[Double]]) -> Array[(Int32, Int32)] raise @spec.Refused
+pub fn Detr::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct FasterRcnn {
+  rpn_cls : @nn.Linear
+  rpn_reg : @nn.Linear
+  roi_cls : @nn.Linear
+  roi_reg : @nn.Linear
+  pool_h : Int32
+  pool_w : Int32
+}
+pub fn FasterRcnn::forward_rois(Self, @spec.Tensor, Array[Array[Double]], spatial_scale? : Double) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn FasterRcnn::new(Int32, Int32, pool_h? : Int32, pool_w? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct GptLM {
   ln : @nn.LayerNorm

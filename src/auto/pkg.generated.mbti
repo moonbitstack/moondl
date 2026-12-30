@@ -10,7 +10,11 @@ import {
 // Values
 pub fn maml_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
 
+pub fn match_net_logits(@spec.Tensor, @spec.Tensor, ArrayView[Int32], num_classes~ : Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn proto_logits(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn rel_net_score(@spec.Tensor, @spec.Tensor) -> Double raise @spec.Refused
 
 pub fn reptile_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -> @spec.Tensor
 
@@ -39,6 +43,24 @@ pub(all) struct HpoResult {
   best_loss : Double
   iterations : Int32
 }
+
+pub(all) enum MetaKind {
+  Maml
+  Fomaml
+  Imaml
+  Reptile
+}
+
+pub struct MetaLearner {
+  kind : MetaKind
+  inner_lr : Double
+  meta_lr : Double
+  inner_steps : Int32
+  lambda_reg : Double
+}
+pub fn MetaLearner::adapt(Self, (@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn MetaLearner::meta_step(Self, Array[((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, (@spec.Tensor) -> @spec.Tensor raise @spec.Refused)], @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn MetaLearner::new(MetaKind, inner_lr? : Double, meta_lr? : Double, inner_steps? : Int32, lambda_reg? : Double) -> Self
 
 // Type aliases
 

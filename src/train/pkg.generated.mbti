@@ -16,7 +16,11 @@ pub fn bce_with_logits_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @s
 
 pub fn charbonnier_loss(@spec.Tensor, @spec.Tensor, eps? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn ciou_loss(@spec.Tensor, @spec.Tensor) -> Double raise @spec.Refused
+
 pub fn cross_entropy_loss(@spec.Tensor, Array[Int32]) -> @spec.Tensor raise @spec.Refused
+
+pub fn ctc_loss(@spec.Tensor, ArrayView[Int32], blank? : Int32) -> Double raise @spec.Refused
 
 pub fn dice_loss(@spec.Tensor, @spec.Tensor, smooth? : Double) -> @spec.Tensor raise @spec.Refused
 
@@ -36,6 +40,12 @@ pub fn ipo_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : 
 
 pub fn kto_loss(@spec.Tensor, @spec.Tensor, Bool, beta? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn l1_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn label_smoothing_ce(@spec.Tensor, ArrayView[Int32], smoothing? : Double) -> Double raise @spec.Refused
+
+pub fn lovasz_hinge_loss(@spec.Tensor, @spec.Tensor) -> Double raise @spec.Refused
+
 pub fn lwf_loss(@spec.Tensor, @spec.Tensor, temp? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
@@ -49,6 +59,10 @@ pub fn roc_auc_metric(ArrayView[Int32], ArrayView[Double]) -> Double raise @spec
 pub fn siglip_loss(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn simpo_loss(@spec.Tensor, @spec.Tensor, beta? : Double, gamma? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn smooth_l1_loss(@spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn ssim_loss(@spec.Tensor, @spec.Tensor, c1? : Double, c2? : Double) -> Double raise @spec.Refused
 
 pub fn[M : @module.Module, O : @opt.GradTransform] train_step(M, O, @opt.OptState, @spec.Tensor, Array[Int32]) -> (M, Double) raise @spec.Refused
 
