@@ -68,7 +68,7 @@ pub fn TensorDataset::map_features(
 }
 
 ///|
-/// Deterministic seeded train/validation split preserving sample/target pairing.
+/// Deterministic seeded train/validation split delegating directly to `@moondata/split.train_val_test_split`.
 pub fn TensorDataset::train_val_split(
   self : TensorDataset,
   val_ratio~ : Double = 0.2,
@@ -80,29 +80,25 @@ pub fn TensorDataset::train_val_split(
       "train_val_split: require 0 < val_ratio < 1 and len >= 2",
     )
   }
-  let idxs : Array[Int32] = Array::makei(n, i => i)
-  let rng = @moonrand.seeded(Bytes::make(32, seed.to_byte())[:])
-  @moonrand.shuffle(rng, idxs)
-  let mut val_n = (n.to_double() * val_ratio).to_int()
-  if val_n < 1 {
-    val_n = 1
-  }
-  if val_n >= n {
-    val_n = n - 1
+  let (tr_idx, va_idx, _te) = @split.train_val_test_split(
+    n,
+    val_ratio~,
+    test_ratio=0.0,
+    seed~,
+  ) catch {
+    e => raise @jax_spec.InvalidArgument(e.message())
   }
   let tr_f : Array[Array[Double]] = []
   let tr_t : Array[Double] = []
+  for idx in tr_idx {
+    tr_f.push(self.features[idx].copy())
+    tr_t.push(self.targets[idx])
+  }
   let va_f : Array[Array[Double]] = []
   let va_t : Array[Double] = []
-  for i = 0; i < n; i = i + 1 {
-    let idx = idxs[i]
-    if i < val_n {
-      va_f.push(self.features[idx].copy())
-      va_t.push(self.targets[idx])
-    } else {
-      tr_f.push(self.features[idx].copy())
-      tr_t.push(self.targets[idx])
-    }
+  for idx in va_idx {
+    va_f.push(self.features[idx].copy())
+    va_t.push(self.targets[idx])
   }
   (
     { features: tr_f, targets: tr_t, num_classes: self.num_classes, },
@@ -111,7 +107,19 @@ pub fn TensorDataset::train_val_split(
 }
 
 ///|
-/// Batch iterator over a `TensorDataset` with optional deterministic shuffling.
+/// Convert this `TensorDataset` into a generic `@moondata/dataset.Dataset`.
+pub fn TensorDataset::to_dataset(
+  self : TensorDataset,
+) -> @dataset.Dataset[(Array[Double], Int32)] raise @jax_spec.Refused {
+  @dataset.Dataset::new(self.len(), i => {
+    (self.features[i], self.targets[i].to_int())
+  }) catch {
+    e => raise @jax_spec.InvalidArgument(e.message())
+  }
+}
+
+///|
+/// Batch iterator over a `TensorDataset` delegating directly to `PipeLoader` (`@moondata/pipe.DataLoader`).
 pub struct DataLoader {
   dataset : TensorDataset
   batch_size : Int32
@@ -131,51 +139,27 @@ pub fn DataLoader::new(
 }
 
 ///|
-/// Split the dataset into `(features, targets)` batches; features have shape `[batch, features]`.
+/// Split the dataset into `(features, targets)` batches via `@moondata/pipe.DataLoader`.
 pub fn DataLoader::batches(
   self : DataLoader,
 ) -> Array[(@jax_spec.Tensor, Array[Int32])] raise @jax_spec.Refused {
-  let n = self.dataset.len()
-  let idxs : Array[Int32] = Array::makei(n, i => i)
-  if self.shuffle && n > 1 {
-    let rng = @moonrand.seeded(Bytes::make(32, self.seed.to_byte())[:])
-    @moonrand.shuffle(rng, idxs)
+  if self.dataset.len() == 0 {
+    return []
   }
+  let pipe = PipeLoader::new(
+    self.dataset,
+    batch_size=self.batch_size,
+    shuffle=self.shuffle,
+    seed=self.seed,
+  )
   let out : Array[(@jax_spec.Tensor, Array[Int32])] = []
-  let mut start = 0
-  while start < n {
-    let end_ = if start + self.batch_size < n {
-      start + self.batch_size
-    } else {
-      n
+  while true {
+    match pipe.next_batch() {
+      Some(b) => out.push(b)
+      None => break
     }
-    let rows : Array[Double] = []
-    let labels : Array[Int32] = []
-    let fdim = if n > 0 { self.dataset.features[0].length() } else { 0 }
-    for k = start; k < end_; k = k + 1 {
-      let row = self.dataset.features[idxs[k]]
-      for v in row {
-        rows.push(v)
-      }
-      labels.push(self.dataset.targets[idxs[k]].to_int())
-    }
-    let x_t = @jax_spec.Tensor::from_array(rows, shape=[end_ - start, fdim])
-    out.push((x_t, labels))
-    start = end_
   }
   out
-}
-
-///|
-/// Convert this `TensorDataset` into a generic `@moondata/dataset.Dataset`.
-pub fn TensorDataset::to_dataset(
-  self : TensorDataset,
-) -> @dataset.Dataset[(Array[Double], Int32)] raise @jax_spec.Refused {
-  @dataset.Dataset::new(self.len(), i => {
-    (self.features[i], self.targets[i].to_int())
-  }) catch {
-    e => raise @jax_spec.InvalidArgument(e.message())
-  }
 }
 
 ///|
@@ -303,4 +287,36 @@ pub fn pad_seq_collate(
     @jax_spec.Tensor::from_array(data, shape=[n, max_len]),
     @jax_spec.Tensor::from_array(mask, shape=[n, max_len]),
   )
+}
+
+///|
+/// Zero-padding variable-length sequence packer emitting contiguous tokens, `cu_seqlens`, and per-segment `position_ids`.
+pub struct SequencePacker {
+  tokens : Array[Double]
+  cu_seqlens : Array[Int32]
+  position_ids : Array[Int32]
+}
+
+///|
+/// Pack multiple variable-length sequences into a flat stream with zero padding for block-diagonal `flash_attn_varlen`.
+pub fn SequencePacker::pack(seqs : ArrayView[Array[Double]]) -> SequencePacker {
+  let tokens : Array[Double] = []
+  let cu_seqlens : Array[Int32] = [0]
+  let position_ids : Array[Int32] = []
+  let mut offset = 0
+  for s in seqs {
+    for j = 0; j < s.length(); j = j + 1 {
+      tokens.push(s[j])
+      position_ids.push(j)
+    }
+    offset = offset + s.length()
+    cu_seqlens.push(offset)
+  }
+  { tokens, cu_seqlens, position_ids, }
+}
+
+///|
+/// Total number of packed tokens across all segments.
+pub fn SequencePacker::total_len(self : SequencePacker) -> Int32 {
+  self.tokens.length()
 }

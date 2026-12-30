@@ -20,6 +20,8 @@ pub fn flash_attn_tile_spec(seq_len~ : Int32, head_dim~ : Int32, staged? : Bool)
 
 pub fn flash_attn_tiled(@spec.Tensor, @spec.Tensor, @spec.Tensor, block_size? : Int32, causal? : Bool) -> @spec.Tensor raise @spec.Refused
 
+pub fn flash_attn_varlen(@spec.Tensor, @spec.Tensor, @spec.Tensor, ArrayView[Int32], block_size? : Int32, causal? : Bool) -> @spec.Tensor raise @spec.Refused
+
 pub fn linear_attn(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn scaled_dot_product_attn(@spec.Tensor, @spec.Tensor, @spec.Tensor, causal? : Bool) -> @spec.Tensor raise @spec.Refused
@@ -39,6 +41,45 @@ pub struct CrossAttn {
 }
 pub fn CrossAttn::forward_cross(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn CrossAttn::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct GroupedQueryAttn {
+  dim : Int32
+  num_heads : Int32
+  num_kv_heads : Int32
+  causal : Bool
+  wq : @nn.Linear
+  wk : @nn.Linear
+  wv : @nn.Linear
+  wo : @nn.Linear
+}
+pub fn GroupedQueryAttn::new(Int32, num_heads? : Int32, num_kv_heads? : Int32, causal? : Bool, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for GroupedQueryAttn
+
+pub struct Mla {
+  dim : Int32
+  latent_dim : Int32
+  rope_dim : Int32
+  wq_c : @nn.Linear
+  wq_r : @nn.Linear
+  w_kv_down : @nn.Linear
+  wk_up : @nn.Linear
+  wk_r : @nn.Linear
+  wv_up : @nn.Linear
+  wo : @nn.Linear
+}
+pub fn Mla::forward_decoupled(Self, @spec.Tensor, causal? : Bool) -> (@spec.Tensor, @spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn Mla::new(Int32, latent_dim~ : Int32, rope_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct MultiHeadAttn {
+  dim : Int32
+  num_heads : Int32
+  wq : @nn.Linear
+  wk : @nn.Linear
+  wv : @nn.Linear
+  wo : @nn.Linear
+}
+pub fn MultiHeadAttn::new(Int32, num_heads? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for MultiHeadAttn
 
 pub struct MultiHeadLatentAttn {
   wq : @nn.Linear
@@ -60,6 +101,16 @@ pub struct SelfAttn {
 }
 pub fn SelfAttn::new(Int32, causal? : Bool, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @module.Module for SelfAttn
+
+pub struct TransformerBlock {
+  ln1 : @nn.LayerNorm
+  attn : MultiHeadAttn
+  ln2 : @nn.LayerNorm
+  ff1 : @nn.Linear
+  ff2 : @nn.Linear
+}
+pub fn TransformerBlock::new(Int32, num_heads? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for TransformerBlock
 
 pub struct TransformerEncoderLayer {
   ln1 : @nn.LayerNorm

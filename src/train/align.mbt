@@ -107,3 +107,29 @@ pub fn ece_metric(
     err => raise @jax_spec.InvalidArgument(err.message())
   }
 }
+
+///|
+/// NEFTune noisy embedding regularization: adds uniform noise scaled by `alpha / sqrt(L * d)`
+/// during training and acts as strict identity during evaluation.
+pub fn neftune_embed(
+  embed : @jax_spec.Tensor,
+  alpha~ : Double = 5.0,
+  training~ : Bool = true,
+  seed~ : UInt64 = 42UL,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  if !training || alpha <= 0.0 {
+    return embed
+  }
+  let ev = embed.to_doubles()
+  let n = ev.length()
+  if n == 0 {
+    return embed
+  }
+  let mag = alpha / n.to_double().sqrt()
+  let rng = @moonrand.seeded(Bytes::make(32, seed.to_byte())[:])
+  let out = Array::makei(n, i => {
+    let u = @moonrand.random(rng) * 2.0 - 1.0
+    ev[i] + u * mag
+  })
+  @jax_spec.Tensor::from_array(out, shape=embed.shape())
+}

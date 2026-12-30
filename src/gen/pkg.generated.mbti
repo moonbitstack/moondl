@@ -10,9 +10,15 @@ import {
 // Values
 pub fn consistency_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn euler_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -> @spec.Tensor raise @spec.Refused) -> @spec.Tensor raise @spec.Refused
+
 pub fn flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn gan_loss(@spec.Tensor, @spec.Tensor, objective? : GanObjective) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+
+pub fn heun_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -> @spec.Tensor raise @spec.Refused) -> @spec.Tensor raise @spec.Refused
+
+pub fn ot_cfm_loss(@spec.Tensor, @spec.Tensor, Double, (@spec.Tensor, Double) -> @spec.Tensor raise @spec.Refused) -> @spec.Tensor raise @spec.Refused
 
 pub fn reparameterize(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 

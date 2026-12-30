@@ -7,6 +7,9 @@ import {
 }
 
 // Values
+pub fn mlstm_step(MLstmState, ArrayView[Double], ArrayView[Double], ArrayView[Double], Double, Double) -> (Array[Double], MLstmState) raise @spec.Refused
+
+pub fn rwkv7_step(Array[Double], Int32, ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> (Array[Double], Array[Double]) raise @spec.Refused
 
 // Errors
 
@@ -17,6 +20,13 @@ pub(all) enum Discretizer {
   Trapezoidal
 }
 pub impl Discretize for Discretizer
+
+pub struct MLstmState {
+  c : Array[Double]
+  n : Array[Double]
+  m : Double
+}
+pub fn MLstmState::zero(Int32) -> Self
 
 pub struct Mamba2SsdBlock {
   dim : Int32

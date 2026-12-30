@@ -7,7 +7,11 @@ import {
 }
 
 // Values
+pub fn apply_mrope(@spec.Tensor, ArrayView[Int32], ArrayView[Int32], ArrayView[Int32], base? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn apply_rope(@spec.Tensor, base? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn apply_yarn_rope(@spec.Tensor, scale? : Double, base? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn avg_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -> @spec.Tensor raise @spec.Refused
 
@@ -27,11 +31,15 @@ pub fn global_avg_pool_1d(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn kaiming_normal(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
+pub fn kaiming_uniform(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
 pub fn leaky_relu(@spec.Tensor, negative_slope? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn log_softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn max_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn mish(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn relu(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
@@ -48,6 +56,8 @@ pub fn softmax(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn softplus(@spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn warp_affine_2d(@spec.Tensor, @spec.Tensor, Int32, Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn xavier_normal(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
 pub fn xavier_uniform(Int32, Int32, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
@@ -156,19 +166,6 @@ pub struct GroupNorm {
 pub fn GroupNorm::new(Int32, Int32, eps? : Double) -> Self raise @spec.Refused
 pub impl @module.Module for GroupNorm
 
-pub struct GroupedQueryAttn {
-  dim : Int32
-  num_heads : Int32
-  num_kv_heads : Int32
-  causal : Bool
-  wq : Linear
-  wk : Linear
-  wv : Linear
-  wo : Linear
-}
-pub fn GroupedQueryAttn::new(Int32, num_heads? : Int32, num_kv_heads? : Int32, causal? : Bool, seed? : UInt64) -> Self raise @spec.Refused
-pub impl @module.Module for GroupedQueryAttn
-
 pub struct GruCell {
   in_dim : Int32
   hid_dim : Int32
@@ -206,17 +203,6 @@ pub fn LinearChainCrf::log_partition(Self, Array[Array[Double]]) -> Double
 pub fn LinearChainCrf::new(Int32, Array[Double]) -> Self raise @spec.Refused
 pub fn LinearChainCrf::viterbi_decode(Self, Array[Array[Double]]) -> (Array[Int32], Double)
 
-pub struct MultiHeadAttn {
-  dim : Int32
-  num_heads : Int32
-  wq : Linear
-  wk : Linear
-  wv : Linear
-  wo : Linear
-}
-pub fn MultiHeadAttn::new(Int32, num_heads? : Int32, seed? : UInt64) -> Self raise @spec.Refused
-pub impl @module.Module for MultiHeadAttn
-
 pub struct RepConv {
   w3 : @spec.Tensor
   w1 : @spec.Tensor
@@ -242,13 +228,6 @@ pub fn SeBlock::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn SeBlock::new(Int32, reduction? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @module.Module for SeBlock
 
-pub struct SparseMoE {
-  gate : Linear
-  experts : Array[Linear]
-}
-pub fn SparseMoE::new(Int32, num_experts? : Int32, seed? : UInt64) -> Self raise @spec.Refused
-pub impl @module.Module for SparseMoE
-
 pub struct SwiGLU {
   w_gate : Linear
   w_val : Linear
@@ -256,16 +235,6 @@ pub struct SwiGLU {
 }
 pub fn SwiGLU::new(Int32, hidden_dim~ : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @module.Module for SwiGLU
-
-pub struct TransformerBlock {
-  ln1 : LayerNorm
-  attn : MultiHeadAttn
-  ln2 : LayerNorm
-  ff1 : Linear
-  ff2 : Linear
-}
-pub fn TransformerBlock::new(Int32, num_heads? : Int32, seed? : UInt64) -> Self raise @spec.Refused
-pub impl @module.Module for TransformerBlock
 
 // Type aliases
 

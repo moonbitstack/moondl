@@ -94,7 +94,7 @@
 <header>
 <h2>moondl</h2>
 <div class="imp">import { "moonbitstack/moondl" }</div>
-<div class="imp imports">imports: moonbitstack/moondl/data, moonbitstack/moondl/dist, moonbitstack/moondl/gen, moonbitstack/moondl/kan, moonbitstack/moondl/lnn, moonbitstack/moondl/module, moonbitstack/moondl/nn, moonbitstack/moondl/opt, moonbitstack/moondl/sci, moonbitstack/moondl/snn, moonbitstack/moondl/ssm, moonbitstack/moondl/train, moonbitstack/moonggml/tensor, moonbitstack/moongguf, moonbitstack/moonjax/spec, moonbitstack/moononnx/proto</div>
+<div class="imp imports">imports: moonbitstack/moondl/attn, moonbitstack/moondl/data, moonbitstack/moondl/dist, moonbitstack/moondl/gen, moonbitstack/moondl/kan, moonbitstack/moondl/lnn, moonbitstack/moondl/module, moonbitstack/moondl/moe, moonbitstack/moondl/nn, moonbitstack/moondl/opt, moonbitstack/moondl/sci, moonbitstack/moondl/snn, moonbitstack/moondl/ssm, moonbitstack/moondl/train, moonbitstack/moonggml/tensor, moonbitstack/moongguf, moonbitstack/moonjax/spec, moonbitstack/moononnx/proto</div>
 </header>
 <div class="api-cat" id="fn-moondl"><h3>Functions</h3></div>
 <article class="api-item" id="fn-moondl-accuracy">
@@ -109,6 +109,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> all_reduce_mean(Array[@spec.Tensor]) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-all-reduce-mean" aria-label="Link to all_reduce_mean">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Return the element-wise mean of per-rank gradient tensors.</p></div></div>
 </article>
+<article class="api-item" id="fn-moondl-apply-mrope">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> apply_mrope(@spec.Tensor, ArrayView[Int32], ArrayView[Int32], ArrayView[Int32], base? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-apply-mrope" aria-label="Link to apply_mrope">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Multimodal 3D rotary position embedding (<code>M-RoPE</code>) partitioning channels across <code>(t, h, w)</code> axes. Reduces exactly to standard 1D <code>apply_rope</code> when <code>pos_t == pos_h == pos_w</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-moondl-apply-pure">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span>[M : @module.Module] apply_pure(M, @module.StateDict, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-apply-pure" aria-label="Link to apply_pure">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Pure functional <code>(StateDict, Tensor) -&gt; Tensor</code> evaluation matching OOP <code>Module::forward</code>.</p></div></div>
@@ -120,6 +124,10 @@
 <article class="api-item" id="fn-moondl-apply-updates">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> apply_updates(@module.StateDict, Map[String, @spec.Tensor]) -&gt; @module.StateDict<a class="anchor" href="#fn-moondl-apply-updates" aria-label="Link to apply_updates">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Apply parameter updates <code>p_new = p + update</code> returning a new <code>StateDict</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-moondl-apply-yarn-rope">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> apply_yarn_rope(@spec.Tensor, scale? : Double, base? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-apply-yarn-rope" aria-label="Link to apply_yarn_rope">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>YaRN NTK-by-parts rotary embedding with logarithmic temperature scaling for long-context extrapolation.</p></div></div>
 </article>
 <article class="api-item" id="fn-moondl-bce-with-logits-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> bce_with_logits_loss(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-bce-with-logits-loss" aria-label="Link to bce_with_logits_loss">#</a></div></div>
@@ -149,6 +157,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> elu(@spec.Tensor, alpha? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-elu" aria-label="Link to elu">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Element-wise exponential linear unit.</p></div></div>
 </article>
+<article class="api-item" id="fn-moondl-euler-flow-sample">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> euler_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-euler-flow-sample" aria-label="Link to euler_flow_sample">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Deterministic first-order Euler ODE sampler integrating <code>dx/dt = v(x, t)</code> from <code>t=0</code> to <code>t=1</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-moondl-export-linear-layer-onnx">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> export_linear_layer_onnx(@nn.Linear, name? : String, batch_size? : Int64) -&gt; @proto.ModelProto <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-export-linear-layer-onnx" aria-label="Link to export_linear_layer_onnx">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Export a single <code>@nn.Linear</code> layer with real weight/bias initializers to ONNX <code>ModelProto</code>.</p></div></div>
@@ -165,6 +177,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> export_state_dict_ggml(@module.StateDict) -&gt; Map[String, @tensor.Tensor] <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-export-state-dict-ggml" aria-label="Link to export_state_dict_ggml">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Convert every tensor in a <code>@dl_mod.StateDict</code> into in-memory <code>moonggml</code> tensors.</p></div></div>
 </article>
+<article class="api-item" id="fn-moondl-flash-attn-varlen">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> flash_attn_varlen(@spec.Tensor, @spec.Tensor, @spec.Tensor, ArrayView[Int32], block_size? : Int32, causal? : Bool) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-flash-attn-varlen" aria-label="Link to flash_attn_varlen">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Variable-length block-diagonal FlashAttention driven by cumulative sequence offsets <code>cu_seqlens</code>. Strictly isolates each packed segment <code>[cu_seqlens[i], cu_seqlens[i+1])</code> with zero cross-segment leakage.</p></div></div>
+</article>
 <article class="api-item" id="fn-moondl-flow-matching-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-flow-matching-loss" aria-label="Link to flow_matching_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Mean squared error between predicted and target flow velocities.</p></div></div>
@@ -177,6 +193,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> gelu(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-gelu" aria-label="Link to gelu">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Element-wise Gaussian error linear unit.</p></div></div>
 </article>
+<article class="api-item" id="fn-moondl-heun-flow-sample">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> heun_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-heun-flow-sample" aria-label="Link to heun_flow_sample">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Second-order Heun predictor-corrector ODE sampler achieving quadratic local truncation error convergence.</p></div></div>
+</article>
 <article class="api-item" id="fn-moondl-huber-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> huber_loss(@spec.Tensor, @spec.Tensor, delta? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-huber-loss" aria-label="Link to huber_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Huber (smooth L1) loss with threshold <code>delta</code>.</p></div></div>
@@ -184,6 +204,10 @@
 <article class="api-item" id="fn-moondl-kaiming-normal">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> kaiming_normal(Int32, Int32, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-kaiming-normal" aria-label="Link to kaiming_normal">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Return a Kaiming-normal weight tensor of shape <code>[rows, cols]</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-moondl-kaiming-uniform">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> kaiming_uniform(Int32, Int32, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-kaiming-uniform" aria-label="Link to kaiming_uniform">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Return a Kaiming-uniform weight tensor of shape <code>[rows, cols]</code>.</p></div></div>
 </article>
 <article class="api-item" id="fn-moondl-layer">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span>[M : @module.Module] layer(M) -&gt; @module.Layer<a class="anchor" href="#fn-moondl-layer" aria-label="Link to layer">#</a></div></div>
@@ -205,6 +229,18 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> log_softmax(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-log-softmax" aria-label="Link to log_softmax">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Numerically stable log-softmax over the last dimension.</p></div></div>
 </article>
+<article class="api-item" id="fn-moondl-mish">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mish(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-mish" aria-label="Link to mish">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Element-wise Mish activation <code>x * tanh(softplus(x))</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-moondl-mlstm-step">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mlstm_step(@ssm.MLstmState, ArrayView[Double], ArrayView[Double], ArrayView[Double], Double, Double) -&gt; (Array[Double], @ssm.MLstmState) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-mlstm-step" aria-label="Link to mlstm_step">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Execute one stabilized exponential-gated <code>mLSTM</code> matrix-memory update step.</p></div></div>
+</article>
+<article class="api-item" id="fn-moondl-model-soup-uniform">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> model_soup_uniform(ArrayView[@spec.Tensor]) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-model-soup-uniform" aria-label="Link to model_soup_uniform">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Uniform Model Soup averaging a non-empty array of checkpoint tensors.</p></div></div>
+</article>
 <article class="api-item" id="fn-moondl-mse-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mse_loss(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-mse-loss" aria-label="Link to mse_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Mean squared error between predictions and targets.</p></div></div>
@@ -213,9 +249,17 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> muon(lr? : Double, momentum? : Double, ns_steps? : Int32) -&gt; @opt.Muon<a class="anchor" href="#fn-moondl-muon" aria-label="Link to muon">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Create a Muon optimizer transform for matrix-shaped parameters.</p></div></div>
 </article>
+<article class="api-item" id="fn-moondl-neftune-embed">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> neftune_embed(@spec.Tensor, alpha? : Double, training? : Bool, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-neftune-embed" aria-label="Link to neftune_embed">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>NEFTune noisy embedding regularization: adds uniform noise scaled by <code>alpha / sqrt(L * d)</code> during training and acts as strict identity during evaluation.</p></div></div>
+</article>
 <article class="api-item" id="fn-moondl-neural-ode-rk4">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> neural_ode_rk4((@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused, @spec.Tensor, dt? : Double, steps? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-neural-ode-rk4" aria-label="Link to neural_ode_rk4">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>4th-order Runge-Kutta Neural ODE integrator.</p></div></div>
+</article>
+<article class="api-item" id="fn-moondl-ot-cfm-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ot_cfm_loss(@spec.Tensor, @spec.Tensor, Double, (@spec.Tensor, Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-ot-cfm-loss" aria-label="Link to ot_cfm_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Optimal-transport conditional flow matching (<code>OT-CFM</code>) velocity regression loss: <code>x_t = (1 - t) * x0 + t * x1</code>, target velocity <code>u_t = x1 - x0</code>.</p></div></div>
 </article>
 <article class="api-item" id="fn-moondl-pinn-residual">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> pinn_residual((@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-pinn-residual" aria-label="Link to pinn_residual">#</a></div></div>
@@ -237,6 +281,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> reparameterize(@spec.Tensor, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-reparameterize" aria-label="Link to reparameterize">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Sample <code>mu + eps * exp(0.5 * logvar)</code> for the reparameterisation trick.</p></div></div>
 </article>
+<article class="api-item" id="fn-moondl-rwkv7-step">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> rwkv7_step(Array[Double], Int32, ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; (Array[Double], Array[Double]) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-rwkv7-step" aria-label="Link to rwkv7_step">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Generalized delta-rule state evolution step (<code>RWKV-7</code> style): <code>S_t = S_{t-1} * (diag(w_t) - k_t^T (a_t * k_t)) + v_t^T k_t</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-moondl-save-state-dict-safetensors">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> save_state_dict_safetensors(@module.StateDict, metadata? : Map[String, String]) -&gt; Bytes <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-save-state-dict-safetensors" aria-label="Link to save_state_dict_safetensors">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Serialize an entire <code>@dl_mod.StateDict</code> into Safetensors format (recording slot roles in metadata).</p></div></div>
@@ -256,6 +304,10 @@
 <article class="api-item" id="fn-moondl-softplus">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> softplus(@spec.Tensor, beta? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-softplus" aria-label="Link to softplus">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Element-wise numerically stable softplus.</p></div></div>
+</article>
+<article class="api-item" id="fn-moondl-spinquant-rotate">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> spinquant_rotate(@spec.Tensor, theta? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-spinquant-rotate" aria-label="Link to spinquant_rotate">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Apply a deterministic orthogonal Hadamard-like rotation pair (SpinQuant style) to suppress channel outliers before low-bit quantization while preserving L2 norms.</p></div></div>
 </article>
 <article class="api-item" id="fn-moondl-stdp-update">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> stdp_update(Double, Bool, Bool, a_plus? : Double, a_minus? : Double) -&gt; Double<a class="anchor" href="#fn-moondl-stdp-update" aria-label="Link to stdp_update">#</a></div></div>
@@ -285,6 +337,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> warmup_cosine_schedule(Int32, Int32, Int32, Double) -&gt; Double<a class="anchor" href="#fn-moondl-warmup-cosine-schedule" aria-label="Link to warmup_cosine_schedule">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Linear warmup followed by cosine decay to zero at <code>total_steps</code>.</p></div></div>
 </article>
+<article class="api-item" id="fn-moondl-xavier-normal">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> xavier_normal(Int32, Int32, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-xavier-normal" aria-label="Link to xavier_normal">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Return a Xavier-normal weight tensor of shape <code>[rows, cols]</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-moondl-xavier-uniform">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> xavier_uniform(Int32, Int32, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-moondl-xavier-uniform" aria-label="Link to xavier_uniform">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Return a Xavier-uniform weight tensor of shape <code>[rows, cols]</code>.</p></div></div>
@@ -298,7 +354,7 @@
 <div class="api-ledger-desc"><div class="doc"><p>Exact inverse of <code>zero_shard_params</code> reconstructing the flattened parameter vector.</p></div></div>
 </article>
 <div class="api-cat" id="using-moondl"><h3>Re-exports</h3></div>
-<div class="reexports"><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> AdamW}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> AmpScaler}<br><span class="kw">pub</span> <span class="kw">using</span> @kan {<span class="kw">type</span> BSplineKanLinear}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> BatchNorm1d}<br><span class="kw">pub</span> <span class="kw">using</span> @lnn {<span class="kw">type</span> CfcCell}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> Chain}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> ClipByGlobalNorm}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Conv1d}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Conv2d}<br><span class="kw">pub</span> <span class="kw">using</span> @data {<span class="kw">type</span> DataLoader}<br><span class="kw">pub</span> <span class="kw">using</span> @gen {<span class="kw">type</span> DdpmScheduler}<br><span class="kw">pub</span> <span class="kw">using</span> @sci {<span class="kw">type</span> DeepONet}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> DlModuleGenerator}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Dropout}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> EarlyStopping}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Embedding}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> FreezeMask}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Functional}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> GroupNorm}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> GroupedQueryAttn}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> JsonlCallback}<br><span class="kw">pub</span> <span class="kw">using</span> @kan {<span class="kw">type</span> KanLinear}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Layer}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> LayerNorm}<br><span class="kw">pub</span> <span class="kw">using</span> @snn {<span class="kw">type</span> LifLayer}<br><span class="kw">pub</span> <span class="kw">using</span> @snn {<span class="kw">type</span> LifNeuron}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Linear}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> Lion}<br><span class="kw">pub</span> <span class="kw">using</span> @lnn {<span class="kw">type</span> LtcCell}<br><span class="kw">pub</span> <span class="kw">using</span> @ssm {<span class="kw">type</span> MambaBlock}<br><span class="kw">pub</span> <span class="kw">using</span> @dist {<span class="kw">type</span> MeshSpec}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> MultiHeadAttn}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> Muon}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> OptState}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> RmsNorm}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Role}<br><span class="kw">pub</span> <span class="kw">using</span> @ssm {<span class="kw">type</span> SelectiveSsm}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Sequential}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> Sgd}<br><span class="kw">pub</span> <span class="kw">using</span> @dist {<span class="kw">type</span> ShardAxis}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Slot}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> SparseMoE}<br><span class="kw">pub</span> <span class="kw">using</span> @sci {<span class="kw">type</span> SpectralConv1d}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> StateDict}<br><span class="kw">pub</span> <span class="kw">using</span> @data {<span class="kw">type</span> TensorDataset}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> Trainer}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> TransformerBlock}<br><span class="kw">pub</span> <span class="kw">using</span> @gen {<span class="kw">type</span> Vae}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">trait</span> Callback}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">trait</span> GradTransform}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">trait</span> Module}</div>
+<div class="reexports"><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> AdamW}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> AmpScaler}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> AutoConfig}<br><span class="kw">pub</span> <span class="kw">using</span> @moe {<span class="kw">type</span> AuxFreeRouter}<br><span class="kw">pub</span> <span class="kw">using</span> @kan {<span class="kw">type</span> BSplineKanLinear}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> BatchNorm1d}<br><span class="kw">pub</span> <span class="kw">using</span> @lnn {<span class="kw">type</span> CfcCell}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> Chain}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> ClipByGlobalNorm}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Conv1d}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Conv2d}<br><span class="kw">pub</span> <span class="kw">using</span> @data {<span class="kw">type</span> DataLoader}<br><span class="kw">pub</span> <span class="kw">using</span> @gen {<span class="kw">type</span> DdpmScheduler}<br><span class="kw">pub</span> <span class="kw">using</span> @sci {<span class="kw">type</span> DeepONet}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> DlModuleGenerator}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Dropout}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> EarlyStopping}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Embedding}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> FreezeMask}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Functional}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> GroupNorm}<br><span class="kw">pub</span> <span class="kw">using</span> @attn {<span class="kw">type</span> GroupedQueryAttn}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> JsonlCallback}<br><span class="kw">pub</span> <span class="kw">using</span> @kan {<span class="kw">type</span> KanLinear}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Layer}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> LayerNorm}<br><span class="kw">pub</span> <span class="kw">using</span> @snn {<span class="kw">type</span> LifLayer}<br><span class="kw">pub</span> <span class="kw">using</span> @snn {<span class="kw">type</span> LifNeuron}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> Linear}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> Lion}<br><span class="kw">pub</span> <span class="kw">using</span> @lnn {<span class="kw">type</span> LtcCell}<br><span class="kw">pub</span> <span class="kw">using</span> @ssm {<span class="kw">type</span> MLstmState}<br><span class="kw">pub</span> <span class="kw">using</span> @ssm {<span class="kw">type</span> MambaBlock}<br><span class="kw">pub</span> <span class="kw">using</span> @dist {<span class="kw">type</span> MeshSpec}<br><span class="kw">pub</span> <span class="kw">using</span> @attn {<span class="kw">type</span> Mla}<br><span class="kw">pub</span> <span class="kw">using</span> @attn {<span class="kw">type</span> MultiHeadAttn}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> Muon}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> OptConfig}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> OptState}<br><span class="kw">pub</span> <span class="kw">using</span> @nn {<span class="kw">type</span> RmsNorm}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Role}<br><span class="kw">pub</span> <span class="kw">using</span> @ssm {<span class="kw">type</span> SelectiveSsm}<br><span class="kw">pub</span> <span class="kw">using</span> @data {<span class="kw">type</span> SequencePacker}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Sequential}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">type</span> Sgd}<br><span class="kw">pub</span> <span class="kw">using</span> @dist {<span class="kw">type</span> ShardAxis}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> Slot}<br><span class="kw">pub</span> <span class="kw">using</span> @moe {<span class="kw">type</span> SparseMoE}<br><span class="kw">pub</span> <span class="kw">using</span> @sci {<span class="kw">type</span> SpectralConv1d}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">type</span> StateDict}<br><span class="kw">pub</span> <span class="kw">using</span> @data {<span class="kw">type</span> TensorDataset}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> TrainConfig}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">type</span> Trainer}<br><span class="kw">pub</span> <span class="kw">using</span> @attn {<span class="kw">type</span> TransformerBlock}<br><span class="kw">pub</span> <span class="kw">using</span> @gen {<span class="kw">type</span> Vae}<br><span class="kw">pub</span> <span class="kw">using</span> @train {<span class="kw">trait</span> Callback}<br><span class="kw">pub</span> <span class="kw">using</span> @opt {<span class="kw">trait</span> GradTransform}<br><span class="kw">pub</span> <span class="kw">using</span> @module {<span class="kw">trait</span> Module}</div>
 </section>
 <section class="api-pkg" id="pkg-arch">
 <header>
@@ -894,6 +950,68 @@
 </article>
 </div>
 </section>
+<section class="api-type" id="type-attn-GroupedQueryAttn">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>GroupedQueryAttn</h3><span class="kind">struct</span><a class="anchor" href="#type-attn-GroupedQueryAttn" aria-label="Link to GroupedQueryAttn">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> GroupedQueryAttn {</div>
+<ul class="members"><li><b>dim</b> : <span class="pt">Int32</span></li><li><b>num_heads</b> : <span class="pt">Int32</span></li><li><b>num_kv_heads</b> : <span class="pt">Int32</span></li><li><b>causal</b> : <span class="pt">Bool</span></li><li><b>wq</b> : <span class="pt">@nn.Linear</span></li><li><b>wk</b> : <span class="pt">@nn.Linear</span></li><li><b>wv</b> : <span class="pt">@nn.Linear</span></li><li><b>wo</b> : <span class="pt">@nn.Linear</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Grouped-Query Attention (GQA) with optional causal masking over <code>[seq_len, dim]</code>.</p></div>
+<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> GroupedQueryAttn</span></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-attn-GroupedQueryAttn-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> GroupedQueryAttn::new(Int32, num_heads? : Int32, num_kv_heads? : Int32, causal? : Bool, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-attn-GroupedQueryAttn-new" aria-label="Link to GroupedQueryAttn::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a grouped-query attention layer with <code>num_heads</code> query heads and <code>num_kv_heads</code> key/value heads.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-attn-Mla">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>Mla</h3><span class="kind">struct</span><a class="anchor" href="#type-attn-Mla" aria-label="Link to Mla">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> Mla {</div>
+<ul class="members"><li><b>dim</b> : <span class="pt">Int32</span></li><li><b>latent_dim</b> : <span class="pt">Int32</span></li><li><b>rope_dim</b> : <span class="pt">Int32</span></li><li><b>wq_c</b> : <span class="pt">@nn.Linear</span></li><li><b>wq_r</b> : <span class="pt">@nn.Linear</span></li><li><b>w_kv_down</b> : <span class="pt">@nn.Linear</span></li><li><b>wk_up</b> : <span class="pt">@nn.Linear</span></li><li><b>wk_r</b> : <span class="pt">@nn.Linear</span></li><li><b>wv_up</b> : <span class="pt">@nn.Linear</span></li><li><b>wo</b> : <span class="pt">@nn.Linear</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Decoupled-RoPE Multi-Head Latent Attention (<code>MLA</code>): compresses content KV into <code>latent_dim</code> while carrying rotary positional information in a separate even-dimensional <code>rope_dim</code> bypass.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-attn-Mla-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Mla::new(Int32, latent_dim~ : Int32, rope_dim? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-attn-Mla-new" aria-label="Link to Mla::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a decoupled-RoPE <code>Mla</code> layer. Requires even <code>rope_dim &gt;= 2</code>.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-attn-Mla-forward-decoupled">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> Mla::forward_decoupled(Self, @spec.Tensor, causal? : Bool) -&gt; (@spec.Tensor, @spec.Tensor, @spec.Tensor) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-attn-Mla-forward-decoupled" aria-label="Link to Mla::forward_decoupled">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Forward decoupled-RoPE <code>Mla</code> returning <code>(output, compressed_kv_latent, rope_k)</code>.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-attn-MultiHeadAttn">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>MultiHeadAttn</h3><span class="kind">struct</span><a class="anchor" href="#type-attn-MultiHeadAttn" aria-label="Link to MultiHeadAttn">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> MultiHeadAttn {</div>
+<ul class="members"><li><b>dim</b> : <span class="pt">Int32</span></li><li><b>num_heads</b> : <span class="pt">Int32</span></li><li><b>wq</b> : <span class="pt">@nn.Linear</span></li><li><b>wk</b> : <span class="pt">@nn.Linear</span></li><li><b>wv</b> : <span class="pt">@nn.Linear</span></li><li><b>wo</b> : <span class="pt">@nn.Linear</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Multi-head self-attention with query, key, value and output projections.</p></div>
+<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> MultiHeadAttn</span></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-attn-MultiHeadAttn-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> MultiHeadAttn::new(Int32, num_heads? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-attn-MultiHeadAttn-new" aria-label="Link to MultiHeadAttn::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create multi-head self-attention over <code>dim</code> features.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-attn-MultiHeadLatentAttn">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -937,6 +1055,25 @@
 </article>
 </div>
 </section>
+<section class="api-type" id="type-attn-TransformerBlock">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>TransformerBlock</h3><span class="kind">struct</span><a class="anchor" href="#type-attn-TransformerBlock" aria-label="Link to TransformerBlock">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> TransformerBlock {</div>
+<ul class="members"><li><b>ln1</b> : <span class="pt">@nn.LayerNorm</span></li><li><b>attn</b> : <span class="pt">MultiHeadAttn</span></li><li><b>ln2</b> : <span class="pt">@nn.LayerNorm</span></li><li><b>ff1</b> : <span class="pt">@nn.Linear</span></li><li><b>ff2</b> : <span class="pt">@nn.Linear</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Pre-norm Transformer block: attention, residual, feed-forward and residual.</p></div>
+<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> TransformerBlock</span></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-attn-TransformerBlock-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> TransformerBlock::new(Int32, num_heads? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-attn-TransformerBlock-new" aria-label="Link to TransformerBlock::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a Transformer block over <code>dim</code> features.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-attn-TransformerEncoderLayer">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -945,14 +1082,14 @@
 <ul class="members"><li><b>ln1</b> : <span class="pt">@nn.LayerNorm</span></li><li><b>attn</b> : <span class="pt">SelfAttn</span></li><li><b>ln2</b> : <span class="pt">@nn.LayerNorm</span></li><li><b>ff1</b> : <span class="pt">@nn.Linear</span></li><li><b>ff2</b> : <span class="pt">@nn.Linear</span></li></ul>
 </div>
 <div class="api-ledger-desc">
-<div class="doc"><p>Transformer encoder layer (Pre-LN self-attention + SwiGLU-style FFN).</p></div>
+<div class="doc"><p>Transformer encoder layer (Pre-LN self-attention + GELU FFN).</p></div>
 <div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> TransformerEncoderLayer</span></div>
 </div>
 </div>
 <div class="method-list"><div class="mlabel">Methods</div>
 <article class="api-item" id="m-attn-TransformerEncoderLayer-new">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> TransformerEncoderLayer::new(Int32, ff_dim~ : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-attn-TransformerEncoderLayer-new" aria-label="Link to TransformerEncoderLayer::new">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Create a post-norm Transformer encoder layer.</p></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a pre-norm Transformer encoder layer.</p></div></div>
 </article>
 </div>
 </section>
@@ -977,6 +1114,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> flash_attn_tiled(@spec.Tensor, @spec.Tensor, @spec.Tensor, block_size? : Int32, causal? : Bool) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-attn-flash-attn-tiled" aria-label="Link to flash_attn_tiled">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Tiled online-softmax FlashAttention matching dense <code>scaled_dot_product_attn</code> to machine precision.</p></div></div>
 </article>
+<article class="api-item" id="fn-attn-flash-attn-varlen">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> flash_attn_varlen(@spec.Tensor, @spec.Tensor, @spec.Tensor, ArrayView[Int32], block_size? : Int32, causal? : Bool) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-attn-flash-attn-varlen" aria-label="Link to flash_attn_varlen">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Variable-length block-diagonal FlashAttention driven by cumulative sequence offsets <code>cu_seqlens</code>. Strictly isolates each packed segment <code>[cu_seqlens[i], cu_seqlens[i+1])</code> with zero cross-segment leakage.</p></div></div>
+</article>
 <article class="api-item" id="fn-attn-linear-attn">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> linear_attn(@spec.Tensor, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-attn-linear-attn" aria-label="Link to linear_attn">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Kernelized linear attention <code>phi(Q)(phi(K)^T V) / (phi(Q) sum(phi(K)))</code> with <code>phi(x) = elu(x) + 1</code>.</p></div></div>
@@ -991,7 +1132,7 @@
 </article>
 <article class="api-item" id="fn-attn-window-attn-1d">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> window_attn_1d(@spec.Tensor, window_size? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-attn-window-attn-1d" aria-label="Link to window_attn_1d">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Partitioned 2D window attention (W-MSA / SW-MSA style).</p></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Partitioned 1D window attention (W-MSA / SW-MSA style).</p></div></div>
 </article>
 </section>
 <section class="api-pkg" id="pkg-auto">
@@ -1094,7 +1235,7 @@
 </article>
 <article class="api-item" id="fn-compress-compression-param-count">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> compression_param_count(@module.StateDict) -&gt; Int32<a class="anchor" href="#fn-compress-compression-param-count" aria-label="Link to compression_param_count">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Placeholder helper exposing <code>StateDict</code> param count summary for compression pipelines.</p></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Helper exposing <code>StateDict</code> param count summary for compression pipelines.</p></div></div>
 </article>
 <article class="api-item" id="fn-compress-crown-relu-bounds">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> crown_relu_bounds(Double, Double) -&gt; ((Double, Double), (Double, Double))<a class="anchor" href="#fn-compress-crown-relu-bounds" aria-label="Link to crown_relu_bounds">#</a></div></div>
@@ -1128,6 +1269,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> magnitude_prune(@spec.Tensor, threshold~ : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-compress-magnitude-prune" aria-label="Link to magnitude_prune">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Magnitude-based unstructured pruning zeroing entries below threshold.</p></div></div>
 </article>
+<article class="api-item" id="fn-compress-model-soup-uniform">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> model_soup_uniform(ArrayView[@spec.Tensor]) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-compress-model-soup-uniform" aria-label="Link to model_soup_uniform">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Uniform Model Soup averaging a non-empty array of checkpoint tensors.</p></div></div>
+</article>
 <article class="api-item" id="fn-compress-prune-2-4">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> prune_2_4(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-compress-prune-2-4" aria-label="Link to prune_2_4">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Semi-structured 2:4 sparsity pruning keeping at most 2 largest-magnitude elements per 4-element block.</p></div></div>
@@ -1139,6 +1284,10 @@
 <article class="api-item" id="fn-compress-slerp-merge">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> slerp_merge(@spec.Tensor, @spec.Tensor, t? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-compress-slerp-merge" aria-label="Link to slerp_merge">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Spherical linear interpolation (SLERP) weight merge preserving hypersphere norms.</p></div></div>
+</article>
+<article class="api-item" id="fn-compress-spinquant-rotate">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> spinquant_rotate(@spec.Tensor, theta? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-compress-spinquant-rotate" aria-label="Link to spinquant_rotate">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Apply a deterministic orthogonal Hadamard-like rotation pair (SpinQuant style) to suppress channel outliers before low-bit quantization while preserving L2 norms.</p></div></div>
 </article>
 <article class="api-item" id="fn-compress-task-arithmetic">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> task_arithmetic(@spec.Tensor, Array[@spec.Tensor], scale? : Double) -&gt; @spec.Tensor<a class="anchor" href="#fn-compress-task-arithmetic" aria-label="Link to task_arithmetic">#</a></div></div>
@@ -1180,7 +1329,7 @@
 <ul class="members"><li><b>dataset</b> : <span class="pt">TensorDataset</span></li><li><b>batch_size</b> : <span class="pt">Int32</span></li><li><b>shuffle</b> : <span class="pt">Bool</span></li><li><b>seed</b> : <span class="pt">UInt64</span></li></ul>
 </div>
 <div class="api-ledger-desc">
-<div class="doc"><p>Batch iterator over a <code>TensorDataset</code> with optional deterministic shuffling.</p></div>
+<div class="doc"><p>Batch iterator over a <code>TensorDataset</code> delegating directly to <code>PipeLoader</code> (<code>@moondata/pipe.DataLoader</code>).</p></div>
 </div>
 </div>
 <div class="method-list"><div class="mlabel">Methods</div>
@@ -1192,7 +1341,7 @@
 <div class="method-list"><div class="mlabel">Methods</div>
 <article class="api-item" id="m-data-DataLoader-batches">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> DataLoader::batches(Self) -&gt; Array[(@spec.Tensor, Array[Int32])] <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-data-DataLoader-batches" aria-label="Link to DataLoader::batches">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Split the dataset into <code>(features, targets)</code> batches; features have shape <code>[batch, features]</code>.</p></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Split the dataset into <code>(features, targets)</code> batches via <code>@moondata/pipe.DataLoader</code>.</p></div></div>
 </article>
 </div>
 </section>
@@ -1235,6 +1384,30 @@
 <article class="api-item" id="m-data-PipeLoader-state">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> PipeLoader::state(Self) -&gt; @pipe.LoaderState<a class="anchor" href="#m-data-PipeLoader-state" aria-label="Link to PipeLoader::state">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Snapshot the current <code>@moondata/pipe.LoaderState</code> cursor for exact mid-epoch resumption.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-data-SequencePacker">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>SequencePacker</h3><span class="kind">struct</span><a class="anchor" href="#type-data-SequencePacker" aria-label="Link to SequencePacker">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> SequencePacker {</div>
+<ul class="members"><li><b>tokens</b> : <span class="pt">Array[Double]</span></li><li><b>cu_seqlens</b> : <span class="pt">Array[Int32]</span></li><li><b>position_ids</b> : <span class="pt">Array[Int32]</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Zero-padding variable-length sequence packer emitting contiguous tokens, <code>cu_seqlens</code>, and per-segment <code>position_ids</code>.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-data-SequencePacker-pack">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> SequencePacker::pack(ArrayView[Array[Double]]) -&gt; Self<a class="anchor" href="#m-data-SequencePacker-pack" aria-label="Link to SequencePacker::pack">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Pack multiple variable-length sequences into a flat stream with zero padding for block-diagonal <code>flash_attn_varlen</code>.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-data-SequencePacker-total-len">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> SequencePacker::total_len(Self) -&gt; Int32<a class="anchor" href="#m-data-SequencePacker-total-len" aria-label="Link to SequencePacker::total_len">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Total number of packed tokens across all segments.</p></div></div>
 </article>
 </div>
 </section>
@@ -1342,7 +1515,7 @@
 <div class="method-list"><div class="mlabel">Methods</div>
 <article class="api-item" id="m-data-TensorDataset-train-val-split">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> TensorDataset::train_val_split(Self, val_ratio? : Double, seed? : UInt64) -&gt; (Self, Self) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-data-TensorDataset-train-val-split" aria-label="Link to TensorDataset::train_val_split">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Deterministic seeded train/validation split preserving sample/target pairing.</p></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Deterministic seeded train/validation split delegating directly to <code>@moondata/split.train_val_test_split</code>.</p></div></div>
 </article>
 </div>
 </section>
@@ -1720,6 +1893,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> consistency_loss(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-consistency-loss" aria-label="Link to consistency_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Single-step consistency distillation MSE objective <code>||f(x_t, t) - f(x_s, s)||^2</code>.</p></div></div>
 </article>
+<article class="api-item" id="fn-gen-euler-flow-sample">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> euler_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-euler-flow-sample" aria-label="Link to euler_flow_sample">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Deterministic first-order Euler ODE sampler integrating <code>dx/dt = v(x, t)</code> from <code>t=0</code> to <code>t=1</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-gen-flow-matching-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> flow_matching_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-flow-matching-loss" aria-label="Link to flow_matching_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Mean squared error between predicted and target flow velocities.</p></div></div>
@@ -1727,6 +1904,14 @@
 <article class="api-item" id="fn-gen-gan-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> gan_loss(@spec.Tensor, @spec.Tensor, objective? : GanObjective) -&gt; (@spec.Tensor, @spec.Tensor) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-gan-loss" aria-label="Link to gan_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Compute discriminator/generator loss term for common GAN objectives.</p></div></div>
+</article>
+<article class="api-item" id="fn-gen-heun-flow-sample">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> heun_flow_sample(@spec.Tensor, Int32, (@spec.Tensor, Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-heun-flow-sample" aria-label="Link to heun_flow_sample">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Second-order Heun predictor-corrector ODE sampler achieving quadratic local truncation error convergence.</p></div></div>
+</article>
+<article class="api-item" id="fn-gen-ot-cfm-loss">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ot_cfm_loss(@spec.Tensor, @spec.Tensor, Double, (@spec.Tensor, Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-ot-cfm-loss" aria-label="Link to ot_cfm_loss">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Optimal-transport conditional flow matching (<code>OT-CFM</code>) velocity regression loss: <code>x_t = (1 - t) * x0 + t * x1</code>, target velocity <code>u_t = x1 - x0</code>.</p></div></div>
 </article>
 <article class="api-item" id="fn-gen-reparameterize">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> reparameterize(@spec.Tensor, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-gen-reparameterize" aria-label="Link to reparameterize">#</a></div></div>
@@ -1830,6 +2015,10 @@
 <div class="imp">import { "moonbitstack/moondl/laws" }</div>
 </header>
 <div class="api-cat" id="fn-laws"><h3>Functions</h3></div>
+<article class="api-item" id="fn-laws-aux-free-load-sum-exact">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> aux_free_load_sum_exact(Int32, Int32, Int32) -&gt; Int32<a class="anchor" href="#fn-laws-aux-free-load-sum-exact" aria-label="Link to aux_free_load_sum_exact">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Auxiliary-loss-free router total expert assignment count equals <code>tokens * top_k</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-laws-clamp-prob-milli">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> clamp_prob_milli(Int32) -&gt; Int32<a class="anchor" href="#fn-laws-clamp-prob-milli" aria-label="Link to clamp_prob_milli">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Clamp a probability in thousandths to <code>[0, 1000]</code> (proved to stay in range).</p></div></div>
@@ -1850,13 +2039,29 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> ep_capacity_nonnegative(Int32, Int32) -&gt; Int32<a class="anchor" href="#fn-laws-ep-capacity-nonnegative" aria-label="Link to ep_capacity_nonnegative">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Expert-parallel token capacity is always non-negative.</p></div></div>
 </article>
+<article class="api-item" id="fn-laws-knob-merge-idempotent">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> knob_merge_idempotent(Int32, Bool) -&gt; Int32<a class="anchor" href="#fn-laws-knob-merge-idempotent" aria-label="Link to knob_merge_idempotent">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Semilattice merge idempotence over integer knob values: overriding a value with itself yields itself.</p></div></div>
+</article>
 <article class="api-item" id="fn-laws-linear-param-count">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> linear_param_count(Int32, Int32, Bool) -&gt; Int32<a class="anchor" href="#fn-laws-linear-param-count" aria-label="Link to linear_param_count">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Parameter count of a linear layer, optionally including bias (proved at least <code>in_f * out_f</code>).</p></div></div>
 </article>
+<article class="api-item" id="fn-laws-mla-latent-compression-strict">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mla_latent_compression_strict(Int32, Int32, Int32) -&gt; Bool<a class="anchor" href="#fn-laws-mla-latent-compression-strict" aria-label="Link to mla_latent_compression_strict">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Decoupled-RoPE MLA latent KV compression strictly shrinks KV width when <code>latent_dim + rope_dim &lt; 2 * dim</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-laws-moe-positional-split-sum-exact">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> moe_positional_split_sum_exact(Int32, Int32, Int32) -&gt; Bool<a class="anchor" href="#fn-laws-moe-positional-split-sum-exact" aria-label="Link to moe_positional_split_sum_exact">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Positional split expert channel sizes strictly sum to total input channels.</p></div></div>
+</article>
+<article class="api-item" id="fn-laws-mxfp4-block-aligned">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mxfp4_block_aligned(Int32) -&gt; Int32<a class="anchor" href="#fn-laws-mxfp4-block-aligned" aria-label="Link to mxfp4_block_aligned">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>OCP MXFP4 / GGML 32-element block quantization group count covers all weights with zero truncation.</p></div></div>
+</article>
+<article class="api-item" id="fn-laws-neftune-alpha-positive">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> neftune_alpha_positive(Int32, Int32, Int32) -&gt; Bool<a class="anchor" href="#fn-laws-neftune-alpha-positive" aria-label="Link to neftune_alpha_positive">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Positive NEFTune noise budget with valid sequence length and hidden width stays strictly positive.</p></div></div>
 </article>
 <article class="api-item" id="fn-laws-num-batches">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> num_batches(Int32, Int32) -&gt; Int32<a class="anchor" href="#fn-laws-num-batches" aria-label="Link to num_batches">#</a></div></div>
@@ -1881,6 +2086,10 @@
 <article class="api-item" id="fn-laws-rope-even-dim-pairs">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> rope_even_dim_pairs(Int32) -&gt; Int32<a class="anchor" href="#fn-laws-rope-even-dim-pairs" aria-label="Link to rope_even_dim_pairs">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Proved invariant that rotary position embeddings require an even head dimension.</p></div></div>
+</article>
+<article class="api-item" id="fn-laws-sequence-packer-cu-seqlens-disjoint">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> sequence_packer_cu_seqlens_disjoint(Int32, Int32, Int32) -&gt; Int32<a class="anchor" href="#fn-laws-sequence-packer-cu-seqlens-disjoint" aria-label="Link to sequence_packer_cu_seqlens_disjoint">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>SequencePacker cumulative offsets define strictly disjoint contiguous windows <code>[s_a, e_a)</code> and <code>[s_b, e_b)</code>.</p></div></div>
 </article>
 <article class="api-item" id="fn-laws-sft-shard-offset-disjoint">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> sft_shard_offset_disjoint(Int32, Int32, Int32) -&gt; Bool<a class="anchor" href="#fn-laws-sft-shard-offset-disjoint" aria-label="Link to sft_shard_offset_disjoint">#</a></div></div>
@@ -2498,6 +2707,30 @@
 <div class="imp imports">imports: moonbitstack/moondl/module, moonbitstack/moondl/nn, moonbitstack/moonjax/spec</div>
 </header>
 <div class="api-cat"><h3>Types</h3></div>
+<section class="api-type" id="type-moe-AuxFreeRouter">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>AuxFreeRouter</h3><span class="kind">struct</span><a class="anchor" href="#type-moe-AuxFreeRouter" aria-label="Link to AuxFreeRouter">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> AuxFreeRouter {</div>
+<ul class="members"><li><b>num_experts</b> : <span class="pt">Int32</span></li><li><b>top_k</b> : <span class="pt">Int32</span></li><li><b>bias_lr</b> : <span class="pt">Double</span></li><li><b>biases</b> : <span class="pt">Array[Double]</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Auxiliary-loss-free dynamic bias router adjusting per-expert routing biases <code>b_i += lr * (mean_load - load_i)</code> during routing selection while leaving gating weights uncontaminated by auxiliary loss gradients.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-moe-AuxFreeRouter-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> AuxFreeRouter::new(Int32, top_k? : Int32, bias_lr? : Double) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-moe-AuxFreeRouter-new" aria-label="Link to AuxFreeRouter::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create an <code>AuxFreeRouter</code> for <code>num_experts</code> selecting <code>top_k</code> experts per token.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-moe-AuxFreeRouter-route">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> AuxFreeRouter::route(Self, @spec.Tensor, update_bias? : Bool) -&gt; (Array[Double], Array[Int32]) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-moe-AuxFreeRouter-route" aria-label="Link to AuxFreeRouter::route">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Select top-k experts per row using <code>logits + biases</code> and return <code>(weights, load_counts)</code>. When <code>update_bias</code> is true, updates <code>self.biases</code> in place toward uniform load.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-moe-BalanceKind">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -2581,6 +2814,25 @@
 <div class="api-ledger-desc">
 <div class="doc"><p>Routing and load-balancing axis for <code>MoeContainer</code>.</p></div>
 </div>
+</div>
+</section>
+<section class="api-type" id="type-moe-SparseMoE">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>SparseMoE</h3><span class="kind">struct</span><a class="anchor" href="#type-moe-SparseMoE" aria-label="Link to SparseMoE">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> SparseMoE {</div>
+<ul class="members"><li><b>gate</b> : <span class="pt">@nn.Linear</span></li><li><b>experts</b> : <span class="pt">Array[@nn.Linear]</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Sparse mixture-of-experts block with a gate and parallel expert projections.</p></div>
+<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> SparseMoE</span></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-moe-SparseMoE-new">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> SparseMoE::new(Int32, num_experts? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-moe-SparseMoE-new" aria-label="Link to SparseMoE::new">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create a sparse MoE block with <code>num_experts</code> experts.</p></div></div>
+</article>
 </div>
 </section>
 </section>
@@ -2835,25 +3087,6 @@
 </article>
 </div>
 </section>
-<section class="api-type" id="type-nn-GroupedQueryAttn">
-<div class="api-ledger">
-<div class="api-ledger-sig">
-<div class="type-head"><h3>GroupedQueryAttn</h3><span class="kind">struct</span><a class="anchor" href="#type-nn-GroupedQueryAttn" aria-label="Link to GroupedQueryAttn">#</a></div>
-<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> GroupedQueryAttn {</div>
-<ul class="members"><li><b>dim</b> : <span class="pt">Int32</span></li><li><b>num_heads</b> : <span class="pt">Int32</span></li><li><b>num_kv_heads</b> : <span class="pt">Int32</span></li><li><b>causal</b> : <span class="pt">Bool</span></li><li><b>wq</b> : <span class="pt">Linear</span></li><li><b>wk</b> : <span class="pt">Linear</span></li><li><b>wv</b> : <span class="pt">Linear</span></li><li><b>wo</b> : <span class="pt">Linear</span></li></ul>
-</div>
-<div class="api-ledger-desc">
-<div class="doc"><p>Grouped-Query Attention (GQA) with optional causal masking over <code>[seq_len, dim]</code>.</p></div>
-<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> GroupedQueryAttn</span></div>
-</div>
-</div>
-<div class="method-list"><div class="mlabel">Methods</div>
-<article class="api-item" id="m-nn-GroupedQueryAttn-new">
-<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> GroupedQueryAttn::new(Int32, num_heads? : Int32, num_kv_heads? : Int32, causal? : Bool, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-GroupedQueryAttn-new" aria-label="Link to GroupedQueryAttn::new">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Create a grouped-query attention layer with <code>num_heads</code> query heads and <code>num_kv_heads</code> key/value heads.</p></div></div>
-</article>
-</div>
-</section>
 <section class="api-type" id="type-nn-GruCell">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -2947,25 +3180,6 @@
 </article>
 </div>
 </section>
-<section class="api-type" id="type-nn-MultiHeadAttn">
-<div class="api-ledger">
-<div class="api-ledger-sig">
-<div class="type-head"><h3>MultiHeadAttn</h3><span class="kind">struct</span><a class="anchor" href="#type-nn-MultiHeadAttn" aria-label="Link to MultiHeadAttn">#</a></div>
-<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> MultiHeadAttn {</div>
-<ul class="members"><li><b>dim</b> : <span class="pt">Int32</span></li><li><b>num_heads</b> : <span class="pt">Int32</span></li><li><b>wq</b> : <span class="pt">Linear</span></li><li><b>wk</b> : <span class="pt">Linear</span></li><li><b>wv</b> : <span class="pt">Linear</span></li><li><b>wo</b> : <span class="pt">Linear</span></li></ul>
-</div>
-<div class="api-ledger-desc">
-<div class="doc"><p>Multi-head self-attention with query, key, value and output projections.</p></div>
-<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> MultiHeadAttn</span></div>
-</div>
-</div>
-<div class="method-list"><div class="mlabel">Methods</div>
-<article class="api-item" id="m-nn-MultiHeadAttn-new">
-<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> MultiHeadAttn::new(Int32, num_heads? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-MultiHeadAttn-new" aria-label="Link to MultiHeadAttn::new">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Create multi-head self-attention over <code>dim</code> features.</p></div></div>
-</article>
-</div>
-</section>
 <section class="api-type" id="type-nn-RepConv">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -3040,25 +3254,6 @@
 </article>
 </div>
 </section>
-<section class="api-type" id="type-nn-SparseMoE">
-<div class="api-ledger">
-<div class="api-ledger-sig">
-<div class="type-head"><h3>SparseMoE</h3><span class="kind">struct</span><a class="anchor" href="#type-nn-SparseMoE" aria-label="Link to SparseMoE">#</a></div>
-<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> SparseMoE {</div>
-<ul class="members"><li><b>gate</b> : <span class="pt">Linear</span></li><li><b>experts</b> : <span class="pt">Array[Linear]</span></li></ul>
-</div>
-<div class="api-ledger-desc">
-<div class="doc"><p>Sparse mixture-of-experts block with a gate and parallel expert projections.</p></div>
-<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> SparseMoE</span></div>
-</div>
-</div>
-<div class="method-list"><div class="mlabel">Methods</div>
-<article class="api-item" id="m-nn-SparseMoE-new">
-<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> SparseMoE::new(Int32, num_experts? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-SparseMoE-new" aria-label="Link to SparseMoE::new">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Create a sparse MoE block with <code>num_experts</code> experts.</p></div></div>
-</article>
-</div>
-</section>
 <section class="api-type" id="type-nn-SwiGLU">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -3078,29 +3273,18 @@
 </article>
 </div>
 </section>
-<section class="api-type" id="type-nn-TransformerBlock">
-<div class="api-ledger">
-<div class="api-ledger-sig">
-<div class="type-head"><h3>TransformerBlock</h3><span class="kind">struct</span><a class="anchor" href="#type-nn-TransformerBlock" aria-label="Link to TransformerBlock">#</a></div>
-<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> TransformerBlock {</div>
-<ul class="members"><li><b>ln1</b> : <span class="pt">LayerNorm</span></li><li><b>attn</b> : <span class="pt">MultiHeadAttn</span></li><li><b>ln2</b> : <span class="pt">LayerNorm</span></li><li><b>ff1</b> : <span class="pt">Linear</span></li><li><b>ff2</b> : <span class="pt">Linear</span></li></ul>
-</div>
-<div class="api-ledger-desc">
-<div class="doc"><p>Pre-norm Transformer block: attention, residual, feed-forward and residual.</p></div>
-<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @module.Module <span class="kw">for</span> TransformerBlock</span></div>
-</div>
-</div>
-<div class="method-list"><div class="mlabel">Methods</div>
-<article class="api-item" id="m-nn-TransformerBlock-new">
-<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> TransformerBlock::new(Int32, num_heads? : Int32, seed? : UInt64) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-nn-TransformerBlock-new" aria-label="Link to TransformerBlock::new">#</a></div></div>
-<div class="api-ledger-desc"><div class="doc"><p>Create a Transformer block over <code>dim</code> features.</p></div></div>
-</article>
-</div>
-</section>
 <div class="api-cat" id="fn-nn"><h3>Functions</h3></div>
+<article class="api-item" id="fn-nn-apply-mrope">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> apply_mrope(@spec.Tensor, ArrayView[Int32], ArrayView[Int32], ArrayView[Int32], base? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-apply-mrope" aria-label="Link to apply_mrope">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Multimodal 3D rotary position embedding (<code>M-RoPE</code>) partitioning channels across <code>(t, h, w)</code> axes. Reduces exactly to standard 1D <code>apply_rope</code> when <code>pos_t == pos_h == pos_w</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-nn-apply-rope">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> apply_rope(@spec.Tensor, base? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-apply-rope" aria-label="Link to apply_rope">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Rotary Positional Embedding (RoPE) applied over <code>[seq_len, dim]</code> tensors (interleaved pairs <code>(2i, 2i+1)</code>).</p></div></div>
+</article>
+<article class="api-item" id="fn-nn-apply-yarn-rope">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> apply_yarn_rope(@spec.Tensor, scale? : Double, base? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-apply-yarn-rope" aria-label="Link to apply_yarn_rope">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>YaRN NTK-by-parts rotary embedding with logarithmic temperature scaling for long-context extrapolation.</p></div></div>
 </article>
 <article class="api-item" id="fn-nn-avg-pool-1d">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> avg_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-avg-pool-1d" aria-label="Link to avg_pool_1d">#</a></div></div>
@@ -3138,6 +3322,10 @@
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> kaiming_normal(Int32, Int32, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-kaiming-normal" aria-label="Link to kaiming_normal">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Return a Kaiming-normal weight tensor of shape <code>[rows, cols]</code>.</p></div></div>
 </article>
+<article class="api-item" id="fn-nn-kaiming-uniform">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> kaiming_uniform(Int32, Int32, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-kaiming-uniform" aria-label="Link to kaiming_uniform">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Return a Kaiming-uniform weight tensor of shape <code>[rows, cols]</code>.</p></div></div>
+</article>
 <article class="api-item" id="fn-nn-leaky-relu">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> leaky_relu(@spec.Tensor, negative_slope? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-leaky-relu" aria-label="Link to leaky_relu">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Element-wise leaky ReLU with the given negative slope.</p></div></div>
@@ -3149,6 +3337,10 @@
 <article class="api-item" id="fn-nn-max-pool-1d">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> max_pool_1d(@spec.Tensor, window? : Int32, stride? : Int32, padding? : Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-max-pool-1d" aria-label="Link to max_pool_1d">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>1D max pooling over a <code>[batch, channels, length]</code> tensor.</p></div></div>
+</article>
+<article class="api-item" id="fn-nn-mish">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mish(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-mish" aria-label="Link to mish">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Element-wise Mish activation <code>x * tanh(softplus(x))</code>.</p></div></div>
 </article>
 <article class="api-item" id="fn-nn-relu">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> relu(@spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-relu" aria-label="Link to relu">#</a></div></div>
@@ -3181,6 +3373,10 @@
 <article class="api-item" id="fn-nn-warp-affine-2d">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> warp_affine_2d(@spec.Tensor, @spec.Tensor, Int32, Int32) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-warp-affine-2d" aria-label="Link to warp_affine_2d">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Differentiable 2D spatial affine warping wrapper backed by <code>@jax_spec.grid_sample</code>.</p></div></div>
+</article>
+<article class="api-item" id="fn-nn-xavier-normal">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> xavier_normal(Int32, Int32, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-xavier-normal" aria-label="Link to xavier_normal">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Return a Xavier-normal weight tensor of shape <code>[rows, cols]</code>.</p></div></div>
 </article>
 <article class="api-item" id="fn-nn-xavier-uniform">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> xavier_uniform(Int32, Int32, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-nn-xavier-uniform" aria-label="Link to xavier_uniform">#</a></div></div>
@@ -3790,6 +3986,24 @@
 </div>
 </div>
 </section>
+<section class="api-type" id="type-ssm-MLstmState">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>MLstmState</h3><span class="kind">struct</span><a class="anchor" href="#type-ssm-MLstmState" aria-label="Link to MLstmState">#</a></div>
+<div class="sig"><span class="kw">pub</span> <span class="kw">struct</span> MLstmState {</div>
+<ul class="members"><li><b>c</b> : <span class="pt">Array[Double]</span></li><li><b>n</b> : <span class="pt">Array[Double]</span></li><li><b>m</b> : <span class="pt">Double</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Matrix-memory LSTM cell (<code>mLSTM</code> from <code>xLSTM</code>) storing key-value outer-product covariance <code>C</code> and normalizer vector <code>n</code> for $O(d^2)$ associative recall per step.</p></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ssm-MLstmState-zero">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> MLstmState::zero(Int32) -&gt; Self<a class="anchor" href="#m-ssm-MLstmState-zero" aria-label="Link to MLstmState::zero">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Create an empty <code>MLstmState</code> of dimension <code>dim</code>.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-ssm-Mamba2SsdBlock">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -3956,6 +4170,15 @@
 </article>
 </div>
 </section>
+<div class="api-cat" id="fn-ssm"><h3>Functions</h3></div>
+<article class="api-item" id="fn-ssm-mlstm-step">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mlstm_step(MLstmState, ArrayView[Double], ArrayView[Double], ArrayView[Double], Double, Double) -&gt; (Array[Double], MLstmState) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-ssm-mlstm-step" aria-label="Link to mlstm_step">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Execute one stabilized exponential-gated <code>mLSTM</code> matrix-memory update step.</p></div></div>
+</article>
+<article class="api-item" id="fn-ssm-rwkv7-step">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> rwkv7_step(Array[Double], Int32, ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; (Array[Double], Array[Double]) <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-ssm-rwkv7-step" aria-label="Link to rwkv7_step">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Generalized delta-rule state evolution step (<code>RWKV-7</code> style): <code>S_t = S_{t-1} * (diag(w_t) - k_t^T (a_t * k_t)) + v_t^T k_t</code>.</p></div></div>
+</article>
 <div class="api-cat" id="traits-ssm"><h3>Traits</h3></div>
 <section class="api-type" id="trait-ssm-Discretize">
 <div class="api-ledger">
@@ -3974,9 +4197,34 @@
 <header>
 <h2>@train</h2>
 <div class="imp">import { "moonbitstack/moondl/train" }</div>
-<div class="imp imports">imports: moonbitstack/moondl/data, moonbitstack/moondl/module, moonbitstack/moondl/opt, moonbitstack/moonjax/spec</div>
+<div class="imp imports">imports: moonbitstack/moondl/data, moonbitstack/moondl/module, moonbitstack/moondl/opt, moonbitstack/moonjax/spec, moonbitstack/moonknob</div>
 </header>
 <div class="api-cat"><h3>Types</h3></div>
+<section class="api-type" id="type-train-AutoConfig">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>AutoConfig</h3><span class="kind">struct</span><a class="anchor" href="#type-train-AutoConfig" aria-label="Link to AutoConfig">#</a></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> AutoConfig {</div>
+<ul class="members"><li><b>trials</b> : <span class="pt">Int32</span></li><li><b>lr_min</b> : <span class="pt">Double</span></li><li><b>lr_max</b> : <span class="pt">Double</span></li><li><b>seed</b> : <span class="pt">UInt64</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Three-layer <code>@moonknob</code> configuration governing AutoDL / hyperparameter search budgets.</p></div>
+<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @moonknob.Mergeable <span class="kw">for</span> AutoConfig</span></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-train-AutoConfig-default">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> AutoConfig::default() -&gt; Self<a class="anchor" href="#m-train-AutoConfig-default" aria-label="Link to AutoConfig::default">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Return the default <code>AutoConfig</code> preset.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-train-AutoConfig-resolve">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> AutoConfig::resolve(Self, wins? : @moonknob.Wins) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-train-AutoConfig-resolve" aria-label="Link to AutoConfig::resolve">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Resolve <code>AutoConfig</code> with validation guards.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-train-Checkpoint">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -4077,6 +4325,31 @@
 </article>
 </div>
 </section>
+<section class="api-type" id="type-train-OptConfig">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>OptConfig</h3><span class="kind">struct</span><a class="anchor" href="#type-train-OptConfig" aria-label="Link to OptConfig">#</a></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> OptConfig {</div>
+<ul class="members"><li><b>lr</b> : <span class="pt">Double</span></li><li><b>weight_decay</b> : <span class="pt">Double</span></li><li><b>beta1</b> : <span class="pt">Double</span></li><li><b>beta2</b> : <span class="pt">Double</span></li><li><b>eps</b> : <span class="pt">Double</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Three-layer <code>@moonknob</code> configuration governing optimizer hyperparameters.</p></div>
+<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @moonknob.Mergeable <span class="kw">for</span> OptConfig</span></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-train-OptConfig-default">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> OptConfig::default() -&gt; Self<a class="anchor" href="#m-train-OptConfig-default" aria-label="Link to OptConfig::default">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Return the default <code>OptConfig</code> preset.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-train-OptConfig-resolve">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> OptConfig::resolve(Self, wins? : @moonknob.Wins) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-train-OptConfig-resolve" aria-label="Link to OptConfig::resolve">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Resolve <code>OptConfig</code> with validation guards.</p></div></div>
+</article>
+</div>
+</section>
 <section class="api-type" id="type-train-PlateauLr">
 <div class="api-ledger">
 <div class="api-ledger-sig">
@@ -4093,6 +4366,37 @@
 <article class="api-item" id="m-train-PlateauLr-new">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> PlateauLr::new(Double, factor? : Double, patience? : Int32, min_lr? : Double) -&gt; Self<a class="anchor" href="#m-train-PlateauLr-new" aria-label="Link to PlateauLr::new">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Create a <code>PlateauLr</code> callback.</p></div></div>
+</article>
+</div>
+</section>
+<section class="api-type" id="type-train-TrainConfig">
+<div class="api-ledger">
+<div class="api-ledger-sig">
+<div class="type-head"><h3>TrainConfig</h3><span class="kind">struct</span><a class="anchor" href="#type-train-TrainConfig" aria-label="Link to TrainConfig">#</a></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> TrainConfig {</div>
+<ul class="members"><li><b>epochs</b> : <span class="pt">Int32</span></li><li><b>batch_size</b> : <span class="pt">Int32</span></li><li><b>grad_accum_steps</b> : <span class="pt">Int32</span></li><li><b>max_grad_norm</b> : <span class="pt">Double</span></li><li><b>patience</b> : <span class="pt">Int32</span></li><li><b>seed</b> : <span class="pt">UInt64</span></li></ul>
+</div>
+<div class="api-ledger-desc">
+<div class="doc"><p>Three-layer <code>@moonknob</code> configuration governing training loop hyperparameters.</p></div>
+<div class="impl-list"><span><span class="kw">pub</span> <span class="kw">impl</span> @moonknob.Mergeable <span class="kw">for</span> TrainConfig</span></div>
+</div>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-train-TrainConfig-default">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> TrainConfig::default() -&gt; Self<a class="anchor" href="#m-train-TrainConfig-default" aria-label="Link to TrainConfig::default">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Return the default <code>TrainConfig</code> preset.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-train-TrainConfig-resolve">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> TrainConfig::resolve(Self, wins? : @moonknob.Wins) -&gt; Self <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#m-train-TrainConfig-resolve" aria-label="Link to TrainConfig::resolve">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Resolve <code>TrainConfig</code> by merging <code>Preset &lt; extra</code> with validation guards.</p></div></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-train-TrainConfig-schema">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> TrainConfig::schema() -&gt; @moonknob.KnobSchema<a class="anchor" href="#m-train-TrainConfig-schema" aria-label="Link to TrainConfig::schema">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>Introspection schema for <code>TrainConfig</code> knobs.</p></div></div>
 </article>
 </div>
 </section>
@@ -4198,6 +4502,10 @@
 <article class="api-item" id="fn-train-mse-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> mse_loss(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-mse-loss" aria-label="Link to mse_loss">#</a></div></div>
 <div class="api-ledger-desc"><div class="doc"><p>Mean squared error between predictions and targets.</p></div></div>
+</article>
+<article class="api-item" id="fn-train-neftune-embed">
+<div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> neftune_embed(@spec.Tensor, alpha? : Double, training? : Bool, seed? : UInt64) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-neftune-embed" aria-label="Link to neftune_embed">#</a></div></div>
+<div class="api-ledger-desc"><div class="doc"><p>NEFTune noisy embedding regularization: adds uniform noise scaled by <code>alpha / sqrt(L * d)</code> during training and acts as strict identity during evaluation.</p></div></div>
 </article>
 <article class="api-item" id="fn-train-orpo-loss">
 <div class="api-ledger-sig"><div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> orpo_loss(@spec.Tensor, @spec.Tensor, beta? : Double) -&gt; @spec.Tensor <span class="kw">raise</span> @spec.Refused<a class="anchor" href="#fn-train-orpo-loss" aria-label="Link to orpo_loss">#</a></div></div>

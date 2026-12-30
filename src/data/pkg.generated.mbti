@@ -49,6 +49,14 @@ pub fn PipeLoader::reset_epoch(Self, Int32) -> Unit raise @spec.Refused
 pub fn PipeLoader::resume_from(Self, @pipe.LoaderState) -> Unit raise @spec.Refused
 pub fn PipeLoader::state(Self) -> @pipe.LoaderState
 
+pub struct SequencePacker {
+  tokens : Array[Double]
+  cu_seqlens : Array[Int32]
+  position_ids : Array[Int32]
+}
+pub fn SequencePacker::pack(ArrayView[Array[Double]]) -> Self
+pub fn SequencePacker::total_len(Self) -> Int32
+
 pub struct ShardedTensorDataset {
   inner : @dataset.ShardedDataset[@spec.Tensor]
   shape : Array[Int32]

@@ -30,11 +30,15 @@ pub fn lsq_fake_quant(@spec.Tensor, Double, qmin? : Int32, qmax? : Int32) -> @sp
 
 pub fn magnitude_prune(@spec.Tensor, threshold~ : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn model_soup_uniform(ArrayView[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
+
 pub fn prune_2_4(@spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn quantize_ggml_blocks(ArrayView[Double], dtype? : @tensor.Dtype) -> FixedArray[Byte] raise @spec.Refused
 
 pub fn slerp_merge(@spec.Tensor, @spec.Tensor, t? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn spinquant_rotate(@spec.Tensor, theta? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn task_arithmetic(@spec.Tensor, Array[@spec.Tensor], scale? : Double) -> @spec.Tensor
 

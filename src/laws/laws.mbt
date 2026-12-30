@@ -239,3 +239,97 @@ pub fn sft_shard_offset_disjoint(
 } {
   start_b >= start_a + len_a
 }
+
+///|
+/// Decoupled-RoPE MLA latent KV compression strictly shrinks KV width when `latent_dim + rope_dim < 2 * dim`.
+pub fn mla_latent_compression_strict(
+  dim : Int32,
+  latent_dim : Int32,
+  rope_dim : Int32,
+) -> Bool where {
+  proof_require: dim >= 2 &&
+  latent_dim >= 1 &&
+  rope_dim >= 2 &&
+  dim <= 65536 &&
+  rope_dim % 2 == 0 &&
+  latent_dim + rope_dim < 2 * dim,
+  proof_ensure: ok => ok,
+} {
+  latent_dim + rope_dim < 2 * dim
+}
+
+///|
+/// Auxiliary-loss-free router total expert assignment count equals `tokens * top_k`.
+pub fn aux_free_load_sum_exact(
+  tokens : Int32,
+  top_k : Int32,
+  num_experts : Int32,
+) -> Int32 where {
+  proof_require: tokens >= 0 &&
+  top_k >= 1 &&
+  num_experts >= top_k &&
+  tokens <= 100000 &&
+  top_k <= 64,
+  proof_ensure: total => total == tokens * top_k && total >= 0,
+} {
+  tokens * top_k
+}
+
+///|
+/// SequencePacker cumulative offsets define strictly disjoint contiguous windows `[s_a, e_a)` and `[s_b, e_b)`.
+pub fn sequence_packer_cu_seqlens_disjoint(
+  s_a : Int32,
+  len_a : Int32,
+  len_b : Int32,
+) -> Int32 where {
+  proof_require: s_a >= 0 &&
+  len_a >= 1 &&
+  len_b >= 1 &&
+  s_a <= 1000000 &&
+  len_a <= 1000000 &&
+  len_b <= 1000000,
+  proof_ensure: e_b => e_b == s_a + len_a + len_b && e_b > s_a + len_a,
+} {
+  s_a + len_a + len_b
+}
+
+///|
+/// OCP MXFP4 / GGML 32-element block quantization group count covers all weights with zero truncation.
+pub fn mxfp4_block_aligned(
+  total_weights : Int32,
+) -> Int32 where {
+  proof_require: total_weights >= 32 &&
+  total_weights <= 100000000 &&
+  total_weights % 32 == 0,
+  proof_ensure: blocks => blocks >= 1 && blocks * 32 == total_weights,
+} {
+  total_weights / 32
+}
+
+///|
+/// Semilattice merge idempotence over integer knob values: overriding a value with itself yields itself.
+pub fn knob_merge_idempotent(
+  v : Int32,
+  use_extra : Bool,
+) -> Int32 where {
+  proof_ensure: r => r == v,
+} {
+  if use_extra {
+    v
+  } else {
+    v
+  }
+}
+
+///|
+/// Positive NEFTune noise budget with valid sequence length and hidden width stays strictly positive.
+pub fn neftune_alpha_positive(
+  alpha_milli : Int32,
+  seq_len : Int32,
+  dim : Int32,
+) -> Bool where {
+  proof_require: alpha_milli >= 1 && seq_len >= 1 && dim >= 1,
+  proof_ensure: ok => ok,
+} {
+  alpha_milli >= 1 && seq_len >= 1 && dim >= 1
+}

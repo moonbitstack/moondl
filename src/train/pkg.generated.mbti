@@ -6,6 +6,7 @@ import {
   "moonbitstack/moondl/module",
   "moonbitstack/moondl/opt",
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -39,6 +40,8 @@ pub fn lwf_loss(@spec.Tensor, @spec.Tensor, temp? : Double) -> @spec.Tensor rais
 
 pub fn mse_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn neftune_embed(@spec.Tensor, alpha? : Double, training? : Bool, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
 pub fn orpo_loss(@spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn roc_auc_metric(ArrayView[Int32], ArrayView[Double]) -> Double raise @spec.Refused
@@ -58,6 +61,16 @@ pub fn tversky_loss(@spec.Tensor, @spec.Tensor, alpha? : Double, beta? : Double,
 // Errors
 
 // Types and methods
+pub(all) struct AutoConfig {
+  trials : Int32
+  lr_min : Double
+  lr_max : Double
+  seed : UInt64
+}
+pub fn AutoConfig::default() -> Self
+pub fn AutoConfig::resolve(Self, wins? : @moonknob.Wins) -> Self raise @spec.Refused
+pub impl @moonknob.Mergeable for AutoConfig
+
 pub struct Checkpoint {
   mut best_epoch : Int32
   mut best_loss : Double
@@ -94,6 +107,17 @@ pub struct NanGuard {
 pub fn NanGuard::new() -> Self
 pub impl Callback for NanGuard
 
+pub(all) struct OptConfig {
+  lr : Double
+  weight_decay : Double
+  beta1 : Double
+  beta2 : Double
+  eps : Double
+}
+pub fn OptConfig::default() -> Self
+pub fn OptConfig::resolve(Self, wins? : @moonknob.Wins) -> Self raise @spec.Refused
+pub impl @moonknob.Mergeable for OptConfig
+
 pub struct PlateauLr {
   mut lr : Double
   factor : Double
@@ -104,6 +128,19 @@ pub struct PlateauLr {
 }
 pub fn PlateauLr::new(Double, factor? : Double, patience? : Int32, min_lr? : Double) -> Self
 pub impl Callback for PlateauLr
+
+pub(all) struct TrainConfig {
+  epochs : Int32
+  batch_size : Int32
+  grad_accum_steps : Int32
+  max_grad_norm : Double
+  patience : Int32
+  seed : UInt64
+}
+pub fn TrainConfig::default() -> Self
+pub fn TrainConfig::resolve(Self, wins? : @moonknob.Wins) -> Self raise @spec.Refused
+pub fn TrainConfig::schema() -> @moonknob.KnobSchema
+pub impl @moonknob.Mergeable for TrainConfig
 
 pub struct Trainer[M, O] {
   mut model : M

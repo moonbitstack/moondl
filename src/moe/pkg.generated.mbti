@@ -12,6 +12,15 @@ import {
 // Errors
 
 // Types and methods
+pub struct AuxFreeRouter {
+  num_experts : Int32
+  top_k : Int32
+  bias_lr : Double
+  biases : Array[Double]
+}
+pub fn AuxFreeRouter::new(Int32, top_k? : Int32, bias_lr? : Double) -> Self raise @spec.Refused
+pub fn AuxFreeRouter::route(Self, @spec.Tensor, update_bias? : Bool) -> (Array[Double], Array[Int32]) raise @spec.Refused
+
 pub(all) enum BalanceKind {
   Switch
   GShardGate
@@ -54,6 +63,13 @@ pub(all) enum RouterSpec {
   Dense
   TopK(k~ : Int32, clamp_logit~ : Double, dynamic_threshold~ : Double, dense_training~ : Bool, sparse_inference~ : Bool, balance~ : BalanceKind)
 }
+
+pub struct SparseMoE {
+  gate : @nn.Linear
+  experts : Array[@nn.Linear]
+}
+pub fn SparseMoE::new(Int32, num_experts? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @module.Module for SparseMoE
 
 // Type aliases
 

@@ -14,16 +14,21 @@ pub using @dl_mod {
 
 ///|
 pub using @nn {
+  apply_mrope,
   apply_rope,
+  apply_yarn_rope,
   elu,
   gelu,
   kaiming_normal,
+  kaiming_uniform,
   leaky_relu,
   log_softmax,
+  mish,
   relu,
   silu,
   softmax,
   softplus,
+  xavier_normal,
   xavier_uniform,
   type BatchNorm1d,
   type Conv1d,
@@ -31,24 +36,41 @@ pub using @nn {
   type Dropout,
   type Embedding,
   type GroupNorm,
-  type GroupedQueryAttn,
   type LayerNorm,
   type Linear,
-  type MultiHeadAttn,
   type RmsNorm,
-  type SparseMoE,
+}
+
+///|
+pub using @attn {
+  flash_attn_varlen,
+  type GroupedQueryAttn,
+  type Mla,
+  type MultiHeadAttn,
   type TransformerBlock,
 }
 
 ///|
-pub using @ssm {type MambaBlock, type SelectiveSsm}
+pub using @moe {type AuxFreeRouter, type SparseMoE}
+
+///|
+pub using @ssm {
+  mlstm_step,
+  rwkv7_step,
+  type MLstmState,
+  type MambaBlock,
+  type SelectiveSsm,
+}
 
 ///|
 pub using @kan {type BSplineKanLinear, type KanLinear}
 
 ///|
 pub using @gen {
+  euler_flow_sample,
   flow_matching_loss,
+  heun_flow_sample,
+  ot_cfm_loss,
   reparameterize,
   vae_elbo_loss,
   type DdpmScheduler,
@@ -65,8 +87,8 @@ pub using @snn {stdp_update, type LifLayer, type LifNeuron}
 pub using @sci {
   neural_ode_rk4,
   pinn_residual,
-  type SpectralConv1d,
   type DeepONet,
+  type SpectralConv1d,
 }
 
 ///|
@@ -93,7 +115,7 @@ pub using @opt {
 }
 
 ///|
-pub using @data {type DataLoader, type TensorDataset}
+pub using @data {type DataLoader, type SequencePacker, type TensorDataset}
 
 ///|
 pub using @train {
@@ -102,13 +124,20 @@ pub using @train {
   cross_entropy_loss,
   huber_loss,
   mse_loss,
+  neftune_embed,
   train_step,
   train_step_regression,
+  type AutoConfig,
   type EarlyStopping,
   type JsonlCallback,
+  type OptConfig,
+  type TrainConfig,
   type Trainer,
   trait Callback,
 }
+
+///|
+pub using @compress {model_soup_uniform, spinquant_rotate}
 
 ///|
 pub using @dist {

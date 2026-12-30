@@ -7,5 +7,7 @@ import {
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonjson",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonrand",
   "moonbitstack/moonstat/metrics" @stat_metrics,
 }

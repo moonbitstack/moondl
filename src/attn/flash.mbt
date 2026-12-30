@@ -121,6 +121,47 @@ pub fn flash_attn_tiled(
 }
 
 ///|
+/// Variable-length block-diagonal FlashAttention driven by cumulative sequence offsets `cu_seqlens`.
+/// Strictly isolates each packed segment `[cu_seqlens[i], cu_seqlens[i+1])` with zero cross-segment leakage.
+pub fn flash_attn_varlen(
+  q : @jax_spec.Tensor,
+  k : @jax_spec.Tensor,
+  v : @jax_spec.Tensor,
+  cu_seqlens : ArrayView[Int32],
+  block_size~ : Int32 = 4,
+  causal~ : Bool = true,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  if cu_seqlens.length() < 2 || cu_seqlens[0] != 0 {
+    raise @jax_spec.InvalidArgument(
+      "flash_attn_varlen: cu_seqlens must start at 0 with >= 2 entries",
+    )
+  }
+  let total = q.shape()[0]
+  if cu_seqlens[cu_seqlens.length() - 1] != total {
+    raise @jax_spec.ShapeMismatch(
+      "flash_attn_varlen: final cu_seqlens entry must match sequence length",
+    )
+  }
+  let segs : Array[@jax_spec.Tensor] = []
+  for i = 0; i + 1 < cu_seqlens.length(); i = i + 1 {
+    let s = cu_seqlens[i]
+    let e = cu_seqlens[i + 1]
+    if e < s {
+      raise @jax_spec.InvalidArgument(
+        "flash_attn_varlen: cu_seqlens must be non-decreasing",
+      )
+    }
+    if e > s {
+      let qs = q.slice_axis(start=s, end=e, axis=0)
+      let ks = k.slice_axis(start=s, end=e, axis=0)
+      let vs = v.slice_axis(start=s, end=e, axis=0)
+      segs.push(flash_attn_tiled(qs, ks, vs, block_size~, causal~))
+    }
+  }
+  @jax_spec.concat(segs, axis=0)
+}
+
+///|
 /// Build a `@moontile/kernel.KernelSpec` descriptor for tiled FlashAttention.
 pub fn flash_attn_tile_spec(
   seq_len~ : Int32,
@@ -179,274 +220,4 @@ pub fn flash_attn_fused(
     staged=true,
   )
   (out, spec)
-}
-
-///|
-/// Self-attention projection module (bidirectional or causal).
-pub struct SelfAttn {
-  dim : Int32
-  causal : Bool
-  wq : @nn.Linear
-  wk : @nn.Linear
-  wv : @nn.Linear
-  wo : @nn.Linear
-}
-
-///|
-/// Create a self-attention block over `dim` features.
-pub fn SelfAttn::new(
-  dim : Int32,
-  causal~ : Bool = false,
-  seed~ : UInt64 = 42UL,
-) -> SelfAttn raise @jax_spec.Refused {
-  {
-    dim,
-    causal,
-    wq: @nn.Linear::new(dim, dim, bias=false, seed=seed + 1UL),
-    wk: @nn.Linear::new(dim, dim, bias=false, seed=seed + 2UL),
-    wv: @nn.Linear::new(dim, dim, bias=false, seed=seed + 3UL),
-    wo: @nn.Linear::new(dim, dim, bias=false, seed=seed + 4UL),
-  }
-}
-
-///|
-pub impl @dl_mod.Module for SelfAttn with fn forward(self, x) {
-  let q = @dl_mod.Module::forward(self.wq, x)
-  let k = @dl_mod.Module::forward(self.wk, x)
-  let v = @dl_mod.Module::forward(self.wv, x)
-  let a = scaled_dot_product_attn(q, k, v, causal=self.causal)
-  @dl_mod.Module::forward(self.wo, a)
-}
-
-///|
-pub impl @dl_mod.Module for SelfAttn with fn split(self, prefix~) {
-  let sd = @dl_mod.StateDict::empty()
-  for
-    pair in [("wq", self.wq), ("wk", self.wk), ("wv", self.wv), ("wo", self.wo)] {
-    for
-      k, s in @dl_mod.Module::split(pair.1, prefix="\{prefix}.\{pair.0}").entries {
-      sd.entries[k] = s
-    }
-  }
-  sd
-}
-
-///|
-pub impl @dl_mod.Module for SelfAttn with fn merge(self, sd, prefix~) {
-  {
-    dim: self.dim,
-    causal: self.causal,
-    wq: @dl_mod.Module::merge(self.wq, sd, prefix="\{prefix}.wq"),
-    wk: @dl_mod.Module::merge(self.wk, sd, prefix="\{prefix}.wk"),
-    wv: @dl_mod.Module::merge(self.wv, sd, prefix="\{prefix}.wv"),
-    wo: @dl_mod.Module::merge(self.wo, sd, prefix="\{prefix}.wo"),
-  }
-}
-
-///|
-pub impl @dl_mod.Module for SelfAttn with fn summary_name(_self) {
-  "SelfAttn"
-}
-
-///|
-/// Cross-attention over query `q` and key/value context `kv`.
-pub struct CrossAttn {
-  wq : @nn.Linear
-  wk : @nn.Linear
-  wv : @nn.Linear
-  wo : @nn.Linear
-}
-
-///|
-/// Create a cross-attention block with separate query and key/value widths.
-pub fn CrossAttn::new(
-  dim : Int32,
-  seed~ : UInt64 = 100UL,
-) -> CrossAttn raise @jax_spec.Refused {
-  {
-    wq: @nn.Linear::new(dim, dim, bias=false, seed=seed + 1UL),
-    wk: @nn.Linear::new(dim, dim, bias=false, seed=seed + 2UL),
-    wv: @nn.Linear::new(dim, dim, bias=false, seed=seed + 3UL),
-    wo: @nn.Linear::new(dim, dim, bias=false, seed=seed + 4UL),
-  }
-}
-
-///|
-/// Attend from query features to key/value context features.
-pub fn CrossAttn::forward_cross(
-  self : CrossAttn,
-  q_in : @jax_spec.Tensor,
-  kv_in : @jax_spec.Tensor,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let q = @dl_mod.Module::forward(self.wq, q_in)
-  let k = @dl_mod.Module::forward(self.wk, kv_in)
-  let v = @dl_mod.Module::forward(self.wv, kv_in)
-  let a = scaled_dot_product_attn(q, k, v, causal=false)
-  @dl_mod.Module::forward(self.wo, a)
-}
-
-///|
-/// Low-rank Multi-Head Latent Attention (MLA) compressing KV cache into latent dimension `latent_dim`.
-pub struct MultiHeadLatentAttn {
-  wq : @nn.Linear
-  w_kv_down : @nn.Linear
-  wk_up : @nn.Linear
-  wv_up : @nn.Linear
-  wo : @nn.Linear
-}
-
-///|
-/// Create a multi-head latent attention block with compressed projections.
-pub fn MultiHeadLatentAttn::new(
-  dim : Int32,
-  latent_dim~ : Int32,
-  seed~ : UInt64 = 200UL,
-) -> MultiHeadLatentAttn raise @jax_spec.Refused {
-  {
-    wq: @nn.Linear::new(dim, dim, bias=false, seed=seed + 1UL),
-    w_kv_down: @nn.Linear::new(dim, latent_dim, bias=false, seed=seed + 2UL),
-    wk_up: @nn.Linear::new(latent_dim, dim, bias=false, seed=seed + 3UL),
-    wv_up: @nn.Linear::new(latent_dim, dim, bias=false, seed=seed + 4UL),
-    wo: @nn.Linear::new(dim, dim, bias=false, seed=seed + 5UL),
-  }
-}
-
-///|
-/// Run multi-head latent attention on query and latent inputs.
-pub fn MultiHeadLatentAttn::forward_mla(
-  self : MultiHeadLatentAttn,
-  x : @jax_spec.Tensor,
-  causal~ : Bool = true,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let q = @dl_mod.Module::forward(self.wq, x)
-  let c = @dl_mod.Module::forward(self.w_kv_down, x)
-  let k = @dl_mod.Module::forward(self.wk_up, c)
-  let v = @dl_mod.Module::forward(self.wv_up, c)
-  let a = scaled_dot_product_attn(q, k, v, causal~)
-  @dl_mod.Module::forward(self.wo, a)
-}
-
-///|
-/// Kernelized linear attention `phi(Q)(phi(K)^T V) / (phi(Q) sum(phi(K)))` with `phi(x) = elu(x) + 1`.
-pub fn linear_attn(
-  q : @jax_spec.Tensor,
-  k : @jax_spec.Tensor,
-  v : @jax_spec.Tensor,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let qp = @nn.elu(q) + @jax_spec.Tensor::scalar(1.0)
-  let kp = @nn.elu(k) + @jax_spec.Tensor::scalar(1.0)
-  let kv = kp.transpose().matmul(v)
-  let num = qp.matmul(kv)
-  let ks = kp.sum(axis=0).reshape([k.shape()[1], 1])
-  let den = qp.matmul(ks) + @jax_spec.Tensor::scalar(1.0e-6)
-  num / den
-}
-
-///|
-/// Bidirectional Attention Flow (BiDAF) context-to-query & query-to-context fusion.
-pub fn bidaf_attn(
-  context : @jax_spec.Tensor,
-  query : @jax_spec.Tensor,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let c2q = scaled_dot_product_attn(context, query, query, causal=false)
-  let q2c = scaled_dot_product_attn(query, context, context, causal=false).mean(
-    axis=0,
-  )
-  let bcast = q2c.reshape([1, context.shape()[1]]).broadcast_to(context.shape())
-  @jax_spec.concat([context, c2q, context * c2q, context * bcast], axis=1)
-}
-
-///|
-/// Partitioned 2D window attention (W-MSA / SW-MSA style).
-pub fn window_attn_1d(
-  x : @jax_spec.Tensor,
-  window_size~ : Int32 = 4,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let t = x.shape()[0]
-  let chunks : Array[@jax_spec.Tensor] = []
-  let mut s = 0
-  while s < t {
-    let e = if s + window_size < t { s + window_size } else { t }
-    let w = x.slice_axis(start=s, end=e, axis=0)
-    chunks.push(scaled_dot_product_attn(w, w, w, causal=false))
-    s = s + window_size
-  }
-  @jax_spec.concat(chunks, axis=0)
-}
-
-///|
-/// Transformer encoder layer (Pre-LN self-attention + SwiGLU-style FFN).
-pub struct TransformerEncoderLayer {
-  ln1 : @nn.LayerNorm
-  attn : SelfAttn
-  ln2 : @nn.LayerNorm
-  ff1 : @nn.Linear
-  ff2 : @nn.Linear
-}
-
-///|
-/// Create a post-norm Transformer encoder layer.
-pub fn TransformerEncoderLayer::new(
-  dim : Int32,
-  ff_dim~ : Int32,
-  seed~ : UInt64 = 300UL,
-) -> TransformerEncoderLayer raise @jax_spec.Refused {
-  {
-    ln1: @nn.LayerNorm::new(dim),
-    attn: SelfAttn::new(dim, causal=false, seed~),
-    ln2: @nn.LayerNorm::new(dim),
-    ff1: @nn.Linear::new(dim, ff_dim, seed=seed + 10UL),
-    ff2: @nn.Linear::new(ff_dim, dim, seed=seed + 20UL),
-  }
-}
-
-///|
-pub impl @dl_mod.Module for TransformerEncoderLayer with fn forward(self, x) {
-  let h1 = x +
-    @dl_mod.Module::forward(self.attn, @dl_mod.Module::forward(self.ln1, x))
-  let f = @nn.gelu(
-    @dl_mod.Module::forward(self.ff1, @dl_mod.Module::forward(self.ln2, h1)),
-  )
-  h1 + @dl_mod.Module::forward(self.ff2, f)
-}
-
-///|
-pub impl @dl_mod.Module for TransformerEncoderLayer with fn split(self, prefix~) {
-  let sd = @dl_mod.StateDict::empty()
-  for k, s in @dl_mod.Module::split(self.ln1, prefix="\{prefix}.ln1").entries {
-    sd.entries[k] = s
-  }
-  for k, s in @dl_mod.Module::split(self.attn, prefix="\{prefix}.attn").entries {
-    sd.entries[k] = s
-  }
-  for k, s in @dl_mod.Module::split(self.ln2, prefix="\{prefix}.ln2").entries {
-    sd.entries[k] = s
-  }
-  for k, s in @dl_mod.Module::split(self.ff1, prefix="\{prefix}.ff1").entries {
-    sd.entries[k] = s
-  }
-  for k, s in @dl_mod.Module::split(self.ff2, prefix="\{prefix}.ff2").entries {
-    sd.entries[k] = s
-  }
-  sd
-}
-
-///|
-pub impl @dl_mod.Module for TransformerEncoderLayer with fn merge(
-  self,
-  sd,
-  prefix~,
-) {
-  {
-    ln1: @dl_mod.Module::merge(self.ln1, sd, prefix="\{prefix}.ln1"),
-    attn: @dl_mod.Module::merge(self.attn, sd, prefix="\{prefix}.attn"),
-    ln2: @dl_mod.Module::merge(self.ln2, sd, prefix="\{prefix}.ln2"),
-    ff1: @dl_mod.Module::merge(self.ff1, sd, prefix="\{prefix}.ff1"),
-    ff2: @dl_mod.Module::merge(self.ff2, sd, prefix="\{prefix}.ff2"),
-  }
-}
-
-///|
-pub impl @dl_mod.Module for TransformerEncoderLayer with fn summary_name(_self) {
-  "TransformerEncoderLayer"
 }

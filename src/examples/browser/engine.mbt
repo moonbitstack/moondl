@@ -396,7 +396,7 @@ fn run_doc(doc : Json, forced_mode : String?) -> String raise @jax_spec.Refused 
 #export_name("engine_run")
 pub fn engine_run(config_json : String) -> String {
   try {
-    let doc = @moonjson.loads(config_json[:], @moonjson.relaxed)
+    let doc = @moonjson.loads(config_json[:], flavor=@moonjson.relaxed)
     run_doc(doc, None)
   } catch {
     e => err_json("engine error: " + e.to_string())
@@ -408,11 +408,11 @@ pub fn engine_run(config_json : String) -> String {
 #export_name("engine_compare")
 pub fn engine_compare(config_json : String) -> String {
   try {
-    let doc = @moonjson.loads(config_json[:], @moonjson.relaxed)
+    let doc = @moonjson.loads(config_json[:], flavor=@moonjson.relaxed)
     let a = run_doc(doc, Some("sequential"))
     let b = run_doc(doc, Some("functional"))
-    let ja = @moonjson.loads(a[:], @moonjson.relaxed)
-    let jb = @moonjson.loads(b[:], @moonjson.relaxed)
+    let ja = @moonjson.loads(a[:], flavor=@moonjson.relaxed)
+    let jb = @moonjson.loads(b[:], flavor=@moonjson.relaxed)
     match @moonjson.get_array(ja, "losses") {
       Some(la) =>
         match @moonjson.get_array(jb, "losses") {
