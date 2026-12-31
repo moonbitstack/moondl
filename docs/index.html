@@ -11,8 +11,16 @@
   try {
     var stored = sessionStorage.getItem("moondl.theme");
     var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme =
-      stored === "light" || stored === "dark" ? stored : dark ? "dark" : "light";
+    var hr = new Date().getHours();
+    var resolved =
+      stored === "light" || stored === "dark"
+        ? stored
+        : stored === "scheduled"
+          ? hr >= 7 && hr < 19 ? "light" : "dark"
+          : dark ? "dark" : "light";
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.dataset.themeMode =
+      stored === "light" || stored === "dark" || stored === "scheduled" ? stored : "system";
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       meta.setAttribute(
@@ -53,7 +61,8 @@
     <a href="https://github.com/moonbitstack/moondl" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
   <div class="tools">
-    <button class="tool theme-btn" id="theme-btn" type="button" aria-label="Toggle light and dark theme" aria-pressed="false"><span class="theme-dot"></span><span id="theme-name">Light</span></button>
+    <button class="tool lang-btn" id="lang-btn" type="button" aria-label="Switch language">中文</button>
+    <button class="tool theme-btn" id="theme-btn" type="button" aria-label="Cycle theme mode" aria-pressed="false"><span class="theme-dot"></span><span id="theme-name">System</span></button>
   </div>
   </div>
 </header>

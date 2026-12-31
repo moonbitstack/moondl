@@ -11,8 +11,16 @@
   try {
     var stored = sessionStorage.getItem("moondl.theme");
     var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme =
-      stored === "light" || stored === "dark" ? stored : dark ? "dark" : "light";
+    var hr = new Date().getHours();
+    var resolved =
+      stored === "light" || stored === "dark"
+        ? stored
+        : stored === "scheduled"
+          ? hr >= 7 && hr < 19 ? "light" : "dark"
+          : dark ? "dark" : "light";
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.dataset.themeMode =
+      stored === "light" || stored === "dark" || stored === "scheduled" ? stored : "system";
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       meta.setAttribute(
@@ -52,7 +60,8 @@
     <a href="https://github.com/moonbitstack/moondl" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
   <div class="tools">
-    <button class="tool theme-btn" id="theme-btn" type="button" aria-label="Toggle light and dark theme" aria-pressed="false"><span class="theme-dot"></span><span id="theme-name">Light</span></button>
+    <button class="tool lang-btn" id="lang-btn" type="button" aria-label="Switch language">中文</button>
+    <button class="tool theme-btn" id="theme-btn" type="button" aria-label="Cycle theme mode" aria-pressed="false"><span class="theme-dot"></span><span id="theme-name">System</span></button>
   </div>
   </div>
 </header>
@@ -308,7 +317,7 @@ accuracy=1</pre>
         <div class="sec-no">06</div>
         <h2>Optimizers and schedules</h2>
         <p>
-          Optimizers are stateless <code>GradTransform</code> values: <code>sgd</code>, <code>adamw</code>, <code>clip_by_global_norm</code>, <code>warmup_cosine_schedule</code> and friends compose as needed.
+          Optimizers are stateless <code>GradTransform</code> values: <code>sgd</code>, <code>adamw</code>, <code>lion</code>, <code>muon</code> (Newton-Schulz orthogonalized momentum), <code>clip_by_global_norm</code>, <code>warmup_cosine_schedule</code> and friends compose as needed, paired with <code>AmpScaler</code> for mixed-precision inf/NaN backoff. Shape, batching, 1F1B pipeline, MoE split, 2:4 sparsity, Ring-CP, Safetensors offset, MLA compression and MXFP4 invariants are formally checked by 22 Z3 theorems in <code>src/laws</code> (<code>moon prove src/laws</code>).
         </p>
         <div class="code-wrap">
           <div class="code-label"><span>optimizers.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>

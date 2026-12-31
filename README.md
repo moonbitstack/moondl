@@ -34,6 +34,12 @@
 | `arch` / `opt` / `data` / `train` | `ResNetBlock`/`SpikingResNetBlock`/`ViT`/`GptLM`/`ClipDualEncoder`/`detr_bipartite_match`, `sgd`/`adamw`/`lion`/`muon`/`rgd_orthogonal`/`ema_weights`/`galore_project_rank1`/`schedule_free_step`/PEFT (`LoraLinear`/`QloraLinear`/`DoraLinear`/`ia3_scale`), `TensorDataset`/`mixup`/`spec_augment`, `dpo_loss`/`ipo_loss`/`orpo_loss`/`simpo_loss`/`siglip_loss` & `@moonstat/metrics` delegation |
 | `compress` / `dist` / `export` / `auto` / `laws` | `lsq_fake_quant`/`awq_quantize_4bit`/`prune_2_4`/`wanda_prune`/`distill_kl_loss`/`slerp_merge`/`ties_merge`/`dare_merge`/`verify_linear_ibp_robustness`/`verify_relu_unit_lower_bound`/`to_moonbit_source`, `zero_shard_grads`/`ep_dispatch_indices`, `with_tracing_ctx`/`export_to_ggml_tensors`, `tune_lr_pso`/`tune_hpo_tpe_asha`/`DartsSupernet`/`maml_adapt`/`reptile_update`/`proto_logits`, formally proved `moon prove` laws |
 
+## Install
+
+```sh
+moon add moonbitstack/moondl
+```
+
 ## Quick Start
 
 ```mbt
@@ -89,9 +95,28 @@ test "readme three views" {
 | `huber_loss`, `bce_with_logits_loss`, `vae_elbo_loss`, `Lion`, `SGD` momentum | `PyTorch 2.11.0` | `< 1e-9` |
 | OOP `Sequential` vs `apply_pure` vs `Functional`, `train_step` vs `Trainer::fit` | Internal parity | `< 1e-12` |
 
+## Examples
+
+| Example | Purpose | Run command |
+| :---: | :--- | :--- |
+| `src/examples/01-xor-train` | End-to-end MLP training loop on XOR | `moon run src/examples/01-xor-train --target native` |
+| `src/examples/02-isomorphic-parity` | OOP vs `split`/`merge` vs `Functional` parity | `moon run src/examples/02-isomorphic-parity --target native` |
+| `src/examples/03-modern-blocks` | Modern layer families (`GQA`, `Mamba`, `KAN`, `LIF`, `FNO`) | `moon run src/examples/03-modern-blocks --target native` |
+| `src/examples/04-export-and-dist` | Safetensors, ONNX, GGML export and sharding helpers | `moon run src/examples/04-export-and-dist --target native` |
+| `src/examples/browser` | JS workbench engine bundle for `docs/showcase.html` | `moon build --target js --release src/examples/browser` |
+
+## Machine-checked laws
+
+All 22 invariants in `src/laws/laws.mbt` are proved via `moon prove src/laws` (Z3):
+
+- **Shape & convolution bounds:** `conv_out_dim`, `conv1d_out_len`, `conv_transpose_out_dim`, `rope_even_dim_pairs`, `linear_param_count`.
+- **Batching, partitioning & scheduling:** `num_batches`, `shard_size`, `train_val_partition_exact`, `pp_1f1b_total_events`, `pp_1f1b_warmup_bounded`, `sequence_packer_cu_seqlens_disjoint`.
+- **MoE, attention & sparsity:** `moe_positional_split_sum_exact`, `aux_free_load_sum_exact`, `prune_2_4_max_nonzeros`, `ep_capacity_nonnegative`, `ring_cp_causal_no_future`, `mla_latent_compression_strict`.
+- **Quantization, storage & stability:** `sft_shard_offset_disjoint`, `mxfp4_block_aligned`, `clamp_prob_milli`, `knob_merge_idempotent`, `neftune_alpha_positive`.
+
 ## Conformance
 
-- Automated verification runs on `ubuntu-26.04`, `macos-26`, and `windows-2025` for `wasm`, `wasm-gc`, `js`, and `native` (60 tests across all 4 targets), with `src/laws` formally proved by `moon prove src/laws` and cross-checked against PyTorch 2.11.0 (`scripts/verify_dl_ref.py`).
+- Automated verification runs on `ubuntu-26.04`, `macos-26`, and `windows-2025` for `wasm`, `wasm-gc`, `js`, and `native` (80 tests across all 4 targets), with `src/laws` formally proved by `moon prove src/laws` and cross-checked against PyTorch 2.11.0 (`scripts/verify_dl_ref.py`).
 
 ## Licence
 

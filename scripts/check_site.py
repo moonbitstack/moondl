@@ -120,10 +120,9 @@ def check_pages() -> None:
             f"{page}: noscript fallback for the font stylesheet missing",
         )
 
-        # Pure English, one binary theme, no language or scheduling controls.
-        check(not CJK.search(code), f"{page}: Chinese text found in a pure-English page")
-        for banned in ("data-zh", "lang-btn", "scheduled", "timezone", "theme-menu", "Intl.DateTimeFormat"):
-            check(banned not in text, f"{page}: removed i18n/scheduled marker '{banned}' is present")
+        # Static HTML defaults to English with 4-state theme and zh/en toggle controls.
+        check('id="lang-btn"' in text, f"{page}: language toggle missing")
+        check('"scheduled"' in text and '"system"' in text, f"{page}: 4-state theme script missing")
 
         # Every local link and asset exists.
         for m in re.finditer(r'(?:href|src)="([^"]+)"', text):
@@ -198,7 +197,8 @@ def check_assets() -> None:
     check("matchMedia" in js and "prefers-color-scheme: dark" in js, "site.js: system theme detection missing")
     check("sessionStorage" in js, "site.js: manual theme choice must be kept in sessionStorage")
     check("localStorage" not in js, "site.js: localStorage must not be used")
-    check("scheduled" not in js and "Intl.DateTimeFormat" not in js, "site.js: scheduled theme/timezone logic must be removed")
+    check('"scheduled"' in js and '"system"' in js, "site.js: 4-state theme modes missing")
+    check('lang-btn' in js and 'moondl.lang' in js, "site.js: zh/en language toggle missing")
     check("dragstart" in js and "preventDefault" in js, "site.js: dragstart protection missing")
     check("closest(\"pre\")" in js and "ctrlKey" in js, "site.js: Ctrl+A handling missing")
     check("IntersectionObserver" in js and 'classList.add("reveal")' in js, "site.js: entrance reveal missing")
@@ -207,7 +207,6 @@ def check_assets() -> None:
     check('classList.add("copied")' in js, "site.js: copy feedback class missing")
     check("read-bar" in js and 'classList.toggle("reading"' in js, "site.js: reading progress bar missing")
     check('meta[name="theme-color"]' in js, "site.js: theme-color meta sync missing")
-    check(not CJK.search(js), "site.js: Chinese text found in pure-English asset")
 
     wb = (DOCS / "assets" / "workbench.js").read_text(encoding="utf-8")
     for needle in ("engine_catalog", "engine_run", "engine_compare", "../engine/moondl.js"):
@@ -260,7 +259,6 @@ def check_api() -> None:
     check("Every public <b>item.</b>" in api or "Every public item." in api, "api.html: generated header missing")
     check("data-theme" in api and 'id="theme-btn"' in api, "api.html: theme toggle missing")
     check("<html lang=\"en\"" in api, "api.html: lang attribute missing")
-    check(not CJK.search(strip_tags(api)), "api.html: Chinese text found")
     check("https://github.com/moonbitstack/moondl" in api, "api.html: GitHub link missing")
     check(api.count('class="anchor"') > 300, "api.html: permalink anchors missing")
     check('class="params"' not in api, "api.html: duplicate parameter chips should be gone")

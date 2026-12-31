@@ -93,48 +93,116 @@
 
   // -------------------------------------------------------------------- theme
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  var stored = read(LS_THEME);
-  var manual = stored === "light" || stored === "dark" ? stored : null;
+  var THEME_MODES = ["system", "light", "dark", "scheduled"];
+  var storedTheme = read(LS_THEME);
+  var mode = THEME_MODES.indexOf(storedTheme) >= 0 ? storedTheme : "system";
   var themeBtn = document.getElementById("theme-btn");
   var themeName = document.getElementById("theme-name");
 
+  // --------------------------------------------------------------------- i18n
+  var LS_LANG = "moondl.lang";
+  var storedLang = read(LS_LANG);
+  var navLang = (navigator.language || "en").toLowerCase();
+  var lang = storedLang === "zh" || storedLang === "en" ? storedLang : navLang.indexOf("zh") === 0 ? "zh" : "en";
+  var langBtn = document.getElementById("lang-btn");
+
+  var THEME_LABELS = {
+    en: { system: "System", light: "Light", dark: "Dark", scheduled: "Scheduled" },
+    zh: { system: "系统", light: "浅色", dark: "深色", scheduled: "定时" },
+  };
+
+  var I18N_MAP = [
+    [".mainnav a[href='index.html']", "Overview", "概览"],
+    [".mainnav a[href='guide.html']", "Guide", "指南"],
+    [".mainnav a[href='api.html']", "API", "API"],
+    [".mainnav a[href='showcase.html']", "Workbench", "工作台"],
+    [".hero-tag", "Isomorphic deep learning in MoonBit", "MoonBit 同构深度学习框架"],
+    [".skip", "Skip to content", "跳到正文"],
+    [".api-hero .tag", "API reference · 20 packages", "API 参考 · 20 个包"],
+    [".page-hero .tag", "Guide · a run through the whole library", "指南 · 全库上手路线"],
+  ];
+
   function resolveTheme() {
-    if (manual) return manual;
+    if (mode === "light" || mode === "dark") return mode;
+    if (mode === "scheduled") {
+      var hr = new Date().getHours();
+      return hr >= 7 && hr < 19 ? "light" : "dark";
+    }
     return mq && mq.matches ? "dark" : "light";
   }
 
   function applyTheme() {
     var resolved = resolveTheme();
     root.dataset.theme = resolved;
+    root.dataset.themeMode = mode;
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b0d12" : "#f8faff");
-    if (themeName) themeName.textContent = resolved === "dark" ? "Dark" : "Light";
+    if (themeName) themeName.textContent = THEME_LABELS[lang][mode];
     if (themeBtn) {
       themeBtn.setAttribute(
         "aria-label",
-        resolved === "dark" ? "Switch to light theme" : "Switch to dark theme",
+        lang === "zh"
+          ? "切换主题（当前：" + THEME_LABELS.zh[mode] + "）"
+          : "Cycle theme (current: " + THEME_LABELS.en[mode] + ")",
       );
       themeBtn.setAttribute("aria-pressed", resolved === "dark" ? "true" : "false");
     }
   }
 
+  function applyLang() {
+    root.setAttribute("lang", lang);
+    if (langBtn) {
+      langBtn.textContent = lang === "zh" ? "EN" : "中文";
+      langBtn.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切换到中文");
+    }
+    for (var i = 0; i < I18N_MAP.length; i++) {
+      var row = I18N_MAP[i];
+      var nodes = document.querySelectorAll(row[0]);
+      for (var j = 0; j < nodes.length; j++) {
+        if (nodes[j].textContent.trim() === row[1] || nodes[j].textContent.trim() === row[2]) {
+          nodes[j].textContent = lang === "zh" ? row[2] : row[1];
+        }
+      }
+    }
+    var tagged = document.querySelectorAll("[data-zh]");
+    for (var k = 0; k < tagged.length; k++) {
+      var el = tagged[k];
+      if (el.dataset.en === undefined) el.dataset.en = el.textContent;
+      el.textContent = lang === "zh" ? el.dataset.zh : el.dataset.en;
+    }
+    applyTheme();
+  }
+
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
-      manual = resolveTheme() === "dark" ? "light" : "dark";
-      store(LS_THEME, manual);
+      var idx = THEME_MODES.indexOf(mode);
+      mode = THEME_MODES[(idx + 1) % THEME_MODES.length];
+      store(LS_THEME, mode);
       applyTheme();
+    });
+  }
+
+  if (langBtn) {
+    langBtn.addEventListener("click", function () {
+      lang = lang === "zh" ? "en" : "zh";
+      store(LS_LANG, lang);
+      applyLang();
     });
   }
 
   if (mq) {
     var onScheme = function () {
-      if (!manual) applyTheme();
+      if (mode === "system") applyTheme();
     };
     if (mq.addEventListener) mq.addEventListener("change", onScheme);
     else if (mq.addListener) mq.addListener(onScheme);
   }
 
-  applyTheme();
+  window.setInterval(function () {
+    if (mode === "scheduled") applyTheme();
+  }, 60000);
+
+  applyLang();
 
   // ---------------------------------------------------------- guide contents
   var tocLinks = document.querySelectorAll(".guide-toc a[href^='#']");
